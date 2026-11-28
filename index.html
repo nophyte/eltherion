@@ -1,711 +1,92 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="THE ETHERION ARCHIVE — Where every story leaves a trace.">
-
-  <title>THE ETHERION ARCHIVE</title>
-
-  <style>
-    :root {
-      --bg: #ffffff;
-      --surface: #f4f7fb;
-      --text: #17263d;
-      --muted: #718096;
-      --blue: #527fba;
-      --border: #e3eaf2;
-      --card: #ffffff;
-    }
-
-    body.dark {
-      --bg: #111a29;
-      --surface: #1b293c;
-      --text: #edf3fb;
-      --muted: #a5b4c8;
-      --blue: #8bb4e8;
-      --border: #2b3b51;
-      --card: #182538;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 15px;
-      line-height: 1.7;
-      transition: background .2s, color .2s;
-    }
-
-    button, a {
-      font: inherit;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    img {
-      max-width: 100%;
-      display: block;
-    }
-
-    .container {
-      width: min(1080px, 90%);
-      margin: auto;
-    }
-
-    header {
-      border-bottom: 1px solid var(--border);
-      background: var(--bg);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-
-    .navbar {
-      min-height: 68px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .brand {
-      font-size: 15px;
-      font-weight: bold;
-      letter-spacing: 2px;
-      color: var(--blue);
-      white-space: nowrap;
-    }
-
-    nav {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      font-family: Arial, sans-serif;
-      font-size: 13px;
-    }
-
-    nav a {
-      color: var(--muted);
-      transition: color .2s;
-    }
-
-    nav a:hover {
-      color: var(--blue);
-    }
-
-    .theme-toggle {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 7px 11px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 12px;
-      white-space: nowrap;
-    }
-
-    .hero {
-      padding: 92px 0 76px;
-      text-align: center;
-      background:
-        radial-gradient(ellipse at center, var(--surface), transparent 72%);
-    }
-
-    .eyebrow {
-      color: var(--blue);
-      letter-spacing: 3px;
-      font-family: Arial, sans-serif;
-      font-size: 11px;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      font-size: clamp(27px, 5vw, 43px);
-      line-height: 1.25;
-      letter-spacing: 2px;
-      margin: 18px 0 12px;
-      font-weight: normal;
-    }
-
-    .hero p {
-      color: var(--muted);
-      font-size: 15px;
-    }
-
-    .hero .description {
-      max-width: 510px;
-      margin: 20px auto 28px;
-      font-family: Arial, sans-serif;
-      font-size: 13px;
-    }
-
-    .primary-button {
-      display: inline-block;
-      background: var(--blue);
-      color: white;
-      padding: 11px 22px;
-      border-radius: 6px;
-      font-family: Arial, sans-serif;
-      font-size: 13px;
-      transition: opacity .2s;
-    }
-
-    .primary-button:hover {
-      opacity: .85;
-    }
-
-    section {
-      padding: 42px 0;
-    }
-
-    .section-heading {
-      margin-bottom: 22px;
-    }
-
-    .section-heading h2 {
-      font-size: 22px;
-      font-weight: normal;
-    }
-
-    .section-heading p {
-      color: var(--muted);
-      font-family: Arial, sans-serif;
-      font-size: 12px;
-      margin-top: 3px;
-    }
-
-    .empty-state {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 35px 18px;
-      text-align: center;
-    }
-
-    .empty-state h3 {
-      font-size: 17px;
-      font-weight: normal;
-      margin-bottom: 7px;
-    }
-
-    .empty-state p {
-      color: var(--muted);
-      font-family: Arial, sans-serif;
-      font-size: 12px;
-    }
-
-    .chronicle-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .chronicle-card {
-      min-width: 0;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: var(--card);
-      transition: transform .2s, border-color .2s;
-    }
-
-    .chronicle-card:hover {
-      transform: translateY(-3px);
-      border-color: var(--blue);
-    }
-
-    .chronicle-cover {
-      width: 100%;
-      aspect-ratio: 2 / 3;
-      object-fit: cover;
-      background: var(--surface);
-    }
-
-    .cover-placeholder {
-      width: 100%;
-      aspect-ratio: 2 / 3;
-      background: var(--surface);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--blue);
-      font-size: 30px;
-    }
-
-    .chronicle-info {
-      padding: 13px;
-    }
-
-    .archive-code {
-      color: var(--blue);
-      font-family: Arial, sans-serif;
-      font-size: 10px;
-      letter-spacing: 1px;
-    }
-
-    .chronicle-info h3 {
-      font-size: 15px;
-      font-weight: normal;
-      line-height: 1.45;
-      margin: 5px 0;
-    }
-
-    .chronicle-author {
-      color: var(--muted);
-      font-family: Arial, sans-serif;
-      font-size: 11px;
-    }
-
-    .chronicle-synopsis {
-      color: var(--muted);
-      font-family: Arial, sans-serif;
-      font-size: 11px;
-      margin-top: 9px;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .repository-status {
-      color: var(--muted);
-      font-family: Arial, sans-serif;
-      font-size: 12px;
-      margin-top: 15px;
-      text-align: center;
-    }
-
-    .retry-button {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--blue);
-      border-radius: 6px;
-      padding: 8px 15px;
-      cursor: pointer;
-      margin-top: 12px;
-      font-size: 12px;
-    }
-
-    .feature-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 15px;
-    }
-
-    .feature {
-      padding: 20px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: var(--card);
-    }
-
-    .feature h3 {
-      color: var(--blue);
-      font-size: 16px;
-      font-weight: normal;
-      margin-bottom: 7px;
-    }
-
-    .feature p {
-      color: var(--muted);
-      font-family: Arial, sans-serif;
-      font-size: 12px;
-    }
-
-    footer {
-      margin-top: 30px;
-      border-top: 1px solid var(--border);
-      padding: 25px 0;
-      text-align: center;
-      color: var(--muted);
-      font-family: Arial, sans-serif;
-      font-size: 11px;
-    }
-
-    @media (max-width: 800px) {
-      .chronicle-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 13px;
-      }
-    }
-
-    @media (max-width: 600px) {
-      .navbar {
-        flex-wrap: wrap;
-        padding: 13px 0;
-      }
-
-      nav {
-        order: 3;
-        width: 100%;
-        justify-content: space-between;
-        gap: 8px;
-        font-size: 11px;
-      }
-
-      .hero {
-        padding: 70px 0 58px;
-      }
-
-      .chronicle-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-      }
-
-      .chronicle-info {
-        padding: 10px;
-      }
-
-      .feature-grid {
-        grid-template-columns: 1fr;
-      }
-
-      section {
-        padding: 30px 0;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c1220">
+<meta name="description" content="THE ETHERION ARCHIVE — Where Every Story Leaves a Trace.">
+<title>THE ETHERION ARCHIVE</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1220;--surface:#172238;--surface2:#1d2b42;--text:#e8e2d5;--muted:#a5adba;--gold:#c5a66a;--blue:#91a9c7;--line:#304057;--shadow:0 18px 55px #0005}
+body.light{color-scheme:light;--bg:#f4f0e7;--surface:#fffcf5;--surface2:#eee8dc;--text:#202b3c;--muted:#687487;--gold:#987744;--blue:#667e9d;--line:#ded6c8;--shadow:0 18px 55px #29364a12}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 Georgia,"Times New Roman",serif;transition:background .2s,color .2s}
+a{color:inherit;text-decoration:none}button{font:inherit}.wrap{width:min(1120px,90%);margin:auto}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-size:13px;letter-spacing:2.5px;color:var(--gold);font-weight:bold;white-space:nowrap}
+nav{display:flex;align-items:center;gap:22px;font:12px Arial,sans-serif;color:var(--muted)}nav a:hover{color:var(--gold)}
+.theme{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:8px 12px;border-radius:5px;cursor:pointer;font:12px Arial,sans-serif}
+.hero{min-height:540px;display:grid;place-items:center;text-align:center;position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 50% 38%,#34476377,transparent 56%),linear-gradient(180deg,var(--bg),var(--surface))}
+.hero:before,.hero:after{content:"✧";position:absolute;color:var(--gold);opacity:.35;font-size:25px}.hero:before{top:18%;left:17%}.hero:after{right:19%;bottom:20%;font-size:17px}
+.eyebrow{font:10px Arial,sans-serif;letter-spacing:4px;text-transform:uppercase;color:var(--gold)}h1,h2,h3{font-weight:normal}h1{font-size:clamp(38px,7vw,68px);line-height:1.12;letter-spacing:1px;margin:22px 0 16px}.hero p{color:var(--muted);margin:0}.hero .intro{max-width:610px;margin:20px auto 28px;font-size:14px}
+.button{display:inline-block;background:var(--gold);color:#151b26;padding:12px 22px;border-radius:3px;font:12px Arial,sans-serif;letter-spacing:.6px}.button:hover{filter:brightness(1.08)}
+section{padding:76px 0}.heading{margin-bottom:28px}.heading .eyebrow{margin-bottom:8px}.heading h2{font-size:30px;margin:0}.heading p{color:var(--muted);font:13px/1.7 Arial,sans-serif;margin:6px 0 0}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:45px;align-items:center}.manifesto{font-size:19px;line-height:1.9}.manifesto em{color:var(--gold);font-style:normal}.note-panel{background:var(--surface);border:1px solid var(--line);padding:28px;box-shadow:var(--shadow)}.note-panel .sigil{font-size:32px;color:var(--gold)}.note-panel p{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:var(--surface);border:1px solid var(--line);padding:22px;min-height:185px;transition:transform .2s,border-color .2s}.card:hover{transform:translateY(-4px);border-color:var(--gold)}.card .symbol{font-size:25px;color:var(--gold)}.card h3{font-size:19px;margin:8px 0}.card p{font:12px/1.8 Arial,sans-serif;color:var(--muted);margin:0}
+.repository{background:var(--surface);border-block:1px solid var(--line)}.chronicle-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}.chronicle-card{overflow:hidden;background:var(--bg);border:1px solid var(--line)}.cover{width:100%;aspect-ratio:2/3;object-fit:cover;background:var(--surface2)}.cover-placeholder{aspect-ratio:2/3;display:grid;place-items:center;background:radial-gradient(circle,var(--surface2),var(--bg));color:var(--gold);font-size:42px}.chronicle-info{padding:14px}.code{font:10px Arial,sans-serif;color:var(--gold);letter-spacing:1.5px}.chronicle-info h3{font-size:17px;line-height:1.4;margin:6px 0}.author,.synopsis{font:11px/1.6 Arial,sans-serif;color:var(--muted)}.synopsis{margin-top:10px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.status{font:12px Arial,sans-serif;color:var(--muted);text-align:center;margin-top:18px}.empty{padding:35px 18px;text-align:center;background:var(--bg);border:1px solid var(--line)}.empty h3{margin:0 0 5px}.empty p{font:12px Arial,sans-serif;color:var(--muted)}.retry{border:1px solid var(--line);background:var(--surface);color:var(--gold);padding:8px 14px;cursor:pointer}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font:11px Arial,sans-serif;text-align:center}
+@media(max-width:850px){.chronicle-grid{grid-template-columns:repeat(3,1fr)}.split{gap:25px}}
+@media(max-width:650px){.nav{flex-wrap:wrap;padding:14px 0}.nav nav{order:3;width:100%;overflow-x:auto;justify-content:space-between;gap:15px;padding:4px 0}.nav nav a{white-space:nowrap}.hero{min-height:480px}.cards{grid-template-columns:1fr}.split{grid-template-columns:1fr}.chronicle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}section{padding:54px 0}}
+</style>
 </head>
-
 <body>
-
-  <header>
-    <div class="container navbar">
-
-      <a href="#sanctum" class="brand">
-        ETHERION ARCHIVE
-      </a>
-
-      <nav aria-label="Archive navigation">
-        <a href="#sanctum">Sanctum</a>
-        <a href="#repository">Repository</a>
-        <a href="#hall">Hall</a>
-        <a href="#identity">Identity</a>
-      </nav>
-
-      <button class="theme-toggle" id="themeToggle">
-        ◐ Theme
-      </button>
-
-    </div>
-  </header>
-
-  <main>
-
-    <section class="hero" id="sanctum">
-      <div class="container">
-
-        <div class="eyebrow">
-          The Etherion Archive
-        </div>
-
-        <h1>
-          Where Every Story<br>
-          Leaves a Trace.
-        </h1>
-
-        <p>
-          An archive beyond the boundaries of time.
-        </p>
-
-        <p class="description">
-          Setiap Chronicle menyimpan jejak perjalanan.
-          Temukan kisah yang terlupakan, jelajahi Fragment,
-          dan tinggalkan Marginalia dalam perjalananmu.
-        </p>
-
-        <a href="#repository" class="primary-button">
-          Explore the Repository
-        </a>
-
-      </div>
-    </section>
-
-    <section id="repository">
-      <div class="container">
-
-        <div class="section-heading">
-          <h2>Repository</h2>
-          <p>
-            Discover the Chronicles preserved within the Archive.
-          </p>
-        </div>
-
-        <div id="chronicleList" class="empty-state">
-          <h3>Opening the Repository...</h3>
-          <p>Gathering records from the Archive.</p>
-        </div>
-
-        <div id="repositoryStatus" class="repository-status"></div>
-
-      </div>
-    </section>
-
-    <section id="hall">
-      <div class="container">
-
-        <div class="section-heading">
-          <h2>Hall of Archivists</h2>
-          <p>
-            Those who preserve the traces of countless stories.
-          </p>
-        </div>
-
-        <div class="empty-state">
-          <h3>The Hall Remains Silent</h3>
-          <p>
-            Catatan para Archivist akan ditampilkan
-            setelah sistem keanggotaan tersedia.
-          </p>
-        </div>
-
-      </div>
-    </section>
-
-    <section id="identity">
-      <div class="container">
-
-        <div class="section-heading">
-          <h2>Within the Archive</h2>
-          <p>
-            Every Archivist has a place. Every Chronicle has a story.
-          </p>
-        </div>
-
-        <div class="feature-grid">
-
-          <article class="feature">
-            <h3>Chronicle</h3>
-            <p>
-              Kumpulan kisah yang tersimpan dan
-              dilestarikan dalam Repository.
-            </p>
-          </article>
-
-          <article class="feature">
-            <h3>Fragment</h3>
-            <p>
-              Setiap bagian perjalanan yang membentuk
-              sebuah Chronicle.
-            </p>
-          </article>
-
-          <article class="feature">
-            <h3>Archivist</h3>
-            <p>
-              Penjelajah yang membaca, menjaga,
-              dan meninggalkan jejak dalam Archive.
-            </p>
-          </article>
-
-        </div>
-
-      </div>
-    </section>
-
-  </main>
-
-  <footer>
-    <div class="container">
-      THE ETHERION ARCHIVE · Where Every Story Leaves a Trace.
-    </div>
-  </footer>
-
-  <script>
-    // =====================================
-    // ETHERION API CONFIGURATION
-    // =====================================
-
-    const ETHERION_API =
-      "https://etherion-api.jinarasky.workers.dev";
-
-    // =====================================
-    // SAFE HTML OUTPUT
-    // =====================================
-
-    function escapeHTML(value) {
-      return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      })[char]);
-    }
-
-    // =====================================
-    // LOAD REPOSITORY
-    // =====================================
-
-    async function loadRepository() {
-      const list = document.getElementById("chronicleList");
-      const status = document.getElementById("repositoryStatus");
-
-      list.className = "empty-state";
-      list.innerHTML = `
-        <h3>Opening the Repository...</h3>
-        <p>Gathering records from the Archive.</p>
-      `;
-
-      status.textContent = "";
-
-      try {
-        const response = await fetch(
-          `${ETHERION_API}/api/chronicles`,
-          {
-            method: "GET",
-            headers: {
-              "Accept": "application/json"
-            }
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error("Repository request failed");
-        }
-
-        const chronicles = await response.json();
-
-        if (!Array.isArray(chronicles)) {
-          throw new Error("Invalid Repository response");
-        }
-
-        if (chronicles.length === 0) {
-          list.className = "empty-state";
-          list.innerHTML = `
-            <h3>The Repository Awaits</h3>
-            <p>
-              Belum ada Chronicle yang tersimpan.
-              Koleksi akan muncul setelah diterbitkan.
-            </p>
-          `;
-          return;
-        }
-
-        list.className = "chronicle-grid";
-
-        list.innerHTML = chronicles.map(item => {
-          const title = escapeHTML(item.translated_title);
-          const author = escapeHTML(
-            item.original_author || "Unknown Author"
-          );
-          const code = escapeHTML(item.archive_code);
-          const synopsis = escapeHTML(item.synopsis || "");
-          const cover = item.cover_url
-            ? escapeHTML(item.cover_url)
-            : "";
-
-          return `
-            <article class="chronicle-card">
-
-              ${
-                cover
-                  ? `
-                    <img
-                      class="chronicle-cover"
-                      src="${cover}"
-                      alt="${title}"
-                      loading="lazy"
-                      onerror="this.outerHTML='<div class=&quot;cover-placeholder&quot;>✧</div>'"
-                    >
-                  `
-                  : `
-                    <div class="cover-placeholder">
-                      ✧
-                    </div>
-                  `
-              }
-
-              <div class="chronicle-info">
-
-                <div class="archive-code">
-                  ${code}
-                </div>
-
-                <h3>${title}</h3>
-
-                <p class="chronicle-author">
-                  ${author}
-                </p>
-
-                <p class="chronicle-synopsis">
-                  ${synopsis}
-                </p>
-
-              </div>
-
-            </article>
-          `;
-        }).join("");
-
-        status.textContent =
-          `${chronicles.length} Chronicle preserved in the Repository.`;
-
-      } catch (error) {
-        list.className = "empty-state";
-
-        list.innerHTML = `
-          <h3>Archive Connection Interrupted</h3>
-          <p>
-            Repository belum dapat dimuat.
-            Silakan coba lagi.
-          </p>
-          <button class="retry-button" id="retryRepository">
-            Retry Connection
-          </button>
-        `;
-
-        document
-          .getElementById("retryRepository")
-          .addEventListener("click", loadRepository);
-      }
-    }
-
-    // =====================================
-    // THEME
-    // =====================================
-
-    const themeToggle = document.getElementById("themeToggle");
-
-    themeToggle.addEventListener("click", () => {
-      document.body.classList.toggle("dark");
-
-      const isDark =
-        document.body.classList.contains("dark");
-
-      themeToggle.textContent =
-        isDark ? "☀ Light" : "◐ Theme";
-
-      document
-        .querySelector('meta[name="theme-color"]')
-        .setAttribute(
-          "content",
-          isDark ? "#111a29" : "#ffffff"
-        );
-    });
-
-    // =====================================
-    // INITIALIZE
-    // =====================================
-
-    loadRepository();
-  </script>
-
-</body>
-</html>
+<header><div class="wrap nav">
+<a class="brand" href="#sanctum">THE ETHERION ARCHIVE</a>
+<nav aria-label="Navigasi Archive"><a href="#sanctum">Sanctum</a><a href="#repository">Repository</a><a href="lore.html">Lore Codex</a><a href="#hall">Hall</a><a href="#identity">Identity</a></nav>
+<button class="theme" id="themeToggle" type="button">☼ Theme</button>
+</div></header>
+<main>
+<section class="hero" id="sanctum"><div class="wrap">
+<div class="eyebrow">An archive beyond the boundaries of time</div>
+<h1>Where Every Story<br>Leaves a Trace.</h1>
+<p>Somewhere between what was and what might have been.</p>
+<p class="intro">Setiap Chronicle menyimpan jejak perjalanan. Jelajahi kisah yang tersimpan, telusuri pengetahuan di balik Archive, dan tinggalkan jejakmu sebagai pengunjung.</p>
+<a class="button" href="#repository">Enter the Repository</a>
+</div></section>
+<section><div class="wrap split">
+<div><div class="heading"><div class="eyebrow">A place between stories</div><h2>The Archive Remembers</h2></div>
+<p class="manifesto">Di antara kenyataan dan kemungkinan, terdapat sebuah tempat yang menyimpan jejak dari segala sesuatu yang pernah diceritakan. Tempat itu dikenal sebagai <em>The Etherion Archive</em>.</p>
+<p class="manifesto">Tidak semua catatan utuh. Sebagian kehilangan halaman, sebagian lain menyimpan keterangan yang belum dapat dipastikan. Namun, setiap jejak memiliki tempatnya.</p></div>
+<aside class="note-panel"><div class="sigil">✧</div><div class="eyebrow">Archive's guiding words</div><h3>Every story deserves a place.</h3><p>Every record deserves to be remembered.</p><a href="lore.html" class="button">Read the Lore Codex</a></aside>
+</div></section>
+<section class="repository" id="repository"><div class="wrap">
+<div class="heading"><div class="eyebrow">Preserved records</div><h2>Repository</h2><p>Discover the Chronicles preserved within the Archive.</p></div>
+<div id="chronicleList" class="empty"><h3>Opening the Repository...</h3><p>Gathering records from the Archive.</p></div><div id="repositoryStatus" class="status" aria-live="polite"></div>
+</div></section>
+<section id="hall"><div class="wrap">
+<div class="heading"><div class="eyebrow">Those who keep the records</div><h2>Hall of Archivists</h2><p>A place for those who read, preserve, and leave traces within the Archive.</p></div>
+<div class="cards"><article class="card"><div class="symbol">⌖</div><h3>Visitor</h3><p>Mereka yang memasuki Archive untuk menjelajahi catatan dan kisah yang tersimpan.</p></article><article class="card"><div class="symbol">✧</div><h3>Archivist</h3><p>Anggota yang telah memperoleh identitas dan dapat berpartisipasi dalam kehidupan Archive.</p></article><article class="card"><div class="symbol">✥</div><h3>Curator</h3><p>Mereka yang dipercaya untuk merawat, meninjau, dan mengelola catatan Archive.</p></article></div>
+<p class="status">The member directory will appear when the membership feature is ready.</p>
+</div></section>
+<section id="identity"><div class="wrap">
+<div class="heading"><div class="eyebrow">The language of the Archive</div><h2>Know the Records</h2><p>Istilah dasar yang digunakan di dalam Archive.</p></div>
+<div class="cards"><article class="card"><div class="symbol">▤</div><h3>Chronicle</h3><p>Sebuah catatan utama yang menyimpan satu kisah atau karya di dalam Repository.</p></article><article class="card"><div class="symbol">▧</div><h3>Fragment</h3><p>Bagian dari sebuah Chronicle—bab, bagian, atau potongan yang membentuk keseluruhan kisah.</p></article><article class="card"><div class="symbol">✎</div><h3>Marginalia</h3><p>Catatan yang ditinggalkan pembaca di tepi sebuah kisah: tanggapan, pemikiran, dan jejak percakapan.</p></article></div>
+</div></section>
+</main>
+<footer><div class="wrap">THE ETHERION ARCHIVE · Where Every Story Leaves a Trace.</div></footer>
+<script>
+const ETHERION_API="https://etherion-api.jinarasky.workers.dev";
+const $=id=>document.getElementById(id);
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function loadRepository(){
+ const list=$("chronicleList"),status=$("repositoryStatus");
+ list.className="empty";list.innerHTML="<h3>Opening the Repository...</h3><p>Gathering records from the Archive.</p>";status.textContent="";
+ try{
+  const response=await fetch(`${ETHERION_API}/api/chronicles`,{headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("Repository request failed");
+  const chronicles=await response.json();if(!Array.isArray(chronicles))throw new Error("Invalid Repository response");
+  if(!chronicles.length){list.className="empty";list.innerHTML="<h3>The Repository Awaits</h3><p>Belum ada Chronicle yang diterbitkan. Koleksi akan muncul setelah diterbitkan.</p>";return;}
+  list.className="chronicle-grid";
+  list.innerHTML=chronicles.map(item=>{
+   const title=escapeHTML(item.translated_title||"Untitled Chronicle"),author=escapeHTML(item.original_author||"Unknown Author"),code=escapeHTML(item.archive_code||"ARCHIVE RECORD"),synopsis=escapeHTML(item.synopsis||""),cover=item.cover_url?escapeHTML(item.cover_url):"";
+   return `<article class="chronicle-card">${cover?`<img class="cover" src="${cover}" alt="${title}" loading="lazy" onerror="this.outerHTML='<div class=&quot;cover-placeholder&quot;>✧</div>'">`:'<div class="cover-placeholder">✧</div>'}<div class="chronicle-info"><div class="code">${code}</div><h3>${title}</h3><p class="author">${author}</p><p class="synopsis">${synopsis}</p></div></article>`;
+  }).join("");
+  status.textContent=`${chronicles.length} Chronicle preserved in the Repository.`;
+ }catch(error){list.className="empty";list.innerHTML='<h3>Archive Connection Interrupted</h3><p>Repository belum dapat dimuat. Silakan coba lagi.</p><button class="retry" id="retryRepository">Retry Connection</button>';$("retryRepository").addEventListener("click",loadRepository);}
+}
+const themeToggle=$("themeToggle");
+function applyTheme(theme){document.body.classList.toggle("light",theme==="light");themeToggle.textContent=theme==="light"?"◐ Dark":"☼ Light";document.querySelector('meta[name="theme-color"]').content=theme==="light"?"#f4f0e7":"#0c1220";}
+const savedTheme=localStorage.getItem("etherion-theme")||"dark";applyTheme(savedTheme);
+themeToggle.addEventListener("click",()=>{const next=document.body.classList.contains("light")?"dark":"light";localStorage.setItem("etherion-theme",next);applyTheme(next);});
+loadRepository();
+</script>
+</body></html>
