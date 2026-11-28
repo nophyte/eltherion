@@ -7,843 +7,926 @@
 <meta name="theme-color" content="#17263D">
 <title>Scriptorium — THE ETHERION ARCHIVE</title>
 <style>
+:root{
+  --navy:#17263D;--blue:#527FBA;--ice:#EAF1FA;
+  --white:#fff;--line:#dce5f0;--muted:#718096;
+  --danger:#b84242;--green:#27845c;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#EAF1FA;color:#17263D;font-family:Arial,sans-serif;font-size:14px}
+body{margin:0;background:#f4f7fb;color:var(--navy);
+font-family:Arial,Helvetica,sans-serif;font-size:14px}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-.top{background:#17263D;color:white;padding:17px 20px}
-.top strong{letter-spacing:2px;font-size:12px;color:#b9d5fa}
-.top span{display:block;margin-top:7px;font-size:19px;font-weight:bold}
-.wrap{max-width:850px;margin:25px auto;padding:0 15px}
-.panel{background:white;border:1px solid #d8e2ef;border-radius:14px;padding:20px;margin-bottom:18px}
-h2{font-size:19px;margin:0 0 8px}
-.desc{color:#718096;line-height:1.5;margin:0 0 17px}
-label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
-input,textarea,select{width:100%;padding:12px;border:1px solid #d5dfeb;border-radius:8px;background:white;color:#17263D}
-textarea{min-height:100px;resize:vertical}
-input:focus,textarea:focus,select:focus{outline:1px solid #527FBA;border-color:#527FBA}
+header{background:var(--navy);color:white;padding:17px 18px;
+display:flex;align-items:center;justify-content:space-between;gap:10px}
+header strong{letter-spacing:1.5px;font-size:14px}
+header small{display:block;color:#b9cbe1;margin-top:4px}
+.wrap{max-width:1050px;margin:auto;padding:18px 14px 50px}
+.panel{background:white;border:1px solid var(--line);border-radius:13px;
+padding:17px;margin-bottom:15px}
+h2{font-size:17px;margin:0 0 15px}
+h3{font-size:14px;margin:0 0 12px}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid #ccd7e5;
+border-radius:8px;background:white;color:var(--navy);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--blue)}
+textarea{min-height:100px;resize:vertical;line-height:1.6}
+button.primary{background:var(--navy);color:white;border:0}
+button.secondary{background:var(--ice);color:var(--navy);border:1px solid #d4e1f1}
+button.danger{background:#fff0f0;color:var(--danger);border:1px solid #f0cccc}
+button.success{background:#eaf7f0;color:var(--green);border:1px solid #cde9d9}
+.btn{padding:10px 13px;border-radius:8px;font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.btn{border:0;border-radius:8px;padding:12px 15px;background:#17263D;color:white;font-weight:600}
-.btn:disabled{opacity:.55}
-.btn-light{background:#EAF1FA;color:#17263D}
-.btn-danger{background:#fff0f0;color:#a52c2c}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
-.actions button{flex:1}
-.notice{display:none;padding:12px;border-radius:8px;margin:12px 0;line-height:1.5;overflow-wrap:anywhere}
-.error{display:block;background:#fff0f0;color:#a52c2c}
-.success{display:block;background:#eaf7ef;color:#246b40}
+.muted{color:var(--muted);font-size:12px;line-height:1.5}
 .hidden{display:none!important}
-.cover-preview{display:block;max-width:140px;max-height:190px;object-fit:cover;border-radius:8px;margin-top:12px}
-.item{border:1px solid #e0e7f0;border-radius:10px;padding:14px;margin-top:12px}
-.item-title{font-weight:bold;font-size:15px;line-height:1.4}
-.meta{font-size:12px;color:#718096;margin-top:5px;line-height:1.5}
-.status{display:inline-block;margin-top:8px;padding:4px 8px;border-radius:20px;background:#EAF1FA;font-size:11px}
-.item-actions{display:flex;gap:8px;margin-top:12px}
-.item-actions button{flex:1;padding:9px}
-#loginView{max-width:420px;margin:65px auto;padding:22px}
-.loginbox{background:white;padding:25px;border-radius:15px;border:1px solid #d8e2ef}
-.small{text-align:center;color:#718096;font-size:12px;margin:20px 0}
-
-/* Rich Text */
-.rich-editor{
-  min-height:150px;padding:13px;
-  border:1px solid #d5dfeb;border-radius:8px;
-  background:white;line-height:1.7;
-  overflow-wrap:anywhere;outline:none
-}
-.rich-editor:focus{border-color:#527FBA;box-shadow:0 0 0 1px #527FBA}
-.rich-editor:empty:before{
-  content:attr(data-placeholder);
-  color:#9aa8ba;pointer-events:none
-}
-.rich-editor p{margin:0 0 10px}
-.rich-help{font-size:11px;color:#718096;margin-top:7px;line-height:1.5}
-
-/* Floating toolbar */
-.floating-toolbar{
-  position:fixed;
-  z-index:99999;
-  display:flex;
-  align-items:center;
-  gap:5px;
-  padding:7px;
-  background:#17263D;
-  border:1px solid #527FBA;
-  border-radius:11px;
-  box-shadow:0 5px 22px rgba(0,0,0,.24);
-  transform:translateX(-50%);
-  max-width:calc(100vw - 20px);
-}
-.floating-toolbar button{
-  min-width:36px;
-  height:35px;
-  padding:0 9px;
-  border:0;
-  border-radius:6px;
-  background:#fff;
-  color:#17263D;
-  font-weight:600;
-  font-size:14px;
-}
-.floating-toolbar button:active{
-  background:#b9d5fa;
-}
-.floating-toolbar .tool-divider{
-  width:1px;
-  height:24px;
-  background:#718096;
-  margin:0 2px;
-}
-@media(max-width:560px){
-  .grid{grid-template-columns:1fr}
-  .panel{padding:16px}
-  .wrap{margin:16px auto}
-  .item-actions{flex-direction:column}
-  .floating-toolbar{gap:4px;padding:6px}
-  .floating-toolbar button{min-width:34px;height:34px;padding:0 8px}
+#loginBox{max-width:420px;margin:8vh auto}
+#loginBox .panel{padding:24px}
+#loginMessage,#message{margin-top:10px;font-size:13px;color:var(--danger)}
+.item{border:1px solid var(--line);border-radius:9px;padding:12px;margin:9px 0}
+.item-title{font-weight:700;margin-bottom:5px}
+.item-meta{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:15px}
+.tabs button{white-space:nowrap}
+.tabs button.active{background:var(--navy);color:white}
+.editor-shell{border:1px solid #ccd7e5;border-radius:10px;overflow:visible;background:white}
+.editor-toolbar{display:flex;flex-wrap:wrap;gap:5px;padding:8px;
+border-bottom:1px solid var(--line);background:#f8fafd;border-radius:10px 10px 0 0}
+.tool{min-width:32px;padding:7px 9px;border:1px solid #d8e1ed;
+border-radius:6px;background:white;color:var(--navy);font-weight:600}
+.tool:active{background:var(--ice)}
+.tool select{width:auto;padding:6px}
+.editor{min-height:220px;padding:15px;outline:none;line-height:1.8;
+overflow-wrap:anywhere}
+.editor:empty:before{content:attr(data-placeholder);color:#9aa8ba}
+.editor p{margin:0 0 12px}
+.editor img{max-width:100%;height:auto;border-radius:7px}
+.editor .system-box{border:1px solid #527FBA;background:#eaf1fa;
+padding:13px 15px;border-radius:9px;margin:14px 0}
+.editor .normal-box{border:1px solid #d8dfe9;background:#f7f9fc;
+padding:13px 15px;border-radius:9px;margin:14px 0}
+.editor .footnote{font-size:12px;color:#68778a;border-left:3px solid #527FBA;
+padding:7px 10px;margin:12px 0;background:#f6f8fb}
+.editor [data-align="center"]{text-align:center}
+.editor [data-align="right"]{text-align:right}
+.editor img[data-align="center"]{display:block;margin:12px auto}
+.editor img[data-align="right"]{display:block;margin:12px 0 12px auto}
+.floating{position:fixed;z-index:1000;display:none;gap:4px;flex-wrap:wrap;
+max-width:calc(100vw - 20px);padding:7px;background:#17263D;
+border-radius:10px;box-shadow:0 5px 22px #0004}
+.floating button{background:white;border:0;border-radius:5px;
+padding:7px 9px;color:#17263D;font-weight:bold}
+.status{font-size:11px;padding:4px 8px;border-radius:20px;
+background:var(--ice);display:inline-block}
+#editorArea{scroll-margin-top:15px}
+.cover-preview{max-width:100px;max-height:130px;object-fit:cover;
+border-radius:7px;margin-top:8px}
+hr{border:0;border-top:1px solid var(--line);margin:17px 0}
+@media(max-width:650px){
+ .grid{grid-template-columns:1fr}
+ .wrap{padding:12px 10px 40px}
+ .panel{padding:13px}
+ header{padding:14px}
+ .editor{min-height:190px;padding:12px}
 }
 </style>
 </head>
 <body>
 
-<header class="top">
-  <strong>THE ETHERION ARCHIVE</strong>
-  <span>Scriptorium</span>
+<header>
+  <div>
+    <strong>THE ETHERION ARCHIVE</strong>
+    <small>Scriptorium · High Curator</small>
+  </div>
+  <button id="logoutBtn" class="btn secondary hidden" onclick="logout()">Keluar</button>
 </header>
 
-<section id="loginView">
-  <div class="loginbox">
-    <strong style="letter-spacing:2px;color:#527FBA;font-size:11px">HIGH CURATOR ACCESS</strong>
-    <h2 style="margin-top:13px">Enter the Scriptorium</h2>
-    <p class="desc">Masuk untuk mengelola Chronicle dan Fragment.</p>
+<section id="loginBox">
+  <div class="panel">
+    <h2>Enter the Scriptorium</h2>
+    <p class="muted">Masuk menggunakan akun High Curator.</p>
     <form id="loginForm">
       <label>Email</label>
       <input id="email" type="email" autocomplete="username" required>
       <label>Password</label>
       <input id="password" type="password" autocomplete="current-password" required>
-      <button class="btn" id="loginButton" style="width:100%;margin-top:17px">Enter the Archive</button>
+      <div class="actions">
+        <button class="btn primary" type="submit">Masuk</button>
+      </div>
     </form>
-    <div id="loginMessage" class="notice"></div>
+    <div id="loginMessage"></div>
   </div>
 </section>
 
-<main id="dashboard" class="wrap hidden">
-  <section class="panel">
-    <h2>Welcome, High Curator</h2>
-    <p class="desc">Kelola koleksi Chronicle THE ETHERION ARCHIVE.</p>
-    <div class="actions">
-      <button class="btn btn-light" id="refreshButton">Refresh Repository</button>
-      <button class="btn btn-light" id="logoutButton">Sign Out</button>
+<main id="app" class="wrap hidden">
+  <div class="panel">
+    <h2 id="welcome">Welcome, High Curator.</h2>
+    <p class="muted">Kelola Chronicle dan Fragment di satu tempat.</p>
+    <div class="tabs">
+      <button class="btn primary active" id="tabChronicles" onclick="showTab('chronicles')">Chronicles</button>
+      <button class="btn secondary" id="tabFragments" onclick="showTab('fragments')">Fragments</button>
     </div>
-    <div id="globalMessage" class="notice"></div>
-  </section>
+  </div>
 
-  <section class="panel" id="editorPanel">
-    <h2 id="formTitle">Create a Chronicle</h2>
-    <p class="desc">Archive Code dibuat otomatis oleh database.</p>
+  <section id="chroniclesSection">
+    <div class="panel">
+      <h2 id="chronicleFormTitle">Create Chronicle</h2>
+      <input type="hidden" id="chronicleId">
 
-    <form id="chronicleForm">
-      <input type="hidden" id="editId">
+      <label>Original Title</label>
+      <input id="original_title" placeholder="Judul asli">
 
-      <label>Judul asli *</label>
-      <input id="originalTitle" required maxlength="250" placeholder="Original title">
-
-      <label>Judul terjemahan *</label>
-      <input id="translatedTitle" required maxlength="250" placeholder="Translated title">
+      <label>Translated Title</label>
+      <input id="translated_title" placeholder="Judul terjemahan">
 
       <div class="grid">
         <div>
-          <label>Penulis asli</label>
-          <input id="originalAuthor" placeholder="Author">
+          <label>Original Author</label>
+          <input id="original_author" placeholder="Nama penulis">
         </div>
         <div>
-          <label>Penerjemah</label>
-          <input id="translator" placeholder="Translator">
+          <label>Translator</label>
+          <input id="translator" placeholder="Nama penerjemah">
+        </div>
+        <div>
+          <label>Source Language</label>
+          <input id="source_language" placeholder="English">
+        </div>
+        <div>
+          <label>Target Language</label>
+          <input id="target_language" value="Indonesia">
         </div>
       </div>
 
-      <div class="grid">
-        <div>
-          <label>Bahasa sumber</label>
-          <input id="sourceLanguage" placeholder="Contoh: English">
+      <label>Slug (opsional)</label>
+      <input id="slug" placeholder="otomatis-dari-judul">
+
+      <label>Synopsis</label>
+      <div class="editor-shell">
+        <div class="editor-toolbar" id="synopsisToolbar">
+          <button class="tool" type="button" data-cmd="bold"><b>B</b></button>
+          <button class="tool" type="button" data-cmd="italic"><i>I</i></button>
+          <button class="tool" type="button" data-align="left">☰</button>
+          <button class="tool" type="button" data-align="center">≡</button>
+          <button class="tool" type="button" data-align="right">☷</button>
         </div>
-        <div>
-          <label>Bahasa terjemahan</label>
-          <input id="targetLanguage" placeholder="Contoh: Indonesia">
-        </div>
+        <div id="synopsisEditor" class="editor" contenteditable="true"
+        data-placeholder="Tulis synopsis Chronicle..."></div>
       </div>
 
-      <label>Sinopsis</label>
-      <div
-        id="synopsis"
-        class="rich-editor"
-        contenteditable="true"
-        role="textbox"
-        aria-multiline="true"
-        data-placeholder="Tulis sinopsis Chronicle di sini..."
-      ></div>
-      <div class="rich-help">
-        Blok atau seleksi teks untuk memunculkan toolbar format.
-      </div>
+      <label>Cover Image</label>
+      <input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp">
+      <img id="coverPreview" class="cover-preview hidden" alt="Cover preview">
+      <input id="cover_url" type="hidden">
 
-      <label>Genre (pisahkan dengan koma)</label>
-      <input id="genres" placeholder="Fantasy, Mystery, Adventure">
+      <label>Genres (pisahkan dengan koma)</label>
+      <input id="genres" placeholder="Fantasy, Adventure, Mystery">
 
       <label>Tags (pisahkan dengan koma)</label>
       <input id="tags" placeholder="Magic, Kingdom, Reincarnation">
 
-      <label>Sampul Chronicle (JPG, PNG, WebP — maksimal 5 MB)</label>
-      <input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp">
-      <img id="coverPreview" class="cover-preview hidden" alt="Preview sampul">
-
-      <label>Status publikasi</label>
-      <select id="status">
-        <option value="draft">Draft — belum dipublikasikan</option>
-        <option value="published">Published — terbitkan</option>
+      <label>Status</label>
+      <select id="chronicleStatus">
+        <option value="draft">Draft</option>
+        <option value="published">Published</option>
+        <option value="archived">Archived</option>
       </select>
 
       <div class="actions">
-        <button class="btn" id="saveButton" type="submit">Save Chronicle</button>
-        <button class="btn btn-light hidden" id="cancelEdit" type="button">Cancel Edit</button>
+        <button class="btn primary" onclick="saveChronicle()">Simpan Chronicle</button>
+        <button class="btn secondary" onclick="resetChronicle()">Reset</button>
       </div>
-    </form>
+      <div id="chronicleMessage" class="muted"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Chronicle Repository</h2>
+      <div id="chronicleList" class="muted">Memuat...</div>
+    </div>
   </section>
 
-  <section class="panel">
-    <h2>Chronicle Repository</h2>
-    <p class="desc">Daftar semua Chronicle, termasuk Draft dan Published.</p>
-    <div id="chronicleList">Memuat Repository...</div>
+  <section id="fragmentsSection" class="hidden">
+    <div class="panel">
+      <h2>Fragment Editor</h2>
+      <label>Pilih Chronicle</label>
+      <select id="fragmentChronicle" onchange="loadFragments()">
+        <option value="">Pilih Chronicle...</option>
+      </select>
+      <div id="fragmentList" class="muted">Pilih Chronicle untuk melihat Fragment.</div>
+    </div>
+
+    <div class="panel hidden" id="fragmentFormPanel">
+      <h2 id="fragmentFormTitle">Create Fragment</h2>
+      <input type="hidden" id="fragmentId">
+
+      <div class="grid">
+        <div>
+          <label>Fragment Number</label>
+          <input id="fragmentNumber" type="number" min="1" step="1" placeholder="1">
+        </div>
+        <div>
+          <label>Fragment Title</label>
+          <input id="fragmentTitle" placeholder="The Beginning">
+        </div>
+      </div>
+
+      <label>Content</label>
+      <div class="editor-shell" id="editorArea">
+        <div class="editor-toolbar" id="fragmentToolbar">
+          <button class="tool" type="button" data-cmd="bold"><b>B</b></button>
+          <button class="tool" type="button" data-cmd="italic"><i>I</i></button>
+          <button class="tool" type="button" data-cmd="underline"><u>U</u></button>
+          <button class="tool" type="button" data-cmd="strikeThrough"><s>S</s></button>
+          <button class="tool" type="button" data-align="left">☰</button>
+          <button class="tool" type="button" data-align="center">≡</button>
+          <button class="tool" type="button" data-align="right">☷</button>
+          <select class="tool" id="textColor" aria-label="Warna teks">
+            <option value="">Warna teks</option>
+            <option value="#c0392b">Merah</option>
+            <option value="#777777">Abu-abu</option>
+            <option value="#2874b8">Biru</option>
+            <option value="#17263d">Navy</option>
+          </select>
+          <select class="tool" id="highlightColor" aria-label="Highlight">
+            <option value="">Highlight</option>
+            <option value="#fff176">Kuning</option>
+            <option value="#bde0ff">Biru</option>
+            <option value="#ffcaca">Merah</option>
+          </select>
+          <button class="tool" type="button" onclick="insertBox('system')">System Box</button>
+          <button class="tool" type="button" onclick="insertBox('normal')">Normal Box</button>
+          <button class="tool" type="button" onclick="insertFootnote()">Footnote</button>
+          <button class="tool" type="button" onclick="chooseFragmentImage()">＋ Image</button>
+        </div>
+        <div id="fragmentEditor" class="editor" contenteditable="true"
+        data-placeholder="Mulai menulis Fragment di sini..."></div>
+      </div>
+      <input id="fragmentImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden">
+
+      <div class="grid">
+        <div>
+          <label>Status</label>
+          <select id="fragmentStatus">
+            <option value="draft">Draft</option>
+            <option value="published">Published</option>
+            <option value="archived">Archived</option>
+          </select>
+        </div>
+        <div>
+          <label>Jumlah kata</label>
+          <input id="wordCountDisplay" readonly value="0">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" onclick="saveFragment()">Simpan Fragment</button>
+        <button class="btn secondary" onclick="resetFragment()">Fragment Baru</button>
+      </div>
+      <p class="muted">Simpan sebagai Draft jika belum ingin ditampilkan kepada pembaca.</p>
+      <div id="fragmentMessage" class="muted"></div>
+    </div>
   </section>
 
-  <div class="small">Where every story leaves a trace.</div>
+  <div id="message"></div>
 </main>
 
-<!-- Floating toolbar -->
-<div id="floatingToolbar" class="floating-toolbar hidden">
-  <button type="button" data-command="bold" title="Bold"><b>B</b></button>
-  <button type="button" data-command="italic" title="Italic"><i>I</i></button>
-  <span class="tool-divider"></span>
-  <button type="button" data-command="justifyLeft" title="Rata kiri">☰</button>
-  <button type="button" data-command="justifyCenter" title="Rata tengah">≡</button>
-  <button type="button" data-command="justifyRight" title="Rata kanan">☷</button>
+<div id="floatingToolbar" class="floating">
+  <button type="button" data-cmd="bold"><b>B</b></button>
+  <button type="button" data-cmd="italic"><i>I</i></button>
+  <button type="button" data-cmd="underline"><u>U</u></button>
+  <button type="button" data-cmd="strikeThrough"><s>S</s></button>
+  <button type="button" data-align="left">☰</button>
+  <button type="button" data-align="center">≡</button>
+  <button type="button" data-align="right">☷</button>
 </div>
 
 <script>
-"use strict";
-
+const API_URL = "https://etherion-api.jinarasky.workers.dev";
 const SUPABASE_URL = "https://xdrxvvqyytmkzdqeguxg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_xxc__-f-WMDb-s89lEFWrGg_r5z1WprN";
-const API_URL = "https://etherion-api.jinarasky.workers.dev";
 const SESSION_KEY = "etherion_high_curator_session";
 
 let session = null;
 let chronicles = [];
-let savedSelection = null;
-let toolbarTimer = null;
+let savedRange = null;
+let activeEditor = null;
 
 const $ = id => document.getElementById(id);
-const synopsisEditor = $("synopsis");
-const floatingToolbar = $("floatingToolbar");
 
-function showNotice(element, text, type = "error") {
-  element.textContent = text;
-  element.className = "notice " + type;
-}
-
-function clearNotice(element) {
-  element.textContent = "";
-  element.className = "notice";
-}
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[char]);
-}
-
-/* Sanitasi HTML sinopsis */
-function sanitizeRichHTML(html) {
-  const template = document.createElement("template");
-  template.innerHTML = String(html || "");
-
-  const allowedTags = new Set([
-    "P","BR","STRONG","B","EM","I","U","S",
-    "STRIKE","DIV","SPAN"
-  ]);
-
-  function cleanNode(parent) {
-    [...parent.childNodes].forEach(node => {
-      if (node.nodeType === Node.COMMENT_NODE) {
-        node.remove();
-        return;
-      }
-
-      if (node.nodeType !== Node.ELEMENT_NODE) return;
-
-      const tag = node.tagName;
-
-      if (!allowedTags.has(tag)) {
-        if ([
-          "SCRIPT","STYLE","IFRAME","OBJECT",
-          "SVG","MATH","VIDEO","AUDIO"
-        ].includes(tag)) {
-          node.remove();
-        } else {
-          node.replaceWith(...node.childNodes);
-        }
-        return;
-      }
-
-      const alignment = node.style.textAlign;
-
-      [...node.attributes].forEach(attribute => {
-        node.removeAttribute(attribute.name);
-      });
-
-      if (["left","center","right","justify"].includes(alignment)) {
-        node.style.textAlign = alignment;
-      }
-
-      cleanNode(node);
-    });
-  }
-
-  cleanNode(template.content);
-  return template.innerHTML;
-}
-
-/* Floating toolbar selection */
-function saveCurrentSelection() {
-  const selection = window.getSelection();
-
-  if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
-    return false;
-  }
-
-  const range = selection.getRangeAt(0);
-
-  if (
-    !synopsisEditor.contains(range.commonAncestorContainer) ||
-    !synopsisEditor.contains(range.startContainer) ||
-    !synopsisEditor.contains(range.endContainer)
-  ) {
-    return false;
-  }
-
-  savedSelection = range.cloneRange();
-  return true;
-}
-
-function positionToolbar() {
-  if (!savedSelection) return;
-
-  const rect = savedSelection.getBoundingClientRect();
-
-  if (!rect || (!rect.width && !rect.height)) return;
-
-  floatingToolbar.classList.remove("hidden");
-
-  const toolbarRect = floatingToolbar.getBoundingClientRect();
-  const margin = 10;
-
-  let left = rect.left + rect.width / 2;
-  left = Math.max(
-    toolbarRect.width / 2 + margin,
-    Math.min(window.innerWidth - toolbarRect.width / 2 - margin, left)
-  );
-
-  let top = rect.top - toolbarRect.height - 12;
-
-  if (top < margin) {
-    top = rect.bottom + 12;
-  }
-
-  if (top + toolbarRect.height > window.innerHeight - margin) {
-    top = Math.max(margin, window.innerHeight - toolbarRect.height - margin);
-  }
-
-  floatingToolbar.style.left = left + "px";
-  floatingToolbar.style.top = top + "px";
-}
-
-function hideToolbar() {
-  floatingToolbar.classList.add("hidden");
-  savedSelection = null;
-}
-
-function updateToolbar() {
-  clearTimeout(toolbarTimer);
-
-  toolbarTimer = setTimeout(() => {
-    if (saveCurrentSelection()) {
-      positionToolbar();
-    } else if (!floatingToolbar.matches(":hover")) {
-      hideToolbar();
-    }
-  }, 100);
-}
-
-synopsisEditor.addEventListener("mouseup", updateToolbar);
-synopsisEditor.addEventListener("keyup", updateToolbar);
-synopsisEditor.addEventListener("touchend", () => {
-  setTimeout(updateToolbar, 250);
-});
-
-document.addEventListener("selectionchange", () => {
-  const selection = window.getSelection();
-
-  if (
-    selection &&
-    selection.rangeCount &&
-    !selection.isCollapsed &&
-    synopsisEditor.contains(selection.anchorNode)
-  ) {
-    updateToolbar();
-  }
-});
-
-floatingToolbar.addEventListener("mousedown", event => {
-  event.preventDefault();
-});
-
-floatingToolbar.addEventListener("touchstart", event => {
-  event.stopPropagation();
-}, {passive:true});
-
-floatingToolbar.addEventListener("click", event => {
-  const button = event.target.closest("button[data-command]");
-  if (!button || !savedSelection) return;
-
-  synopsisEditor.focus();
-
-  const selection = window.getSelection();
-  selection.removeAllRanges();
-  selection.addRange(savedSelection);
-
-  document.execCommand(button.dataset.command, false, null);
-
-  saveCurrentSelection();
-  positionToolbar();
-});
-
-document.addEventListener("mousedown", event => {
-  if (
-    !synopsisEditor.contains(event.target) &&
-    !floatingToolbar.contains(event.target)
-  ) {
-    hideToolbar();
-  }
-});
-
-document.addEventListener("touchstart", event => {
-  if (
-    !synopsisEditor.contains(event.target) &&
-    !floatingToolbar.contains(event.target)
-  ) {
-    hideToolbar();
-  }
-}, {passive:true});
-
-window.addEventListener("scroll", () => {
-  if (!floatingToolbar.classList.contains("hidden")) {
-    positionToolbar();
-  }
-}, true);
-
-window.addEventListener("resize", () => {
-  if (!floatingToolbar.classList.contains("hidden")) {
-    positionToolbar();
-  }
-});
-
-/* Session dan API */
-function saveSession(value) {
-  session = value;
-  localStorage.setItem(SESSION_KEY, JSON.stringify(value));
-}
-
-function clearSession() {
-  session = null;
-  localStorage.removeItem(SESSION_KEY);
-}
-
-async function api(path, options = {}) {
-  if (!session?.access_token) {
-    throw new Error("Sesi tidak ditemukan. Silakan login ulang.");
-  }
-
-  const headers = {
-    Authorization: "Bearer " + session.access_token,
-    ...(options.headers || {})
+function apiHeaders(){
+  return {
+    "Content-Type":"application/json",
+    "Authorization":"Bearer "+session.access_token
   };
+}
 
-  const response = await fetch(API_URL + path, {
-    method: options.method || "GET",
-    headers,
-    body: options.body
+async function api(path, options={}){
+  const res = await fetch(API_URL+path,{
+    ...options,
+    headers:{...apiHeaders(),...(options.headers||{})}
   });
-
-  const text = await response.text();
-  let result;
-
-  try {
-    result = text ? JSON.parse(text) : {};
-  } catch {
-    result = {error:text || "Respons server tidak valid."};
-  }
-
-  if (response.status === 401) {
-    clearSession();
-    $("dashboard").classList.add("hidden");
-    $("loginView").classList.remove("hidden");
-    throw new Error("Sesi berakhir. Silakan login kembali.");
-  }
-
-  if (!response.ok) {
-    throw new Error(
-      result.message || result.error || "Permintaan gagal: " + response.status
-    );
-  }
-
-  return result;
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.error||data.message||"Permintaan gagal ("+res.status+")");
+  return data;
 }
 
-async function verifySession(value) {
-  const response = await fetch(API_URL + "/api/admin/check", {
-    headers:{Authorization:"Bearer " + value.access_token}
-  });
-
-  const result = await response.json();
-
-  if (!response.ok || !result.is_high_curator) {
-    throw new Error(result.error || "Akses High Curator ditolak.");
-  }
-
-  return true;
+function showError(id,message){
+  $(id).textContent=message||"Terjadi kesalahan.";
 }
 
-async function login(email, password) {
-  const response = await fetch(
-    SUPABASE_URL + "/auth/v1/token?grant_type=password",
-    {
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json",
-        apikey:SUPABASE_KEY
-      },
-      body:JSON.stringify({email,password})
-    }
-  );
-
-  const result = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      result.msg || result.message || result.error_description ||
-      result.error || "Login gagal."
-    );
-  }
-
-  return result;
+function setSession(value){
+  session=value;
+  localStorage.setItem(SESSION_KEY,JSON.stringify(value));
 }
 
-function showDashboard() {
-  $("loginView").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
-}
-
-$("loginForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const button = $("loginButton");
-  button.disabled = true;
-  button.textContent = "Authenticating...";
-  clearNotice($("loginMessage"));
-
-  try {
-    const value = await login(
-      $("email").value.trim(),
-      $("password").value
-    );
-
-    await verifySession(value);
-    saveSession(value);
-    showDashboard();
-    await loadChronicles();
-  } catch (error) {
-    showNotice($("loginMessage"), error.message);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Enter the Archive";
-  }
-});
-
-async function uploadCover(file) {
-  const form = new FormData();
-  form.append("file", file);
-
-  const result = await api("/api/admin/upload-cover", {
+async function login(email,password){
+  const res=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{
     method:"POST",
-    body:form
+    headers:{
+      "Content-Type":"application/json",
+      "apikey":SUPABASE_KEY
+    },
+    body:JSON.stringify({email,password})
   });
-
-  return result.cover_url;
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(data.msg||data.message||data.error_description||"Login gagal.");
+  setSession(data);
+  await verifySession();
 }
 
-function commaList(value) {
-  return value.split(",").map(item => item.trim()).filter(Boolean);
+async function verifySession(){
+  if(!session?.access_token) throw new Error("Sesi tidak tersedia.");
+  const res=await fetch(API_URL+"/api/admin/check",{
+    headers:apiHeaders()
+  });
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok||!data.authenticated) throw new Error("Akun ini tidak memiliki akses High Curator.");
+  $("loginBox").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  await loadChronicles();
 }
 
-function slugify(value) {
-  return value.toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g,"")
-    .replace(/[^a-z0-9]+/g,"-")
-    .replace(/^-|-$/g,"")
-    .slice(0,100);
-}
-
-/* Cover preview */
-$("coverFile").addEventListener("change", () => {
-  const file = $("coverFile").files[0];
-  const preview = $("coverPreview");
-
-  if (!file) {
-    preview.classList.add("hidden");
-    preview.removeAttribute("src");
-    return;
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  $("loginMessage").textContent="Memeriksa akun...";
+  try{
+    await login($("email").value.trim(),$("password").value);
+    $("loginMessage").textContent="";
+  }catch(err){
+    $("loginMessage").textContent=err.message;
   }
-
-  if (!["image/jpeg","image/png","image/webp"].includes(file.type)) {
-    showNotice($("globalMessage"),"Format sampul tidak didukung.");
-    $("coverFile").value = "";
-    return;
-  }
-
-  if (file.size > 5 * 1024 * 1024) {
-    showNotice($("globalMessage"),"Ukuran sampul maksimal 5 MB.");
-    $("coverFile").value = "";
-    return;
-  }
-
-  preview.src = URL.createObjectURL(file);
-  preview.classList.remove("hidden");
 });
 
-/* Simpan Chronicle */
-$("chronicleForm").addEventListener("submit", async event => {
-  event.preventDefault();
+function logout(){
+  session=null;
+  localStorage.removeItem(SESSION_KEY);
+  location.reload();
+}
 
-  const button = $("saveButton");
-  button.disabled = true;
-  clearNotice($("globalMessage"));
-  hideToolbar();
+async function uploadFile(endpoint,file){
+  if(!file) return null;
+  const base64=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=reject;
+    reader.readAsDataURL(file);
+  });
+  const result=await api(endpoint,{
+    method:"POST",
+    body:JSON.stringify({
+      fileName:file.name,
+      contentType:file.type,
+      fileBase64:base64
+    })
+  });
+  return result.url;
+}
 
-  try {
-    let coverURL = $("coverPreview").dataset.url || null;
-    const file = $("coverFile").files[0];
+$("coverFile").addEventListener("change",async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  $("chronicleMessage").textContent="Mengunggah cover...";
+  try{
+    const url=await uploadFile("/api/admin/upload-cover",file);
+    $("cover_url").value=url;
+    $("coverPreview").src=url;
+    $("coverPreview").classList.remove("hidden");
+    $("chronicleMessage").textContent="Cover berhasil diunggah.";
+  }catch(err){showError("chronicleMessage",err.message)}
+});
 
-    if (file) {
-      button.textContent = "Uploading cover...";
-      coverURL = await uploadCover(file);
-    }
+function listValue(value){
+  return value.split(",").map(x=>x.trim()).filter(Boolean);
+}
 
-    const translated = $("translatedTitle").value.trim();
+function resetChronicle(){
+  $("chronicleId").value="";
+  ["original_title","translated_title","original_author","translator",
+   "source_language","slug","genres","tags","cover_url"].forEach(id=>$(id).value="");
+  $("target_language").value="Indonesia";
+  $("synopsisEditor").innerHTML="";
+  $("chronicleStatus").value="draft";
+  $("coverFile").value="";
+  $("coverPreview").classList.add("hidden");
+  $("chronicleFormTitle").textContent="Create Chronicle";
+  $("chronicleMessage").textContent="";
+}
 
-    const record = {
-      original_title:$("originalTitle").value.trim(),
-      translated_title:translated,
-      slug:slugify(translated),
-      original_author:$("originalAuthor").value.trim(),
+async function saveChronicle(){
+  try{
+    const id=$("chronicleId").value;
+    const payload={
+      original_title:$("original_title").value.trim(),
+      translated_title:$("translated_title").value.trim(),
+      original_author:$("original_author").value.trim(),
       translator:$("translator").value.trim(),
-      source_language:$("sourceLanguage").value.trim(),
-      target_language:$("targetLanguage").value.trim(),
-      synopsis:sanitizeRichHTML(synopsisEditor.innerHTML),
-      genres:commaList($("genres").value),
-      tags:commaList($("tags").value),
-      cover_url:coverURL,
-      status:$("status").value
+      source_language:$("source_language").value.trim(),
+      target_language:$("target_language").value.trim(),
+      slug:$("slug").value.trim(),
+      synopsis:sanitizeHTML($("synopsisEditor").innerHTML),
+      cover_url:$("cover_url").value||null,
+      genres:listValue($("genres").value),
+      tags:listValue($("tags").value),
+      status:$("chronicleStatus").value
+    };
+    if(!payload.original_title||!payload.translated_title){
+      throw new Error("Judul asli dan judul terjemahan wajib diisi.");
+    }
+    $("chronicleMessage").textContent="Menyimpan Chronicle...";
+    await api(id?"/api/admin/chronicles/"+id:"/api/admin/chronicles",{
+      method:id?"PATCH":"POST",
+      body:JSON.stringify(payload)
+    });
+    $("chronicleMessage").textContent="Chronicle berhasil disimpan.";
+    resetChronicle();
+    await loadChronicles();
+  }catch(err){showError("chronicleMessage",err.message)}
+}
+
+async function loadChronicles(){
+  try{
+    chronicles=await api("/api/admin/chronicles");
+    if(!Array.isArray(chronicles))chronicles=[];
+    $("chronicleList").innerHTML="";
+    $("fragmentChronicle").innerHTML='<option value="">Pilih Chronicle...</option>';
+
+    chronicles.forEach(c=>{
+      const option=document.createElement("option");
+      option.value=c.id;
+      option.textContent=c.translated_title||c.original_title;
+      $("fragmentChronicle").appendChild(option);
+
+      const item=document.createElement("div");
+      item.className="item";
+      const title=document.createElement("div");
+      title.className="item-title";
+      title.textContent=c.translated_title||c.original_title;
+      const meta=document.createElement("div");
+      meta.className="item-meta";
+      meta.textContent=(c.archive_code||"Chronicle")+" · "+(c.status||"draft");
+      const actions=document.createElement("div");
+      actions.className="actions";
+
+      const edit=document.createElement("button");
+      edit.className="btn secondary";edit.textContent="Edit";
+      edit.onclick=()=>editChronicle(c.id);
+
+      const fragments=document.createElement("button");
+      fragments.className="btn secondary";fragments.textContent="Kelola Fragment";
+      fragments.onclick=()=>{
+        $("fragmentChronicle").value=c.id;
+        showTab("fragments");
+        loadFragments();
+      };
+
+      const del=document.createElement("button");
+      del.className="btn danger";del.textContent="Hapus";
+      del.onclick=()=>deleteChronicle(c.id);
+
+      actions.append(edit,fragments,del);
+      item.append(title,meta,actions);
+      $("chronicleList").appendChild(item);
+    });
+
+    if(!chronicles.length)$("chronicleList").textContent="Belum ada Chronicle.";
+  }catch(err){$("chronicleList").textContent=err.message}
+}
+
+function editChronicle(id){
+  const c=chronicles.find(x=>x.id===id);
+  if(!c)return;
+  $("chronicleId").value=c.id;
+  $("original_title").value=c.original_title||"";
+  $("translated_title").value=c.translated_title||"";
+  $("original_author").value=c.original_author||"";
+  $("translator").value=c.translator||"";
+  $("source_language").value=c.source_language||"";
+  $("target_language").value=c.target_language||"Indonesia";
+  $("slug").value=c.slug||"";
+  $("synopsisEditor").innerHTML=sanitizeHTML(c.synopsis||"");
+  $("cover_url").value=c.cover_url||"";
+  if(c.cover_url){
+    $("coverPreview").src=c.cover_url;
+    $("coverPreview").classList.remove("hidden");
+  }else $("coverPreview").classList.add("hidden");
+  $("genres").value=(c.genres||[]).join(", ");
+  $("tags").value=(c.tags||[]).join(", ");
+  $("chronicleStatus").value=c.status||"draft";
+  $("chronicleFormTitle").textContent="Edit Chronicle";
+  $("chronicleMessage").textContent="";
+  $("chroniclesSection").scrollIntoView({behavior:"smooth"});
+}
+
+async function deleteChronicle(id){
+  if(!confirm("Hapus Chronicle ini?"))return;
+  try{
+    await api("/api/admin/chronicles/"+id,{method:"DELETE"});
+    await loadChronicles();
+  }catch(err){alert(err.message)}
+}
+
+function showTab(tab){
+  const isC=tab==="chronicles";
+  $("chroniclesSection").classList.toggle("hidden",!isC);
+  $("fragmentsSection").classList.toggle("hidden",isC);
+  $("tabChronicles").className="btn "+(isC?"primary active":"secondary");
+  $("tabFragments").className="btn "+(!isC?"primary active":"secondary");
+}
+
+async function loadFragments(){
+  const chronicleId=$("fragmentChronicle").value;
+  $("fragmentList").innerHTML="";
+  $("fragmentFormPanel").classList.add("hidden");
+  if(!chronicleId){
+    $("fragmentList").textContent="Pilih Chronicle untuk melihat Fragment.";
+    return;
+  }
+  try{
+    const rows=await api("/api/admin/fragments?chronicle_id="+encodeURIComponent(chronicleId));
+    $("fragmentFormPanel").classList.remove("hidden");
+    if(!rows.length){
+      $("fragmentList").textContent="Belum ada Fragment. Buat Fragment pertama di bawah.";
+      return;
+    }
+    rows.forEach(f=>{
+      const item=document.createElement("div");
+      item.className="item";
+      const title=document.createElement("div");
+      title.className="item-title";
+      title.textContent="Fragment "+f.fragment_number+" — "+f.title;
+      const meta=document.createElement("div");
+      meta.className="item-meta";
+      meta.textContent=(f.status||"draft")+" · "+(f.word_count||0)+" kata";
+      const actions=document.createElement("div");
+      actions.className="actions";
+      const edit=document.createElement("button");
+      edit.className="btn secondary";edit.textContent="Edit";
+      edit.onclick=()=>editFragment(f);
+      const del=document.createElement("button");
+      del.className="btn danger";del.textContent="Hapus";
+      del.onclick=()=>deleteFragment(f.id);
+      actions.append(edit,del);
+      item.append(title,meta,actions);
+      $("fragmentList").appendChild(item);
+    });
+  }catch(err){$("fragmentList").textContent=err.message}
+}
+
+function plainText(html){
+  const doc=new DOMParser().parseFromString(html,"text/html");
+  return (doc.body.innerText||doc.body.textContent||"").replace(/\u00a0/g," ").trim();
+}
+
+function countWords(text){
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+function updateWordCount(){
+  $("wordCountDisplay").value=countWords(plainText($("fragmentEditor").innerHTML));
+}
+
+$("fragmentEditor").addEventListener("input",updateWordCount);
+
+function resetFragment(){
+  $("fragmentId").value="";
+  $("fragmentNumber").value="";
+  $("fragmentTitle").value="";
+  $("fragmentEditor").innerHTML="";
+  $("fragmentStatus").value="draft";
+  $("fragmentFormTitle").textContent="Create Fragment";
+  $("fragmentMessage").textContent="";
+  updateWordCount();
+}
+
+function editFragment(f){
+  $("fragmentId").value=f.id;
+  $("fragmentNumber").value=f.fragment_number;
+  $("fragmentTitle").value=f.title;
+  let html="";
+  if(f.content?.type==="etherion_html")html=f.content.html||"";
+  else if(f.content?.html)html=f.content.html;
+  else if(f.content?.content?.length)html=renderStoredNodes(f.content.content);
+  $("fragmentEditor").innerHTML=sanitizeHTML(html);
+  $("fragmentStatus").value=f.status||"draft";
+  $("fragmentFormTitle").textContent="Edit Fragment";
+  $("fragmentMessage").textContent="";
+  updateWordCount();
+  $("fragmentFormPanel").scrollIntoView({behavior:"smooth"});
+}
+
+function renderStoredNodes(nodes){
+  return nodes.map(n=>{
+    if(n.type==="text")return escapeHTML(n.text||"");
+    if(n.type==="paragraph")return "<p>"+renderStoredNodes(n.content||[])+"</p>";
+    return "";
+  }).join("");
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function sanitizeHTML(html){
+  const doc=new DOMParser().parseFromString(String(html||""),"text/html");
+  const allowed=new Set(["P","BR","STRONG","B","EM","I","U","S","STRIKE",
+    "DIV","SPAN","H2","H3","BLOCKQUOTE","UL","OL","LI","A","IMG","SUP","SUB"]);
+  const walk=node=>{
+    [...node.children].forEach(el=>{
+      if(!allowed.has(el.tagName)){
+        el.replaceWith(...el.childNodes);
+        return;
+      }
+      [...el.attributes].forEach(attr=>{
+        const name=attr.name.toLowerCase();
+        if(el.tagName==="A"&&name==="href"){
+          if(!/^https?:/i.test(attr.value))el.removeAttribute(attr.name);
+        }else if(el.tagName==="IMG"&&["src","alt","width","data-align"].includes(name)){
+          if(name==="src"&&!/^https?:/i.test(attr.value))el.removeAttribute(attr.name);
+        }else if(name==="style"){
+          const safe=attr.value.split(";").filter(rule=>
+            /^\s*(text-align|color|background-color|width|max-width)\s*:/i.test(rule)
+          ).join(";");
+          if(safe)el.setAttribute("style",safe);else el.removeAttribute("style");
+        }else if(name==="class"){
+          const classes=attr.value.split(/\s+/).filter(c=>
+            ["system-box","normal-box","footnote"].includes(c)
+          );
+          if(classes.length)el.className=classes.join(" ");
+          else el.removeAttribute("class");
+        }else if(name==="data-align"){
+          if(!["left","center","right"].includes(attr.value))el.removeAttribute(attr.name);
+        }else{
+          el.removeAttribute(attr.name);
+        }
+      });
+      walk(el);
+    });
+  };
+  walk(doc.body);
+  return doc.body.innerHTML;
+}
+
+async function saveFragment(){
+  try{
+    const chronicleId=$("fragmentChronicle").value;
+    if(!chronicleId)throw new Error("Pilih Chronicle terlebih dahulu.");
+    const number=Number($("fragmentNumber").value);
+    if(!Number.isInteger(number)||number<1)throw new Error("Nomor Fragment tidak valid.");
+    const title=$("fragmentTitle").value.trim();
+    if(!title)throw new Error("Judul Fragment wajib diisi.");
+
+    const html=sanitizeHTML($("fragmentEditor").innerHTML);
+    const text=plainText(html);
+    const id=$("fragmentId").value;
+    const payload={
+      chronicle_id:chronicleId,
+      fragment_number:number,
+      title,
+      content:{type:"etherion_html",html},
+      content_text:text,
+      status:$("fragmentStatus").value
     };
 
-    const id = $("editId").value;
-    button.textContent = id ? "Updating Chronicle..." : "Saving Chronicle...";
+    $("fragmentMessage").textContent="Menyimpan Fragment...";
+    await api(id?"/api/admin/fragments/"+id:"/api/admin/fragments",{
+      method:id?"PATCH":"POST",
+      body:JSON.stringify(payload)
+    });
+    $("fragmentMessage").textContent="Fragment berhasil disimpan.";
+    resetFragment();
+    await loadFragments();
+  }catch(err){showError("fragmentMessage",err.message)}
+}
 
-    if (id) {
-      await api("/api/admin/chronicles/" + encodeURIComponent(id), {
-        method:"PATCH",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(record)
-      });
+async function deleteFragment(id){
+  if(!confirm("Hapus Fragment ini?"))return;
+  try{
+    await api("/api/admin/fragments/"+id,{method:"DELETE"});
+    await loadFragments();
+  }catch(err){alert(err.message)}
+}
 
-      showNotice($("globalMessage"),"Chronicle berhasil diperbarui.","success");
-    } else {
-      await api("/api/admin/chronicles", {
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(record)
-      });
+/* EDITOR TOOLBAR */
+function rememberSelection(editor){
+  const sel=window.getSelection();
+  if(!sel||!sel.rangeCount)return;
+  const range=sel.getRangeAt(0);
+  if(editor.contains(range.commonAncestorContainer)){
+    savedRange=range.cloneRange();
+    activeEditor=editor;
+  }
+}
 
-      showNotice($("globalMessage"),"Chronicle berhasil dibuat.","success");
-    }
+function restoreSelection(){
+  if(!savedRange||!activeEditor)return false;
+  activeEditor.focus();
+  const sel=window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(savedRange);
+  return true;
+}
 
-    resetForm();
-    await loadChronicles();
+function selectionEditor(){
+  const sel=window.getSelection();
+  if(!sel||!sel.rangeCount)return null;
+  let node=sel.anchorNode;
+  while(node&&node!==document){
+    if(node.id==="synopsisEditor"||node.id==="fragmentEditor")return node;
+    node=node.parentNode;
+  }
+  return null;
+}
 
-  } catch (error) {
-    showNotice($("globalMessage"),error.message);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Save Chronicle";
+["synopsisEditor","fragmentEditor"].forEach(id=>{
+  const editor=$(id);
+  ["mouseup","keyup","touchend","input"].forEach(event=>{
+    editor.addEventListener(event,()=>{
+      rememberSelection(editor);
+      if(id==="fragmentEditor")updateWordCount();
+    });
+  });
+});
+
+document.addEventListener("selectionchange",()=>{
+  const editor=selectionEditor();
+  if(!editor)return;
+  rememberSelection(editor);
+  const sel=window.getSelection();
+  if(!sel||sel.isCollapsed){
+    $("floatingToolbar").style.display="none";
+    return;
+  }
+  const rect=sel.getRangeAt(0).getBoundingClientRect();
+  const bar=$("floatingToolbar");
+  if(!rect.width&&!rect.height)return;
+  bar.style.display="flex";
+  const top=Math.max(8,rect.top-48);
+  const left=Math.min(
+    window.innerWidth-bar.offsetWidth-8,
+    Math.max(8,rect.left)
+  );
+  bar.style.top=top+"px";
+  bar.style.left=left+"px";
+});
+
+function execCommand(command,value=null){
+  restoreSelection();
+  document.execCommand(command,false,value);
+  if(activeEditor){
+    rememberSelection(activeEditor);
+    activeEditor.focus();
+  }
+}
+
+function alignSelection(value){
+  restoreSelection();
+  const sel=window.getSelection();
+  if(!sel||!sel.rangeCount)return;
+  let node=sel.anchorNode;
+  if(node.nodeType===3)node=node.parentElement;
+  const editor=activeEditor;
+  if(!editor)return;
+  let block=node;
+  while(block&&block.parentElement!==editor)block=block.parentElement;
+  if(!block||block===editor){
+    document.execCommand("formatBlock",false,"p");
+    const s=window.getSelection();
+    block=s.anchorNode?.nodeType===3?s.anchorNode.parentElement:s.anchorNode;
+    while(block&&block.parentElement!==editor)block=block.parentElement;
+  }
+  if(block&&block!==editor)block.style.textAlign=value;
+  rememberSelection(editor);
+}
+
+document.addEventListener("click",e=>{
+  const button=e.target.closest("[data-cmd]");
+  if(button){
+    e.preventDefault();
+    execCommand(button.dataset.cmd);
+    return;
+  }
+  const align=e.target.closest("[data-align]");
+  if(align&&align.tagName==="BUTTON"){
+    e.preventDefault();
+    alignSelection(align.dataset.align);
   }
 });
 
-function resetForm() {
-  $("chronicleForm").reset();
-  $("editId").value = "";
-  synopsisEditor.innerHTML = "";
-  $("formTitle").textContent = "Create a Chronicle";
-  $("saveButton").textContent = "Save Chronicle";
-  $("cancelEdit").classList.add("hidden");
-  $("coverPreview").classList.add("hidden");
-  $("coverPreview").removeAttribute("src");
-  delete $("coverPreview").dataset.url;
-  hideToolbar();
+$("textColor").addEventListener("change",e=>{
+  if(e.target.value)execCommand("foreColor",e.target.value);
+  e.target.value="";
+});
+
+$("highlightColor").addEventListener("change",e=>{
+  if(e.target.value){
+    restoreSelection();
+    const color=e.target.value;
+    if(!document.execCommand("hiliteColor",false,color)){
+      document.execCommand("backColor",false,color);
+    }
+    if(activeEditor)rememberSelection(activeEditor);
+  }
+  e.target.value="";
+});
+
+function insertHTMLAtCursor(html){
+  restoreSelection();
+  if(!activeEditor){
+    $("fragmentEditor").focus();
+    activeEditor=$("fragmentEditor");
+  }
+  document.execCommand("insertHTML",false,html);
+  rememberSelection(activeEditor);
+  updateWordCount();
 }
 
-$("cancelEdit").addEventListener("click",resetForm);
-
-/* Daftar Chronicle */
-async function loadChronicles() {
-  const list = $("chronicleList");
-  list.textContent = "Memuat Repository...";
-
-  try {
-    const data = await api("/api/admin/chronicles");
-    chronicles = Array.isArray(data) ? data : [];
-
-    if (!chronicles.length) {
-      list.textContent = "Belum ada Chronicle. Buat Chronicle pertamamu di atas.";
-      return;
-    }
-
-    list.innerHTML = chronicles.map(item => `
-      <article class="item">
-        <div class="item-title">${escapeHTML(item.translated_title || item.original_title)}</div>
-        <div class="meta">
-          ${escapeHTML(item.archive_code || "Kode belum tersedia")} ·
-          ${escapeHTML(item.original_author || "Penulis belum diisi")}
-        </div>
-        <div class="status">${escapeHTML(item.status || "draft")}</div>
-        <div class="item-actions">
-          <button class="btn btn-light" data-edit="${escapeHTML(item.id)}">Edit</button>
-          <button class="btn btn-danger" data-delete="${escapeHTML(item.id)}">Delete</button>
-        </div>
-      </article>
-    `).join("");
-
-  } catch (error) {
-    list.textContent = error.message;
-  }
+function insertBox(type){
+  const isSystem=type==="system";
+  const cls=isSystem?"system-box":"normal-box";
+  const label=isSystem?"SYSTEM MESSAGE":"NOTE";
+  insertHTMLAtCursor(
+    `<div class="${cls}" contenteditable="true"><strong>${label}</strong><p>Tulis isi kotak di sini...</p></div><p><br></p>`
+  );
 }
 
-$("chronicleList").addEventListener("click", async event => {
-  const editButton = event.target.closest("[data-edit]");
-  const deleteButton = event.target.closest("[data-delete]");
+function insertFootnote(){
+  insertHTMLAtCursor(
+    '<div class="footnote" contenteditable="true"><strong>Footnote:</strong> Tulis catatan di sini...</div><p><br></p>'
+  );
+}
 
-  if (editButton) {
-    const item = chronicles.find(x => x.id === editButton.dataset.edit);
-    if (!item) return;
+function chooseFragmentImage(){
+  $("fragmentImageFile").click();
+}
 
-    $("editId").value = item.id;
-    $("originalTitle").value = item.original_title || "";
-    $("translatedTitle").value = item.translated_title || "";
-    $("originalAuthor").value = item.original_author || "";
-    $("translator").value = item.translator || "";
-    $("sourceLanguage").value = item.source_language || "";
-    $("targetLanguage").value = item.target_language || "";
-    synopsisEditor.innerHTML = sanitizeRichHTML(item.synopsis || "");
-    $("genres").value = (item.genres || []).join(", ");
-    $("tags").value = (item.tags || []).join(", ");
-    $("status").value = item.status || "draft";
-
-    $("coverPreview").dataset.url = item.cover_url || "";
-
-    if (item.cover_url) {
-      $("coverPreview").src = item.cover_url;
-      $("coverPreview").classList.remove("hidden");
-    } else {
-      $("coverPreview").classList.add("hidden");
-    }
-
-    $("formTitle").textContent = "Edit Chronicle";
-    $("saveButton").textContent = "Update Chronicle";
-    $("cancelEdit").classList.remove("hidden");
-
-    $("editorPanel").scrollIntoView({behavior:"smooth"});
-  }
-
-  if (deleteButton) {
-    const item = chronicles.find(x => x.id === deleteButton.dataset.delete);
-    if (!item) return;
-
-    const confirmed = confirm(
-      "Hapus Chronicle " + (item.translated_title || item.original_title) +
-      "?\n\nTindakan ini tidak dapat dibatalkan."
+$("fragmentImageFile").addEventListener("change",async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  try{
+    $("fragmentMessage").textContent="Mengunggah gambar...";
+    const url=await uploadFile("/api/admin/upload-fragment-image",file);
+    insertHTMLAtCursor(
+      `<img src="${escapeHTML(url)}" alt="Fragment image" style="max-width:100%;height:auto" data-align="left"><p><br></p>`
     );
+    $("fragmentMessage").textContent="Gambar berhasil dimasukkan.";
+  }catch(err){showError("fragmentMessage",err.message)}
+  e.target.value="";
+});
 
-    if (!confirmed) return;
-
-    try {
-      await api("/api/admin/chronicles/" + encodeURIComponent(item.id), {
-        method:"DELETE"
-      });
-
-      showNotice($("globalMessage"),"Chronicle berhasil dihapus.","success");
-      await loadChronicles();
-    } catch (error) {
-      showNotice($("globalMessage"),error.message);
-    }
+/* Image alignment and resizing from selected image */
+$("fragmentEditor").addEventListener("click",e=>{
+  if(e.target.tagName!=="IMG")return;
+  const img=e.target;
+  const choice=prompt("Atur gambar: left, center, right, atau ukuran (contoh: 70%)",img.dataset.align||"left");
+  if(!choice)return;
+  if(["left","center","right"].includes(choice.toLowerCase())){
+    img.dataset.align=choice.toLowerCase();
+    img.style.display="block";
+    img.style.margin=choice==="center"?"12px auto":
+      choice==="right"?"12px 0 12px auto":"12px auto 12px 0";
+  }else if(/^(100|[1-9]?[0-9])%$/.test(choice)){
+    img.style.width=choice;
+    img.style.maxWidth="100%";
+    img.style.height="auto";
   }
 });
 
-$("refreshButton").addEventListener("click",loadChronicles);
-
-$("logoutButton").addEventListener("click",() => {
-  clearSession();
-  $("dashboard").classList.add("hidden");
-  $("loginView").classList.remove("hidden");
-  $("password").value = "";
-  clearNotice($("loginMessage"));
-});
-
-async function initialize() {
-  try {
-    const stored = localStorage.getItem(SESSION_KEY);
-    if (!stored) return;
-
-    const value = JSON.parse(stored);
-
-    if (!value.access_token) {
-      clearSession();
-      return;
-    }
-
-    await verifySession(value);
-    saveSession(value);
-    showDashboard();
-    await loadChronicles();
-
-  } catch (error) {
-    clearSession();
-    showNotice($("loginMessage"),error.message);
+/* Restore session */
+(async()=>{
+  try{
+    const saved=localStorage.getItem(SESSION_KEY);
+    if(!saved)return;
+    session=JSON.parse(saved);
+    await verifySession();
+  }catch(err){
+    session=null;
+    localStorage.removeItem(SESSION_KEY);
+    $("loginMessage").textContent="Sesi berakhir. Silakan login kembali.";
   }
-}
-
-initialize();
+})();
 </script>
 </body>
 </html>
