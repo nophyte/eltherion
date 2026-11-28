@@ -1,112 +1,80 @@
 
-const ALLOWED_ORIGIN = "https://etherion-archive.pages.dev";
+const ALLOWED_ORIGINS = [
+  "https://etherion-archive.pages.dev"
+];
 
-const CHRONICLE_FIELDS =
-  "id,archive_code,slug,original_title,translated_title,original_author,translator,source_language,target_language,synopsis,cover_url,genres,tags,status,published_at";
+const JSON_HEADERS = {
+  "Content-Type": "application/json; charset=utf-8"
+};
 
-function corsHeaders(origin) {
-  return {
-    "Access-Control-Allow-Origin":
-      origin === ALLOWED_ORIGIN ? origin : ALLOWED_ORIGIN,
-    "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization",
-    "Access-Control-Max-Age": "86400",
-    "Vary": "Origin"
-  };
-}
-
-function json(data, status = 200, origin = "") {
+function response(data, status = 200, origin = "*") {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      ...corsHeaders(origin),
-      "X-Content-Type-Options": "nosniff"
+      ...JSON_HEADERS,
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS, HEAD",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization, apikey",
+      "Vary": "Origin"
     }
   });
+}
+
+function getOrigin(request) {
+  const origin = request.headers.get("Origin") || "";
+  return ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+}
+
+function getToken(request) {
+  const auth = request.headers.get("Authorization") || "";
+  return auth.startsWith("Bearer ") ? auth.slice(7) : "";
 }
 
 async function supabaseRequest(env, path, token, options = {}) {
+  const url = `${env.SUPABASE_URL}/rest/v1/${path}`;
+
   const headers = {
     "apikey": env.SUPABASE_PUBLISHABLE_KEY,
     "Authorization": `Bearer ${token || env.SUPABASE_PUBLISHABLE_KEY}`,
-    "Accept": "application/json",
-    ...(options.headers || {})
+    "Content-Type": "application/json",
+    ...options.headers
   };
 
-  const response = await fetch(`${env.SUPABASE_URL}${path}`, {
-    method: options.method || "GET",
-    headers,
-    body: options.body
+  return fetch(url, {
+    ...options,
+    headers
   });
-
-  return {
-    status: response.status,
-    body: await response.text()
-  };
 }
 
-async function verifyHighCurator(env, token) {
-  if (!token) {
-    return { ok: false, status: 401, error: "Authentication required" };
-  }
-
-  const user = await supabaseRequest(
-    env,
-    "/auth/v1/user",
-    token
-  );
-
-  if (user.status !== 200) {
-    return { ok: false, status: 401, error: "Invalid session" };
-  }
-
-  const userData = JSON.parse(user.body);
-
-  const params = new URLSearchParams({
-    select: "user_id",
-    user_id: `eq.${userData.id}`,
-    limit: "1"
-  });
-
-  const admin = await supabaseRequest(
-    env,
-    `/rest/v1/high_curators?${params}`,
-    token
-  );
-
-  if (admin.status !== 200) {
-    return {
-      ok: false,
-      status: 403,
-      error: "High Curator verification failed"
-    };
-  }
-
-  const records = JSON.parse(admin.body);
-
-  if (!records.length) {
-    return {
-      ok: false,
-      status: 403,
-      error: "High Curator access required"
-    };
-  }
-
-  return {
-    ok: true,
-    user: userData
-  };
-}
-
-function responseFromSupabase(result, origin) {
-  return new Response(result.body, {
-    status: result.status,
+async function supabaseAuth(env, token) {
+  const res = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
     headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      ...corsHeaders(origin)
+      "apikey": env.SUPABASE_PUBLISHABLE_KEY,
+      "Authorization": `Bearer ${token}`
     }
   });
+
+  if (!res.ok) return null;
+  return await res.json();
+}
+
+async function verifyHighCurator(env, request) {
+  const token = getToken(request);
+  if (!token) return null;
+
+  const user = await supabaseAuth(env, token);
+  if (!user?.id) return null;
+
+  const check = await supabaseRequest(
+    env,
+    `high_curators?select=user_id&user_id=eq.${encodeURIComponent(user.id)}&limit=1`,
+    token
+  );
+
+  if (!check.ok) return null;
+
+  const rows = await check.json();
+  return rows.length ? { user, token } : null;
 }
 
 function safeSlug(value) {
@@ -119,460 +87,570 @@ function safeSlug(value) {
     .slice(0, 100);
 }
 
+function validUUID(value) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+    String(value || "")
+  );
+}
+
+function wordCount(value) {
+  return String(value || "").trim().split(/\s+/).filter(Boolean).length;
+}
+
+function jsonError(message, status = 400) {
+  return { error: message, status };
+}
+
+async function readBody(request) {
+  try {
+    return await request.json();
+  } catch {
+    return null;
+  }
+}
+
+async function uploadImage(env, token, bucket, folder, body, maxSize) {
+  const base64 = String(body?.fileBase64 || "");
+  const contentType = String(body?.contentType || "").toLowerCase();
+  const fileName = String(body?.fileName || "image");
+
+  const allowed = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/gif"
+  ];
+
+  if (!allowed.includes(contentType)) {
+    return { error: "Format gambar tidak didukung." };
+  }
+
+  if (!base64) {
+    return { error: "File gambar kosong." };
+  }
+
+  const cleanBase64 = base64.replace(/^data:[^,]+,/, "");
+  let binary;
+
+  try {
+    const decoded = atob(cleanBase64);
+    binary = new Uint8Array(decoded.length);
+    for (let i = 0; i < decoded.length; i++) {
+      binary[i] = decoded.charCodeAt(i);
+    }
+  } catch {
+    return { error: "Data gambar tidak valid." };
+  }
+
+  if (binary.byteLength > maxSize) {
+    return { error: "Ukuran gambar terlalu besar." };
+  }
+
+  const extension = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "image/gif": "gif"
+  }[contentType];
+
+  const randomName = crypto.randomUUID();
+  const path = `${folder}/${randomName}.${extension}`;
+
+  const upload = await fetch(
+    `${env.SUPABASE_URL}/storage/v1/object/${bucket}/${path}`,
+    {
+      method: "POST",
+      headers: {
+        "apikey": env.SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": contentType,
+        "x-upsert": "true"
+      },
+      body: binary
+    }
+  );
+
+  const result = await upload.json().catch(() => ({}));
+
+  if (!upload.ok) {
+    return {
+      error: result.message || result.error || "Upload gagal."
+    };
+  }
+
+  return {
+    url: `${env.SUPABASE_URL}/storage/v1/object/public/${bucket}/${path}`,
+    path
+  };
+}
+
+async function handleRequest(request, env) {
+  const origin = getOrigin(request);
+  const url = new URL(request.url);
+  const path = url.pathname;
+  const method = request.method;
+
+  if (method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS, HEAD",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization, apikey",
+        "Vary": "Origin"
+      }
+    });
+  }
+
+  if (!["GET", "POST", "PATCH", "DELETE", "HEAD"].includes(method)) {
+    return response(jsonError("Method tidak diizinkan.", 405), 405, origin);
+  }
+
+  if (path === "/health") {
+    return response({
+      status: "connected",
+      service: "THE ETHERION ARCHIVE API"
+    }, 200, origin);
+  }
+
+  // AUTHENTICATION CHECK
+  if (path === "/api/admin/check" && method === "GET") {
+    const admin = await verifyHighCurator(env, request);
+    return response({
+      authenticated: !!admin,
+      role: admin ? "High Curator" : null
+    }, admin ? 200 : 401, origin);
+  }
+
+  // PUBLIC CHRONICLE CATALOG
+  if (path === "/api/chronicles" && method === "GET") {
+    const res = await supabaseRequest(
+      env,
+      "chronicles?select=*&status=eq.published&order=published_at.desc"
+    );
+
+    const data = await res.json().catch(() => []);
+    return response(res.ok ? data : jsonError(data.message || "Gagal memuat Repository."), res.ok ? 200 : res.status, origin);
+  }
+
+  // ADMIN CHRONICLE LIST
+  if (path === "/api/admin/chronicles" && method === "GET") {
+    const admin = await verifyHighCurator(env, request);
+    if (!admin) return response(jsonError("Akses High Curator diperlukan.", 401), 401, origin);
+
+    const res = await supabaseRequest(
+      env,
+      "chronicles?select=*&order=created_at.desc",
+      admin.token
+    );
+
+    const data = await res.json().catch(() => []);
+    return response(res.ok ? data : jsonError(data.message || "Gagal memuat Chronicle."), res.ok ? 200 : res.status, origin);
+  }
+
+  // CREATE CHRONICLE
+  if (path === "/api/admin/chronicles" && method === "POST") {
+    const admin = await verifyHighCurator(env, request);
+    if (!admin) return response(jsonError("Akses High Curator diperlukan.", 401), 401, origin);
+
+    const body = await readBody(request);
+    if (!body?.original_title || !body?.translated_title) {
+      return response(jsonError("Judul asli dan judul terjemahan wajib diisi."), 400, origin);
+    }
+
+    const payload = {
+      slug: safeSlug(body.slug || body.translated_title),
+      original_title: body.original_title,
+      translated_title: body.translated_title,
+      original_author: body.original_author || "",
+      translator: body.translator || "",
+      source_language: body.source_language || "",
+      target_language: body.target_language || "Indonesia",
+      synopsis: body.synopsis || "",
+      cover_url: body.cover_url || null,
+      genres: Array.isArray(body.genres) ? body.genres : [],
+      tags: Array.isArray(body.tags) ? body.tags : [],
+      status: body.status === "published" ? "published" : "draft",
+      published_at: body.status === "published" ? new Date().toISOString() : null
+    };
+
+    const res = await supabaseRequest(
+      env,
+      "chronicles",
+      admin.token,
+      {
+        method: "POST",
+        headers: { "Prefer": "return=representation" },
+        body: JSON.stringify(payload)
+      }
+    );
+
+    const data = await res.json().catch(() => ({}));
+    return response(res.ok ? data : jsonError(data.message || "Gagal membuat Chronicle."), res.ok ? 201 : res.status, origin);
+  }
+
+  // UPDATE CHRONICLE
+  const chronicleMatch = path.match(/^\/api\/admin\/chronicles\/([0-9a-f-]+)$/i);
+
+  if (chronicleMatch && method === "PATCH") {
+    const admin = await verifyHighCurator(env, request);
+    if (!admin) return response(jsonError("Akses High Curator diperlukan.", 401), 401, origin);
+
+    const id = chronicleMatch[1];
+    if (!validUUID(id)) return response(jsonError("ID Chronicle tidak valid."), 400, origin);
+
+    const body = await readBody(request);
+    const allowed = [
+      "slug", "original_title", "translated_title", "original_author",
+      "translator", "source_language", "target_language", "synopsis",
+      "cover_url", "genres", "tags", "status"
+    ];
+
+    const payload = {};
+    for (const key of allowed) {
+      if (body && Object.prototype.hasOwnProperty.call(body, key)) {
+        payload[key] = body[key];
+      }
+    }
+
+    if (payload.slug) payload.slug = safeSlug(payload.slug);
+
+    if (payload.status === "published") {
+      payload.published_at = new Date().toISOString();
+    } else if (payload.status === "draft" || payload.status === "archived") {
+      payload.published_at = null;
+    }
+
+    payload.updated_at = new Date().toISOString();
+
+    const res = await supabaseRequest(
+      env,
+      `chronicles?id=eq.${id}`,
+      admin.token,
+      {
+        method: "PATCH",
+        headers: { "Prefer": "return=representation" },
+        body: JSON.stringify(payload)
+      }
+    );
+
+    const data = await res.json().catch(() => ({}));
+    return response(res.ok ? data : jsonError(data.message || "Gagal memperbarui Chronicle."), res.ok ? 200 : res.status, origin);
+  }
+
+  // DELETE CHRONICLE
+  if (chronicleMatch && method === "DELETE") {
+    const admin = await verifyHighCurator(env, request);
+    if (!admin) return response(jsonError("Akses High Curator diperlukan.", 401), 401, origin);
+
+    const id = chronicleMatch[1];
+    if (!validUUID(id)) return response(jsonError("ID Chronicle tidak valid."), 400, origin);
+
+    const res = await supabaseRequest(
+      env,
+      `chronicles?id=eq.${id}`,
+      admin.token,
+      { method: "DELETE" }
+    );
+
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      return response(jsonError(data.message || "Gagal menghapus Chronicle."), res.status, origin);
+    }
+
+    return response({ success: true }, 200, origin);
+  }
+
+  // UPLOAD CHRONICLE COVER
+  if (path === "/api/admin/upload-cover" && method === "POST") {
+    const admin = await verifyHighCurator(env, request);
+    if (!admin) return response(jsonError("Akses High Curator diperlukan.", 401), 401, origin);
+
+    const body = await readBody(request);
+    const result = await uploadImage(
+      env,
+      admin.token,
+      "chronicle-covers",
+      "covers",
+      body,
+      5 * 1024 * 1024
+    );
+
+    return response(result.error ? jsonError(result.error) : result, result.error ? 400 : 200, origin);
+  }
+
+  // ADMIN FRAGMENT LIST
+  if (path === "/api/admin/fragments" && method === "GET") {
+    const admin = await verifyHighCurator(env, request);
+    if (!admin) return response(jsonError("Akses High Curator diperlukan.", 401), 401, origin);
+
+    const chronicleId = url.searchParams.get("chronicle_id");
+    if (!validUUID(chronicleId)) {
+      return response(jsonError("chronicle_id tidak valid."), 400, origin);
+    }
+
+    const res = await supabaseRequest(
+      env,
+      `fragments?select=*&chronicle_id=eq.${chronicleId}&order=fragment_number.asc`,
+      admin.token
+    );
+
+    const data = await res.json().catch(() => []);
+    return response(res.ok ? data : jsonError(data.message || "Gagal memuat Fragment."), res.ok ? 200 : res.status, origin);
+  }
+
+  // CREATE FRAGMENT
+  if (path === "/api/admin/fragments" && method === "POST") {
+    const admin = await verifyHighCurator(env, request);
+    if (!admin) return response(jsonError("Akses High Curator diperlukan.", 401), 401, origin);
+
+    const body = await readBody(request);
+
+    if (!validUUID(body?.chronicle_id)) {
+      return response(jsonError("Chronicle wajib dipilih."), 400, origin);
+    }
+
+    if (!Number.isInteger(Number(body?.fragment_number)) || Number(body.fragment_number) < 1) {
+      return response(jsonError("Nomor Fragment tidak valid."), 400, origin);
+    }
+
+    if (!String(body?.title || "").trim()) {
+      return response(jsonError("Judul Fragment wajib diisi."), 400, origin);
+    }
+
+    const textContent = String(body.content_text || "");
+    const status = body.status === "published" ? "published" : "draft";
+
+    const payload = {
+      chronicle_id: body.chronicle_id,
+      fragment_number: Number(body.fragment_number),
+      title: String(body.title).trim(),
+      content: body.content && typeof body.content === "object"
+        ? body.content
+        : { type: "doc", content: [] },
+      content_text: textContent,
+      word_count: wordCount(textContent),
+      status,
+      published_at: status === "published" ? new Date().toISOString() : null,
+      updated_at: new Date().toISOString()
+    };
+
+    const res = await supabaseRequest(
+      env,
+      "fragments",
+      admin.token,
+      {
+        method: "POST",
+        headers: { "Prefer": "return=representation" },
+        body: JSON.stringify(payload)
+      }
+    );
+
+    const data = await res.json().catch(() => ({}));
+    return response(res.ok ? data : jsonError(data.message || "Gagal membuat Fragment."), res.ok ? 201 : res.status, origin);
+  }
+
+  // UPDATE FRAGMENT
+  const fragmentMatch = path.match(/^\/api\/admin\/fragments\/([0-9a-f-]+)$/i);
+
+  if (fragmentMatch && method === "PATCH") {
+    const admin = await verifyHighCurator(env, request);
+    if (!admin) return response(jsonError("Akses High Curator diperlukan.", 401), 401, origin);
+
+    const id = fragmentMatch[1];
+    if (!validUUID(id)) return response(jsonError("ID Fragment tidak valid."), 400, origin);
+
+    const body = await readBody(request);
+    const payload = {};
+
+    if (body && Object.prototype.hasOwnProperty.call(body, "fragment_number")) {
+      const number = Number(body.fragment_number);
+      if (!Number.isInteger(number) || number < 1) {
+        return response(jsonError("Nomor Fragment tidak valid."), 400, origin);
+      }
+      payload.fragment_number = number;
+    }
+
+    if (body && Object.prototype.hasOwnProperty.call(body, "title")) {
+      if (!String(body.title || "").trim()) {
+        return response(jsonError("Judul Fragment tidak boleh kosong."), 400, origin);
+      }
+      payload.title = String(body.title).trim();
+    }
+
+    if (body && Object.prototype.hasOwnProperty.call(body, "content")) {
+      if (!body.content || typeof body.content !== "object") {
+        return response(jsonError("Format content tidak valid."), 400, origin);
+      }
+      payload.content = body.content;
+    }
+
+    if (body && Object.prototype.hasOwnProperty.call(body, "content_text")) {
+      payload.content_text = String(body.content_text || "");
+      payload.word_count = wordCount(payload.content_text);
+    }
+
+    if (body && Object.prototype.hasOwnProperty.call(body, "status")) {
+      if (!["draft", "published", "archived"].includes(body.status)) {
+        return response(jsonError("Status Fragment tidak valid."), 400, origin);
+      }
+
+      payload.status = body.status;
+      payload.published_at = body.status === "published"
+        ? new Date().toISOString()
+        : null;
+    }
+
+    payload.updated_at = new Date().toISOString();
+
+    const res = await supabaseRequest(
+      env,
+      `fragments?id=eq.${id}`,
+      admin.token,
+      {
+        method: "PATCH",
+        headers: { "Prefer": "return=representation" },
+        body: JSON.stringify(payload)
+      }
+    );
+
+    const data = await res.json().catch(() => ({}));
+    return response(res.ok ? data : jsonError(data.message || "Gagal memperbarui Fragment."), res.ok ? 200 : res.status, origin);
+  }
+
+  // DELETE FRAGMENT
+  if (fragmentMatch && method === "DELETE") {
+    const admin = await verifyHighCurator(env, request);
+    if (!admin) return response(jsonError("Akses High Curator diperlukan.", 401), 401, origin);
+
+    const id = fragmentMatch[1];
+    if (!validUUID(id)) return response(jsonError("ID Fragment tidak valid."), 400, origin);
+
+    const res = await supabaseRequest(
+      env,
+      `fragments?id=eq.${id}`,
+      admin.token,
+      { method: "DELETE" }
+    );
+
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      return response(jsonError(data.message || "Gagal menghapus Fragment."), res.status, origin);
+    }
+
+    return response({ success: true }, 200, origin);
+  }
+
+  // UPLOAD FRAGMENT IMAGE
+  if (path === "/api/admin/upload-fragment-image" && method === "POST") {
+    const admin = await verifyHighCurator(env, request);
+    if (!admin) return response(jsonError("Akses High Curator diperlukan.", 401), 401, origin);
+
+    const body = await readBody(request);
+    const result = await uploadImage(
+      env,
+      admin.token,
+      "fragment-assets",
+      "images",
+      body,
+      10 * 1024 * 1024
+    );
+
+    return response(result.error ? jsonError(result.error) : result, result.error ? 400 : 200, origin);
+  }
+
+  // PUBLIC CHRONICLE DETAIL
+  const detailMatch = path.match(/^\/api\/chronicles\/([^/]+)$/);
+
+  if (detailMatch && method === "GET") {
+    const slug = decodeURIComponent(detailMatch[1]);
+
+    const res = await supabaseRequest(
+      env,
+      `chronicles?select=*&slug=eq.${encodeURIComponent(slug)}&status=eq.published&limit=1`
+    );
+
+    const data = await res.json().catch(() => []);
+    if (!res.ok) return response(jsonError(data.message || "Gagal memuat Chronicle."), res.status, origin);
+    if (!data.length) return response(jsonError("Chronicle tidak ditemukan.", 404), 404, origin);
+
+    return response(data[0], 200, origin);
+  }
+
+  // PUBLIC FRAGMENT LIST FOR CHRONICLE
+  const publicFragmentsMatch = path.match(/^\/api\/chronicles\/([^/]+)\/fragments$/);
+
+  if (publicFragmentsMatch && method === "GET") {
+    const slug = decodeURIComponent(publicFragmentsMatch[1]);
+
+    const chronicleRes = await supabaseRequest(
+      env,
+      `chronicles?select=id&slug=eq.${encodeURIComponent(slug)}&status=eq.published&limit=1`
+    );
+
+    const chronicles = await chronicleRes.json().catch(() => []);
+    if (!chronicleRes.ok || !chronicles.length) {
+      return response(jsonError("Chronicle tidak ditemukan.", 404), 404, origin);
+    }
+
+    const res = await supabaseRequest(
+      env,
+      `fragments?select=id,chronicle_id,fragment_number,title,word_count,published_at&chronicle_id=eq.${chronicles[0].id}&status=eq.published&order=fragment_number.asc`
+    );
+
+    const data = await res.json().catch(() => []);
+    return response(res.ok ? data : jsonError(data.message || "Gagal memuat Fragment."), res.ok ? 200 : res.status, origin);
+  }
+
+  // PUBLIC FRAGMENT READER
+  const readerMatch = path.match(/^\/api\/fragments\/([0-9a-f-]+)$/i);
+
+  if (readerMatch && method === "GET") {
+    const id = readerMatch[1];
+    if (!validUUID(id)) return response(jsonError("ID Fragment tidak valid."), 400, origin);
+
+    const res = await supabaseRequest(
+      env,
+      `fragments?select=id,chronicle_id,fragment_number,title,content,content_text,word_count,published_at& id=eq.${id}&status=eq.published&limit=1`
+    );
+
+    const data = await res.json().catch(() => []);
+    if (!res.ok) return response(jsonError(data.message || "Gagal memuat Fragment."), res.status, origin);
+    if (!data.length) return response(jsonError("Fragment tidak ditemukan.", 404), 404, origin);
+
+    return response(data[0], 200, origin);
+  }
+
+  // CURRENT ARCHIVIST
+  if (path === "/api/me" && method === "GET") {
+    const token = getToken(request);
+    if (!token) return response(jsonError("Login diperlukan.", 401), 401, origin);
+
+    const user = await supabaseAuth(env, token);
+    if (!user?.id) return response(jsonError("Sesi tidak valid.", 401), 401, origin);
+
+    const res = await supabaseRequest(
+      env,
+      `archivists?select=*&user_id=eq.${encodeURIComponent(user.id)}&limit=1`,
+      token
+    );
+
+    const data = await res.json().catch(() => []);
+    return response(res.ok ? (data[0] || null) : jsonError(data.message || "Gagal memuat Identity."), res.ok ? 200 : res.status, origin);
+  }
+
+  return response(jsonError("Endpoint tidak ditemukan.", 404), 404, origin);
+}
+
 export default {
   async fetch(request, env) {
-    const origin = request.headers.get("Origin") || "";
-
-    if (request.method === "OPTIONS") {
-      return new Response(null, {
-        status: 204,
-        headers: corsHeaders(origin)
-      });
-    }
-
-    if (origin && origin !== ALLOWED_ORIGIN) {
-      return json({ error: "Origin not allowed" }, 403, origin);
-    }
-
-    if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) {
-      return json({ error: "API configuration missing" }, 500, origin);
-    }
-
-    const url = new URL(request.url);
-    const path = url.pathname;
-    const token = request.headers
-      .get("Authorization")
-      ?.replace(/^Bearer\s+/i, "");
-
     try {
-      // HEALTH
-      if (path === "/health" && request.method === "GET") {
-        return json({
-          status: "connected",
-          service: "THE ETHERION ARCHIVE API"
-        }, 200, origin);
-      }
-
-      // HIGH CURATOR CHECK
-      if (path === "/api/admin/check" && request.method === "GET") {
-        const check = await verifyHighCurator(env, token);
-
-        if (!check.ok) {
-          return json({
-            authenticated: check.status !== 401,
-            is_high_curator: false,
-            error: check.error
-          }, check.status, origin);
-        }
-
-        return json({
-          authenticated: true,
-          is_high_curator: true,
-          user_id: check.user.id
-        }, 200, origin);
-      }
-
-      // ADMIN ROUTES REQUIRE VERIFIED HIGH CURATOR
-      if (path.startsWith("/api/admin/")) {
-        const check = await verifyHighCurator(env, token);
-
-        if (!check.ok) {
-          return json({
-            error: check.error
-          }, check.status, origin);
-        }
-
-        // LIST ALL CHRONICLES
-        if (
-          path === "/api/admin/chronicles" &&
-          request.method === "GET"
-        ) {
-          const params = new URLSearchParams({
-            select: CHRONICLE_FIELDS,
-            order: "created_at.desc"
-          });
-
-          const result = await supabaseRequest(
-            env,
-            `/rest/v1/chronicles?${params}`,
-            token
-          );
-
-          return responseFromSupabase(result, origin);
-        }
-
-        // CREATE CHRONICLE
-        if (
-          path === "/api/admin/chronicles" &&
-          request.method === "POST"
-        ) {
-          const input = await request.json();
-
-          const title = String(input.translated_title || "").trim();
-          const original = String(input.original_title || "").trim();
-
-          if (!title || !original) {
-            return json({
-              error: "Judul asli dan judul terjemahan wajib diisi."
-            }, 400, origin);
-          }
-
-          const slug = safeSlug(input.slug || title);
-
-          if (!slug) {
-            return json({ error: "Slug tidak valid." }, 400, origin);
-          }
-
-          const status = input.status === "published"
-            ? "published"
-            : "draft";
-
-          const record = {
-            slug,
-            original_title: original,
-            translated_title: title,
-            original_author: String(input.original_author || "").trim(),
-            translator: String(input.translator || "").trim(),
-            source_language: String(input.source_language || "").trim(),
-            target_language: String(input.target_language || "").trim(),
-            synopsis: String(input.synopsis || "").trim(),
-            cover_url: input.cover_url || null,
-            genres: Array.isArray(input.genres) ? input.genres : [],
-            tags: Array.isArray(input.tags) ? input.tags : [],
-            status,
-            published_at: status === "published"
-              ? new Date().toISOString()
-              : null
-          };
-
-          const result = await supabaseRequest(
-            env,
-            "/rest/v1/chronicles",
-            token,
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "Prefer": "return=representation"
-              },
-              body: JSON.stringify(record)
-            }
-          );
-
-          return responseFromSupabase(result, origin);
-        }
-
-        // UPDATE CHRONICLE
-        const updateMatch = path.match(
-          /^\/api\/admin\/chronicles\/([0-9a-f-]+)$/i
-        );
-
-        if (updateMatch && request.method === "PATCH") {
-          const id = updateMatch[1];
-          const input = await request.json();
-
-          const record = {};
-
-          const allowed = [
-            "slug",
-            "original_title",
-            "translated_title",
-            "original_author",
-            "translator",
-            "source_language",
-            "target_language",
-            "synopsis",
-            "cover_url",
-            "genres",
-            "tags"
-          ];
-
-          for (const field of allowed) {
-            if (Object.prototype.hasOwnProperty.call(input, field)) {
-              record[field] = input[field];
-            }
-          }
-
-          if (input.status === "draft" || input.status === "published") {
-            record.status = input.status;
-            record.published_at = input.status === "published"
-              ? new Date().toISOString()
-              : null;
-          }
-
-          const params = new URLSearchParams({
-            id: `eq.${id}`,
-            select: CHRONICLE_FIELDS
-          });
-
-          const result = await supabaseRequest(
-            env,
-            `/rest/v1/chronicles?${params}`,
-            token,
-            {
-              method: "PATCH",
-              headers: {
-                "Content-Type": "application/json",
-                "Prefer": "return=representation"
-              },
-              body: JSON.stringify(record)
-            }
-          );
-
-          return responseFromSupabase(result, origin);
-        }
-
-        // DELETE CHRONICLE
-        if (updateMatch && request.method === "DELETE") {
-          const params = new URLSearchParams({
-            id: `eq.${updateMatch[1]}`
-          });
-
-          const result = await supabaseRequest(
-            env,
-            `/rest/v1/chronicles?${params}`,
-            token,
-            {
-              method: "DELETE",
-              headers: {
-                "Prefer": "return=representation"
-              }
-            }
-          );
-
-          return responseFromSupabase(result, origin);
-        }
-
-        // UPLOAD CHRONICLE COVER
-        if (
-          path === "/api/admin/upload-cover" &&
-          request.method === "POST"
-        ) {
-          const form = await request.formData();
-          const file = form.get("file");
-
-          if (!file || typeof file === "string") {
-            return json({ error: "File sampul tidak ditemukan." }, 400, origin);
-          }
-
-          const allowedTypes = [
-            "image/jpeg",
-            "image/png",
-            "image/webp"
-          ];
-
-          if (!allowedTypes.includes(file.type)) {
-            return json({
-              error: "Format sampul harus JPG, PNG, atau WebP."
-            }, 400, origin);
-          }
-
-          if (file.size > 5 * 1024 * 1024) {
-            return json({
-              error: "Ukuran sampul maksimal 5 MB."
-            }, 400, origin);
-          }
-
-          const extension = file.type === "image/png"
-            ? "png"
-            : file.type === "image/webp"
-              ? "webp"
-              : "jpg";
-
-          const filename = `${crypto.randomUUID()}.${extension}`;
-          const storagePath = `covers/${filename}`;
-
-          const upload = await fetch(
-            `${env.SUPABASE_URL}/storage/v1/object/chronicle-covers/${storagePath}`,
-            {
-              method: "POST",
-              headers: {
-                "apikey": env.SUPABASE_PUBLISHABLE_KEY,
-                "Authorization": `Bearer ${token}`,
-                "Content-Type": file.type,
-                "x-upsert": "false"
-              },
-              body: file
-            }
-          );
-
-          const uploadBody = await upload.text();
-
-          if (!upload.ok) {
-            return new Response(uploadBody, {
-              status: upload.status,
-              headers: {
-                "Content-Type": "application/json",
-                ...corsHeaders(origin)
-              }
-            });
-          }
-
-          const publicUrl =
-            `${env.SUPABASE_URL}/storage/v1/object/public/chronicle-covers/${storagePath}`;
-
-          return json({
-            success: true,
-            cover_url: publicUrl,
-            path: storagePath
-          }, 200, origin);
-        }
-
-        return json({
-          error: "Admin endpoint not found or method not allowed."
-        }, 404, origin);
-      }
-
-      // PUBLIC CHRONICLE CATALOG
-      if (path === "/api/chronicles" && request.method === "GET") {
-        const params = new URLSearchParams({
-          select: CHRONICLE_FIELDS,
-          status: "eq.published",
-          order: "published_at.desc"
-        });
-
-        const result = await supabaseRequest(
-          env,
-          `/rest/v1/chronicles?${params}`,
-          token
-        );
-
-        return responseFromSupabase(result, origin);
-      }
-
-      // CHRONICLE DETAIL
-      const chronicleMatch = path.match(
-        /^\/api\/chronicles\/([^/]+)$/
-      );
-
-      if (chronicleMatch && request.method === "GET") {
-        const slug = decodeURIComponent(chronicleMatch[1]);
-
-        const params = new URLSearchParams({
-          select: CHRONICLE_FIELDS,
-          slug: `eq.${slug}`,
-          status: "eq.published",
-          limit: "1"
-        });
-
-        const result = await supabaseRequest(
-          env,
-          `/rest/v1/chronicles?${params}`,
-          token
-        );
-
-        return responseFromSupabase(result, origin);
-      }
-
-      // FRAGMENTS OF A CHRONICLE
-      const fragmentsMatch = path.match(
-        /^\/api\/chronicles\/([^/]+)\/fragments$/
-      );
-
-      if (fragmentsMatch && request.method === "GET") {
-        const slug = decodeURIComponent(fragmentsMatch[1]);
-
-        const chronicleParams = new URLSearchParams({
-          select: "id",
-          slug: `eq.${slug}`,
-          status: "eq.published",
-          limit: "1"
-        });
-
-        const chronicle = await supabaseRequest(
-          env,
-          `/rest/v1/chronicles?${chronicleParams}`,
-          token
-        );
-
-        if (chronicle.status !== 200) {
-          return responseFromSupabase(chronicle, origin);
-        }
-
-        const records = JSON.parse(chronicle.body);
-
-        if (!records.length) {
-          return json({ error: "Chronicle not found" }, 404, origin);
-        }
-
-        const params = new URLSearchParams({
-          select: "id,chronicle_id,fragment_number,title,word_count,published_at",
-          chronicle_id: `eq.${records[0].id}`,
-          status: "eq.published",
-          order: "fragment_number.asc"
-        });
-
-        const result = await supabaseRequest(
-          env,
-          `/rest/v1/fragments?${params}`,
-          token
-        );
-
-        return responseFromSupabase(result, origin);
-      }
-
-      // FRAGMENT READER
-      const fragmentMatch = path.match(
-        /^\/api\/fragments\/([0-9a-f-]+)$/i
-      );
-
-      if (fragmentMatch && request.method === "GET") {
-        const params = new URLSearchParams({
-          select: "id,chronicle_id,fragment_number,title,content,content_text,word_count,published_at",
-          id: `eq.${fragmentMatch[1]}`,
-          status: "eq.published",
-          limit: "1"
-        });
-
-        const result = await supabaseRequest(
-          env,
-          `/rest/v1/fragments?${params}`,
-          token
-        );
-
-        return responseFromSupabase(result, origin);
-      }
-
-      // ARCHIVIST IDENTITY
-      if (path === "/api/me" && request.method === "GET") {
-        if (!token) {
-          return json({ error: "Authentication required" }, 401, origin);
-        }
-
-        const user = await supabaseRequest(
-          env,
-          "/auth/v1/user",
-          token
-        );
-
-        if (user.status !== 200) {
-          return json({ error: "Invalid session" }, 401, origin);
-        }
-
-        const userData = JSON.parse(user.body);
-
-        const params = new URLSearchParams({
-          select: "user_id,display_name,archivist_id,avatar_url,banner_url,biography,experience,level,is_public,created_at",
-          user_id: `eq.${userData.id}`,
-          limit: "1"
-        });
-
-        const profile = await supabaseRequest(
-          env,
-          `/rest/v1/archivists?${params}`,
-          token
-        );
-
-        return responseFromSupabase(profile, origin);
-      }
-
-      return json({ error: "Endpoint not found" }, 404, origin);
-
+      return await handleRequest(request, env);
     } catch (error) {
-      return json({
-        error: "Internal server error",
-        detail: String(error?.message || error)
-      }, 500, origin);
+      return response({
+        error: "Terjadi kesalahan pada API.",
+        detail: error?.message || String(error)
+      }, 500, getOrigin(request));
     }
   }
 };
