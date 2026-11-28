@@ -2,248 +2,262 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#17263D">
-  <title>Scriptorium — THE ETHERION ARCHIVE</title>
-
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: #EAF1FA;
-      color: #17263D;
-      font-family: Arial, sans-serif;
-      font-size: 15px;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 22px;
-    }
-
-    .panel {
-      width: 100%;
-      max-width: 420px;
-      background: #fff;
-      border: 1px solid #d8e2ef;
-      border-radius: 18px;
-      padding: 28px;
-      box-shadow: 0 12px 35px #17263d12;
-    }
-
-    .brand {
-      font-size: 12px;
-      letter-spacing: 2px;
-      color: #527FBA;
-    }
-
-    h1 {
-      font-size: 24px;
-      margin: 12px 0 8px;
-    }
-
-    p {
-      color: #65758b;
-      line-height: 1.6;
-      font-size: 14px;
-    }
-
-    label {
-      display: block;
-      font-size: 13px;
-      margin: 18px 0 7px;
-    }
-
-    input {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #d5dfeb;
-      border-radius: 9px;
-      font-size: 15px;
-      outline: none;
-    }
-
-    input:focus {
-      border-color: #527FBA;
-    }
-
-    button {
-      width: 100%;
-      padding: 13px;
-      margin-top: 20px;
-      border: 0;
-      border-radius: 9px;
-      background: #17263D;
-      color: white;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      opacity: .6;
-      cursor: wait;
-    }
-
-    .message {
-      margin-top: 16px;
-      padding: 12px;
-      border-radius: 9px;
-      background: #EAF1FA;
-      color: #17263D;
-      font-size: 13px;
-      line-height: 1.5;
-      display: none;
-      overflow-wrap: anywhere;
-    }
-
-    .error {
-      background: #fff0f0;
-      color: #a52c2c;
-    }
-
-    .success {
-      background: #eaf7ef;
-      color: #246b40;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .logout {
-      background: #eaf1fa;
-      color: #17263D;
-    }
-
-    .small {
-      font-size: 12px;
-      text-align: center;
-      margin-top: 22px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17263D">
+<title>Scriptorium — THE ETHERION ARCHIVE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#EAF1FA;color:#17263D;font-family:Arial,sans-serif;font-size:14px}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.top{background:#17263D;color:white;padding:17px 20px}
+.top strong{letter-spacing:2px;font-size:12px;color:#b9d5fa}
+.top span{display:block;margin-top:7px;font-size:19px;font-weight:bold}
+.wrap{max-width:850px;margin:25px auto;padding:0 15px}
+.panel{background:white;border:1px solid #d8e2ef;border-radius:14px;padding:20px;margin-bottom:18px}
+h2{font-size:19px;margin:0 0 8px}
+.desc{color:#718096;line-height:1.5;margin:0 0 17px}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d5dfeb;border-radius:8px;background:white;color:#17263D}
+textarea{min-height:100px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:1px solid #527FBA;border-color:#527FBA}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{border:0;border-radius:8px;padding:12px 15px;background:#17263D;color:white;font-weight:600}
+.btn:disabled{opacity:.55}
+.btn-light{background:#EAF1FA;color:#17263D}
+.btn-danger{background:#fff0f0;color:#a52c2c}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
+.actions button{flex:1}
+.notice{display:none;padding:12px;border-radius:8px;margin:12px 0;line-height:1.5;overflow-wrap:anywhere}
+.error{display:block;background:#fff0f0;color:#a52c2c}
+.success{display:block;background:#eaf7ef;color:#246b40}
+.hidden{display:none!important}
+.cover-preview{display:block;max-width:140px;max-height:190px;object-fit:cover;border-radius:8px;margin-top:12px}
+.item{border:1px solid #e0e7f0;border-radius:10px;padding:14px;margin-top:12px}
+.item-title{font-weight:bold;font-size:15px;line-height:1.4}
+.meta{font-size:12px;color:#718096;margin-top:5px;line-height:1.5}
+.status{display:inline-block;margin-top:8px;padding:4px 8px;border-radius:20px;background:#EAF1FA;font-size:11px}
+.item-actions{display:flex;gap:8px;margin-top:12px}
+.item-actions button{flex:1;padding:9px}
+#loginView{max-width:420px;margin:65px auto;padding:22px}
+.loginbox{background:white;padding:25px;border-radius:15px;border:1px solid #d8e2ef}
+.small{text-align:center;color:#718096;font-size:12px;margin:20px 0}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.panel{padding:16px}.wrap{margin:16px auto}.item-actions{flex-direction:column}}
+</style>
 </head>
-
 <body>
-  <main class="panel">
 
-    <div class="brand">THE ETHERION ARCHIVE</div>
+<header class="top">
+  <strong>THE ETHERION ARCHIVE</strong>
+  <span>Scriptorium</span>
+</header>
 
-    <section id="loginView">
-      <h1>Enter the Scriptorium</h1>
-      <p>Masuk menggunakan Identity milik High Curator.</p>
+<section id="loginView">
+  <div class="loginbox">
+    <strong style="letter-spacing:2px;color:#527FBA;font-size:11px">HIGH CURATOR ACCESS</strong>
+    <h2 style="margin-top:13px">Enter the Scriptorium</h2>
+    <p class="desc">Masuk untuk mengelola Chronicle dan Fragment.</p>
+    <form id="loginForm">
+      <label>Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label>Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button class="btn" id="loginButton" style="width:100%;margin-top:17px">Enter the Archive</button>
+    </form>
+    <div id="loginMessage" class="notice"></div>
+  </div>
+</section>
 
-      <form id="loginForm">
-        <label for="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          autocomplete="username"
-          placeholder="Email admin"
-          required
-        >
+<main id="dashboard" class="wrap hidden">
+  <section class="panel">
+    <h2>Welcome, High Curator</h2>
+    <p class="desc">Kelola koleksi Chronicle THE ETHERION ARCHIVE.</p>
+    <div class="actions">
+      <button class="btn btn-light" id="refreshButton">Refresh Repository</button>
+      <button class="btn btn-light" id="logoutButton">Sign Out</button>
+    </div>
+    <div id="globalMessage" class="notice"></div>
+  </section>
 
-        <label for="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          autocomplete="current-password"
-          placeholder="Password akun"
-          required
-        >
+  <section class="panel" id="editorPanel">
+    <h2 id="formTitle">Create a Chronicle</h2>
+    <p class="desc">Archive Code dibuat otomatis oleh database.</p>
 
-        <button id="loginButton" type="submit">
-          Enter the Archive
-        </button>
-      </form>
-    </section>
+    <form id="chronicleForm">
+      <input type="hidden" id="editId">
 
-    <section id="adminView" class="hidden">
-      <h1>Welcome, High Curator</h1>
-      <p>
-        Identitas berhasil diverifikasi.
-        Selamat datang di Scriptorium.
-      </p>
+      <label>Judul asli *</label>
+      <input id="originalTitle" required maxlength="250" placeholder="Original title">
 
-      <div class="message success" style="display:block">
-        Akses High Curator terkonfirmasi.
+      <label>Judul terjemahan *</label>
+      <input id="translatedTitle" required maxlength="250" placeholder="Translated title">
+
+      <div class="grid">
+        <div>
+          <label>Penulis asli</label>
+          <input id="originalAuthor" placeholder="Author">
+        </div>
+        <div>
+          <label>Penerjemah</label>
+          <input id="translator" placeholder="Translator">
+        </div>
       </div>
 
-      <button class="logout" id="logoutButton">
-        Sign Out
-      </button>
-    </section>
+      <div class="grid">
+        <div>
+          <label>Bahasa sumber</label>
+          <input id="sourceLanguage" placeholder="Contoh: English">
+        </div>
+        <div>
+          <label>Bahasa terjemahan</label>
+          <input id="targetLanguage" placeholder="Contoh: Indonesia">
+        </div>
+      </div>
 
-    <div id="message" class="message"></div>
+      <label>Sinopsis</label>
+      <textarea id="synopsis" placeholder="Tulis sinopsis Chronicle..."></textarea>
 
-    <div class="small">
-      Where every story leaves a trace.
-    </div>
+      <label>Genre (pisahkan dengan koma)</label>
+      <input id="genres" placeholder="Fantasy, Mystery, Adventure">
 
-  </main>
+      <label>Tags (pisahkan dengan koma)</label>
+      <input id="tags" placeholder="Magic, Kingdom, Reincarnation">
+
+      <label>Sampul Chronicle (JPG, PNG, WebP — maksimal 5 MB)</label>
+      <input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp">
+      <img id="coverPreview" class="cover-preview hidden" alt="Preview sampul">
+
+      <label>Status publikasi</label>
+      <select id="status">
+        <option value="draft">Draft — belum dipublikasikan</option>
+        <option value="published">Published — terbitkan</option>
+      </select>
+
+      <div class="actions">
+        <button class="btn" id="saveButton" type="submit">Save Chronicle</button>
+        <button class="btn btn-light hidden" id="cancelEdit" type="button">Cancel Edit</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Chronicle Repository</h2>
+    <p class="desc">Daftar semua Chronicle, termasuk Draft dan Published.</p>
+    <div id="chronicleList">Memuat Repository...</div>
+  </section>
+
+  <div class="small">Where every story leaves a trace.</div>
+</main>
 
 <script>
 "use strict";
 
-// ======================================
-// CONFIGURATION
-// ======================================
+const SUPABASE_URL = "https://xdrxvvqyytmkzdqeguxg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_xxc__f-WMDb-s89lEFWrGg_r5z1WprN";
+const API_URL = "https://etherion-api.jinarasky.workers.dev";
+const SESSION_KEY = "etherion_high_curator_session";
 
-const SUPABASE_URL =
-  "https://xdrxvvqyytmkzdqeguxg.supabase.co";
+let session = null;
+let chronicles = [];
 
-const SUPABASE_PUBLISHABLE_KEY =
-  "sb_publishable_xxc__f-WMDb-s89lEFWrGg_r5z1WprN";
+const $ = id => document.getElementById(id);
 
-const API_URL =
-  "https://etherion-api.jinarasky.workers.dev";
-
-// ======================================
-// ELEMENTS
-// ======================================
-
-const loginView = document.getElementById("loginView");
-const adminView = document.getElementById("adminView");
-const loginForm = document.getElementById("loginForm");
-const loginButton = document.getElementById("loginButton");
-const logoutButton = document.getElementById("logoutButton");
-const message = document.getElementById("message");
-
-let currentSession = null;
-
-// ======================================
-// MESSAGE
-// ======================================
-
-function showMessage(text, type = "error") {
-  message.textContent = text;
-  message.className = "message " + type;
-  message.style.display = "block";
+function showNotice(element, text, type = "error") {
+  element.textContent = text;
+  element.className = "notice " + type;
 }
 
-function hideMessage() {
-  message.style.display = "none";
+function clearNotice(element) {
+  element.textContent = "";
+  element.className = "notice";
 }
 
-// ======================================
-// SUPABASE LOGIN
-// ======================================
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
 
-async function loginWithSupabase(email, password) {
+function saveSession(value) {
+  session = value;
+  localStorage.setItem(SESSION_KEY, JSON.stringify(value));
+}
+
+function clearSession() {
+  session = null;
+  localStorage.removeItem(SESSION_KEY);
+}
+
+async function api(path, options = {}) {
+  if (!session?.access_token) {
+    throw new Error("Sesi tidak ditemukan. Silakan login ulang.");
+  }
+
+  const headers = {
+    Authorization: "Bearer " + session.access_token,
+    ...(options.headers || {})
+  };
+
+  const response = await fetch(API_URL + path, {
+    method: options.method || "GET",
+    headers,
+    body: options.body
+  });
+
+  const text = await response.text();
+  let result;
+
+  try {
+    result = text ? JSON.parse(text) : {};
+  } catch {
+    result = { error: text || "Respons server tidak valid." };
+  }
+
+  if (response.status === 401) {
+    clearSession();
+    $("dashboard").classList.add("hidden");
+    $("loginView").classList.remove("hidden");
+    throw new Error("Sesi berakhir. Silakan login kembali.");
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      result.message || result.error || "Permintaan gagal: " + response.status
+    );
+  }
+
+  return result;
+}
+
+async function verifySession(value) {
+  const response = await fetch(API_URL + "/api/admin/check", {
+    headers: { Authorization: "Bearer " + value.access_token }
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || !result.is_high_curator) {
+    throw new Error(result.error || "Akses High Curator ditolak.");
+  }
+
+  return true;
+}
+
+async function login(email, password) {
   const response = await fetch(
-    `${SUPABASE_URL}/auth/v1/token?grant_type=password`,
+    SUPABASE_URL + "/auth/v1/token?grant_type=password",
     {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "apikey": SUPABASE_PUBLISHABLE_KEY
+        apikey: SUPABASE_KEY
       },
-      body: JSON.stringify({
-        email: email,
-        password: password
-      })
+      body: JSON.stringify({ email, password })
     }
   );
 
@@ -251,142 +265,300 @@ async function loginWithSupabase(email, password) {
 
   if (!response.ok) {
     throw new Error(
-      result.msg ||
-      result.message ||
-      result.error_description ||
-      result.error ||
-      "Login Supabase gagal."
-    );
-  }
-
-  if (!result.access_token) {
-    throw new Error("Token login tidak ditemukan.");
-  }
-
-  return result;
-}
-
-// ======================================
-// HIGH CURATOR VERIFICATION
-// ======================================
-
-async function verifyHighCurator(session) {
-  const response = await fetch(
-    `${API_URL}/api/admin/check`,
-    {
-      method: "GET",
-      headers: {
-        "Authorization": `Bearer ${session.access_token}`
-      }
-    }
-  );
-
-  const result = await response.json();
-
-  if (response.status === 401) {
-    throw new Error("Sesi login tidak valid. Silakan login ulang.");
-  }
-
-  if (response.status === 403) {
-    throw new Error(
-      result.error || "Verifikasi High Curator ditolak."
-    );
-  }
-
-  if (!response.ok) {
-    throw new Error(
-      result.error || "Gagal menghubungi server verifikasi."
-    );
-  }
-
-  if (!result.is_high_curator) {
-    throw new Error(
-      "Akun ini bukan High Curator."
+      result.msg || result.message || result.error_description ||
+      result.error || "Login gagal."
     );
   }
 
   return result;
 }
 
-// ======================================
-// SHOW ADMIN
-// ======================================
-
-function showAdmin() {
-  loginView.classList.add("hidden");
-  adminView.classList.remove("hidden");
-  hideMessage();
+function showDashboard() {
+  $("loginView").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
 }
 
-// ======================================
-// LOGIN FORM
-// ======================================
-
-loginForm.addEventListener("submit", async function(event) {
+$("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
 
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+  const button = $("loginButton");
+  button.disabled = true;
+  button.textContent = "Authenticating...";
+  clearNotice($("loginMessage"));
 
-  if (!email || !password) {
-    showMessage("Email dan password wajib diisi.");
+  try {
+    const value = await login(
+      $("email").value.trim(),
+      $("password").value
+    );
+
+    await verifySession(value);
+    saveSession(value);
+    showDashboard();
+    await loadChronicles();
+  } catch (error) {
+    showNotice($("loginMessage"), error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Enter the Archive";
+  }
+});
+
+async function uploadCover(file) {
+  const form = new FormData();
+  form.append("file", file);
+
+  const result = await api("/api/admin/upload-cover", {
+    method: "POST",
+    body: form
+  });
+
+  return result.cover_url;
+}
+
+function commaList(value) {
+  return value.split(",").map(item => item.trim()).filter(Boolean);
+}
+
+function slugify(value) {
+  return value.toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 100);
+}
+
+$("coverFile").addEventListener("change", () => {
+  const file = $("coverFile").files[0];
+  const preview = $("coverPreview");
+
+  if (!file) {
+    preview.classList.add("hidden");
+    preview.removeAttribute("src");
     return;
   }
 
-  loginButton.disabled = true;
-  loginButton.textContent = "Menghubungkan ke Supabase...";
-  hideMessage();
+  if (!["image/jpeg","image/png","image/webp"].includes(file.type)) {
+    showNotice($("globalMessage"), "Format sampul tidak didukung.");
+    $("coverFile").value = "";
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    showNotice($("globalMessage"), "Ukuran sampul maksimal 5 MB.");
+    $("coverFile").value = "";
+    return;
+  }
+
+  preview.src = URL.createObjectURL(file);
+  preview.classList.remove("hidden");
+});
+
+$("chronicleForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = $("saveButton");
+  button.disabled = true;
+  clearNotice($("globalMessage"));
 
   try {
-    const session = await loginWithSupabase(email, password);
+    let coverURL = $("coverPreview").dataset.url || null;
+    const file = $("coverFile").files[0];
 
-    loginButton.textContent = "Memverifikasi High Curator...";
+    if (file) {
+      button.textContent = "Uploading cover...";
+      coverURL = await uploadCover(file);
+    }
 
-    await verifyHighCurator(session);
+    const translated = $("translatedTitle").value.trim();
 
-    currentSession = session;
+    const record = {
+      original_title: $("originalTitle").value.trim(),
+      translated_title: translated,
+      slug: slugify(translated),
+      original_author: $("originalAuthor").value.trim(),
+      translator: $("translator").value.trim(),
+      source_language: $("sourceLanguage").value.trim(),
+      target_language: $("targetLanguage").value.trim(),
+      synopsis: $("synopsis").value.trim(),
+      genres: commaList($("genres").value),
+      tags: commaList($("tags").value),
+      cover_url: coverURL,
+      status: $("status").value
+    };
 
-    showAdmin();
+    const id = $("editId").value;
+    button.textContent = id ? "Updating Chronicle..." : "Saving Chronicle...";
+
+    if (id) {
+      await api("/api/admin/chronicles/" + encodeURIComponent(id), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(record)
+      });
+
+      showNotice($("globalMessage"), "Chronicle berhasil diperbarui.", "success");
+    } else {
+      await api("/api/admin/chronicles", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(record)
+      });
+
+      showNotice($("globalMessage"), "Chronicle berhasil dibuat.", "success");
+    }
+
+    resetForm();
+    await loadChronicles();
 
   } catch (error) {
-    console.error("Scriptorium login error:", error);
-
-    currentSession = null;
-
-    showMessage(
-      error.message || "Terjadi kesalahan saat login."
-    );
-
+    showNotice($("globalMessage"), error.message);
   } finally {
-    loginButton.disabled = false;
-    loginButton.textContent = "Enter the Archive";
+    button.disabled = false;
+    button.textContent = "Save Chronicle";
   }
 });
 
-// ======================================
-// LOGOUT
-// ======================================
+function resetForm() {
+  $("chronicleForm").reset();
+  $("editId").value = "";
+  $("formTitle").textContent = "Create a Chronicle";
+  $("saveButton").textContent = "Save Chronicle";
+  $("cancelEdit").classList.add("hidden");
+  $("coverPreview").classList.add("hidden");
+  $("coverPreview").removeAttribute("src");
+  delete $("coverPreview").dataset.url;
+}
 
-logoutButton.addEventListener("click", function() {
-  currentSession = null;
+$("cancelEdit").addEventListener("click", resetForm);
 
-  adminView.classList.add("hidden");
-  loginView.classList.remove("hidden");
+async function loadChronicles() {
+  const list = $("chronicleList");
+  list.textContent = "Memuat Repository...";
 
-  document.getElementById("password").value = "";
+  try {
+    const data = await api("/api/admin/chronicles");
+    chronicles = Array.isArray(data) ? data : [];
 
-  showMessage("Kamu telah keluar dari Scriptorium.", "success");
+    if (!chronicles.length) {
+      list.textContent = "Belum ada Chronicle. Buat Chronicle pertamamu di atas.";
+      return;
+    }
+
+    list.innerHTML = chronicles.map(item => `
+      <article class="item">
+        <div class="item-title">${escapeHTML(item.translated_title || item.original_title)}</div>
+        <div class="meta">
+          ${escapeHTML(item.archive_code || "Kode belum tersedia")} ·
+          ${escapeHTML(item.original_author || "Penulis belum diisi")}
+        </div>
+        <div class="status">${escapeHTML(item.status || "draft")}</div>
+        <div class="item-actions">
+          <button class="btn btn-light" data-edit="${escapeHTML(item.id)}">Edit</button>
+          <button class="btn btn-danger" data-delete="${escapeHTML(item.id)}">Delete</button>
+        </div>
+      </article>
+    `).join("");
+
+  } catch (error) {
+    list.textContent = error.message;
+  }
+}
+
+$("chronicleList").addEventListener("click", async event => {
+  const editButton = event.target.closest("[data-edit]");
+  const deleteButton = event.target.closest("[data-delete]");
+
+  if (editButton) {
+    const item = chronicles.find(x => x.id === editButton.dataset.edit);
+    if (!item) return;
+
+    $("editId").value = item.id;
+    $("originalTitle").value = item.original_title || "";
+    $("translatedTitle").value = item.translated_title || "";
+    $("originalAuthor").value = item.original_author || "";
+    $("translator").value = item.translator || "";
+    $("sourceLanguage").value = item.source_language || "";
+    $("targetLanguage").value = item.target_language || "";
+    $("synopsis").value = item.synopsis || "";
+    $("genres").value = (item.genres || []).join(", ");
+    $("tags").value = (item.tags || []).join(", ");
+    $("status").value = item.status || "draft";
+
+    $("coverPreview").dataset.url = item.cover_url || "";
+    if (item.cover_url) {
+      $("coverPreview").src = item.cover_url;
+      $("coverPreview").classList.remove("hidden");
+    } else {
+      $("coverPreview").classList.add("hidden");
+    }
+
+    $("formTitle").textContent = "Edit Chronicle";
+    $("saveButton").textContent = "Update Chronicle";
+    $("cancelEdit").classList.remove("hidden");
+
+    $("editorPanel").scrollIntoView({ behavior: "smooth" });
+  }
+
+  if (deleteButton) {
+    const item = chronicles.find(x => x.id === deleteButton.dataset.delete);
+    if (!item) return;
+
+    const confirmed = confirm(
+      "Hapus Chronicle " + (item.translated_title || item.original_title) +
+      "?\n\nTindakan ini tidak dapat dibatalkan."
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await api("/api/admin/chronicles/" + encodeURIComponent(item.id), {
+        method: "DELETE"
+      });
+
+      showNotice($("globalMessage"), "Chronicle berhasil dihapus.", "success");
+      await loadChronicles();
+    } catch (error) {
+      showNotice($("globalMessage"), error.message);
+    }
+  }
 });
 
-// ======================================
-// INITIALIZATION
-// ======================================
+$("refreshButton").addEventListener("click", loadChronicles);
 
-console.log("THE ETHERION ARCHIVE Scriptorium loaded.");
-console.log("Supabase endpoint:", SUPABASE_URL);
-console.log("Worker endpoint:", API_URL);
+$("logoutButton").addEventListener("click", () => {
+  clearSession();
+  $("dashboard").classList.add("hidden");
+  $("loginView").classList.remove("hidden");
+  $("password").value = "";
+  clearNotice($("loginMessage"));
+});
 
+async function initialize() {
+  try {
+    const stored = localStorage.getItem(SESSION_KEY);
+    if (!stored) return;
+
+    const value = JSON.parse(stored);
+
+    if (!value.access_token) {
+      clearSession();
+      return;
+    }
+
+    await verifySession(value);
+    saveSession(value);
+    showDashboard();
+    await loadChronicles();
+
+  } catch (error) {
+    clearSession();
+    showNotice($("loginMessage"), error.message);
+  }
+}
+
+initialize();
 </script>
-
 </body>
 </html>
