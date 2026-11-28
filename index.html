@@ -82,6 +82,7 @@ h2{font:500 clamp(25px,4vw,38px)/1.25 var(--display);margin:8px 0 0}
 .chronicles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 25px}
 .chronicle{min-width:0;display:grid;grid-template-columns:104px 1fr;gap:17px;align-items:center;position:relative;transition:transform .25s}
 .chronicle:hover{transform:translateY(-4px)}
+.chronicle:focus-visible{outline:2px solid var(--gold);outline-offset:8px;border-radius:22px}.record-enter{display:inline-block;margin-top:10px;font-size:9px;letter-spacing:1.5px;color:var(--gold2)}
 .cover{width:104px;aspect-ratio:2/3;object-fit:cover;border-radius:48% 48% 14px 14px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
 .cover-fallback{display:grid;place-items:center;color:var(--gold);font:34px var(--display);background:radial-gradient(circle,var(--surface2),var(--bg2));}
 .record{font-size:9px;letter-spacing:1.5px;color:var(--gold2);text-transform:uppercase}
@@ -223,10 +224,11 @@ function render(){
   const title=safe(item.translated_title||"Untitled Chronicle"),author=safe(item.original_author||"Unknown Author");
   const code=safe(item.archive_code||"ARCHIVE RECORD"),synopsis=safe(item.synopsis||"Belum ada catatan untuk Chronicle ini.");
   const cover=item.cover_url?safe(item.cover_url):"";
-  return `<article class="chronicle">
+  const slug=safe(item.slug||"");
+  return `<a class="chronicle" href="reader.html?chronicle=${encodeURIComponent(slug)}" aria-label="Open ${title}">
    ${cover?`<img class="cover" src="${cover}" alt="${title}" loading="lazy" onerror="this.outerHTML='<div class=&quot;cover cover-fallback&quot;>✧</div>'">`:`<div class="cover cover-fallback">✧</div>`}
-   <div><div class="record">${code}</div><h3>${title}</h3><p class="author">${author}</p><p class="synopsis">${synopsis}</p></div>
-  </article>`;
+   <div><div class="record">${code}</div><h3>${title}</h3><p class="author">${author}</p><p class="synopsis">${synopsis}</p><span class="record-enter">ENTER CHRONICLE ↗</span></div>
+  </a>`;
  }).join("");
  status.textContent=`${data.length} ${data.length===1?"Chronicle":"Chronicles"} preserved`;
 }
