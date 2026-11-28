@@ -621,6 +621,86 @@ async function handleRequest(request, env) {
     return response(data[0], 200, origin);
   }
 
+
+  // GATHERING: PUBLIC ACTIVE CHANNELS
+  if (path === "/api/gathering/channels" && method === "GET") {
+    const res = await supabaseRequest(
+      env,
+      "gathering_channels?select=id,slug,name,description,sort_order&is_active=eq.true&order=sort_order.asc"
+    );
+    const data = await res.json().catch(() => []);
+    return response(res.ok ? data : jsonError(data.message || "Gagal memuat channel Gathering."), res.ok ? 200 : res.status, origin);
+  }
+
+  // GATHERING: RECENT MESSAGES IN A CHANNEL
+  if (path === "/api/gathering/messages" && method === "GET") {
+    const channelSlug = String(url.searchParams.get("channel") || "").trim();
+    if (!channelSlug || !/^[a-z0-9-]{1,60}$/.test(channelSlug)) {
+      return response(jsonError("Channel tidak valid."), 400, origin);
+    }
+
+    const channelRes = await supabaseRequest(
+      env,
+      `gathering_channels?select=id&slug=eq.${encodeURIComponent(channelSlug)}&is_active=eq.true&limit=1`
+    );
+    const channels = await channelRes.json().catch(() => []);
+    if (!channelRes.ok) return response(jsonError(channels.message || "Gagal memeriksa channel."), channelRes.status, origin);
+    if (!channels.length) return response(jsonError("Channel tidak ditemukan.", 404), 404, origin);
+
+    const messagesRes = await supabaseRequest(
+      env,
+      `gathering_messages?select=id,channel_id,user_id,body,created_at&channel_id=eq.${channels[0].id}&order=created_at.desc&limit=60`
+    );
+    const messages = await messagesRes.json().catch(() => []);
+    return response(messagesRes.ok ? messages.reverse() : jsonError(messages.message || "Gagal memuat pesan."), messagesRes.ok ? 200 : messagesRes.status, origin);
+  }
+
+  // GATHERING: AUTHENTICATED MESSAGE POST
+  if (path === "/api/gathering/messages" && method === "POST") {
+    const token = getToken(request);
+    if (!token) return response(jsonError("Login diperlukan untuk mengirim pesan.", 401), 401, origin);
+
+    const user = await supabaseAuth(env, token);
+    if (!user?.id) return response(jsonError("Sesi login tidak valid.", 401), 401, origin);
+
+    const body = await readBody(request);
+    const channelSlug = String(body?.channel || "").trim();
+    const message = String(body?.body || "").trim();
+
+    if (!channelSlug || !/^[a-z0-9-]{1,60}$/.test(channelSlug)) {
+      return response(jsonError("Channel tidak valid."), 400, origin);
+    }
+    if (!message || message.length > 1000) {
+      return response(jsonError("Pesan wajib diisi dan maksimal 1.000 karakter."), 400, origin);
+    }
+
+    const channelRes = await supabaseRequest(
+      env,
+      `gathering_channels?select=id&slug=eq.${encodeURIComponent(channelSlug)}&is_active=eq.true&limit=1`
+    );
+    const channels = await channelRes.json().catch(() => []);
+    if (!channelRes.ok) return response(jsonError(channels.message || "Gagal memeriksa channel."), channelRes.status, origin);
+    if (!channels.length) return response(jsonError("Channel tidak ditemukan.", 404), 404, origin);
+
+    const insertRes = await supabaseRequest(
+      env,
+      "gathering_messages?select=id,channel_id,user_id,body,created_at",
+      token,
+      {
+        method: "POST",
+        headers: { "Prefer": "return=representation" },
+        body: JSON.stringify({
+          channel_id: channels[0].id,
+          user_id: user.id,
+          body: message
+        })
+      }
+    );
+    const inserted = await insertRes.json().catch(() => []);
+    if (!insertRes.ok) return response(jsonError(inserted.message || "Pesan gagal dikirim. Periksa izin database."), insertRes.status, origin);
+    return response(inserted[0] || null, 201, origin);
+  }
+
   // CURRENT ARCHIVIST
   if (path === "/api/me" && method === "GET") {
     const token = getToken(request);

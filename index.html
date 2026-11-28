@@ -130,7 +130,7 @@ h2{font:500 clamp(25px,4vw,38px)/1.25 var(--display);margin:8px 0 0}
    <span class="brandmark">✧</span><span class="brandname">ETHERION ARCHIVE<small>THE KEEPERS OF LOST TALES</small></span>
   </a>
   <nav class="desktopnav" aria-label="Main navigation">
-   <a href="#sanctum" class="active">Sanctum</a><a href="#lore">The Lore</a><a href="#repository">Repository</a><a href="#hall">Hall</a>
+   <a href="archive.html">The Archive</a><a href="reader.html">The Reader</a><a href="gathering.html">The Gathering</a><a href="sanctum.html">Sanctum</a><a href="#lore">The Lore</a>
   </nav>
   <button class="iconbtn" id="themeToggle" aria-label="Change theme" title="Change theme">◐</button>
  </div>
@@ -142,7 +142,7 @@ h2{font:500 clamp(25px,4vw,38px)/1.25 var(--display);margin:8px 0 0}
    <div class="kicker">A sanctuary beyond remembrance</div>
    <h1>Where lost tales<br>find their <em>eternity.</em></h1>
    <p class="hero-lead">Di antara kisah yang dilupakan dan nama yang terkubur, Etherion berdiri sebagai tempat terakhir bagi setiap cerita untuk tetap hidup.</p>
-   <div class="actions"><a class="pill primary" href="#repository">Enter the Archive <span>↗</span></a><a class="textlink" href="#lore">Uncover the Lore ↓</a></div>
+   <div class="actions"><a class="pill primary" href="#repository">Enter the Archive <span>↗</span></a><a class="textlink" href="sanctum.html">Open Sanctum ◉</a><a class="textlink" href="#lore">Uncover the Lore ↓</a></div>
   </div>
   <div class="hero-note">MEMORY · TRUTH · ETERNITY</div>
  </div>
@@ -202,10 +202,11 @@ h2{font:500 clamp(25px,4vw,38px)/1.25 var(--display);margin:8px 0 0}
 </main>
 <footer class="footer"><div class="sig">✧</div>ETHERION ARCHIVE · EVERY STORY LEAVES A TRACE</footer>
 <nav class="mobile-nav" aria-label="Mobile navigation">
- <a href="#sanctum" class="active"><span>⌂</span>Sanctum</a>
- <a href="#lore"><span>✧</span>Lore</a>
- <a href="#repository"><span>▤</span>Repository</a>
- <a href="#hall"><span>♙</span>Hall</a>
+ <a href="archive.html"><span>◉</span>Archive</a>
+ <a href="reader.html"><span>▤</span>Reader</a>
+ <a href="gathering.html"><span>☷</span>Gathering</a>
+ <a href="sanctum.html"><span>✧</span>Sanctum</a>
+ <a href="#lore"><span>⌘</span>Lore</a>
 </nav>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -225,7 +226,7 @@ function render(){
   const code=safe(item.archive_code||"ARCHIVE RECORD"),synopsis=safe(item.synopsis||"Belum ada catatan untuk Chronicle ini.");
   const cover=item.cover_url?safe(item.cover_url):"";
   const slug=safe(item.slug||"");
-  return `<a class="chronicle" href="reader.html?chronicle=${encodeURIComponent(slug)}" aria-label="Open ${title}">
+  return `<a class="chronicle" href="archive.html?chronicle=${encodeURIComponent(slug)}" aria-label="Open ${title}">
    ${cover?`<img class="cover" src="${cover}" alt="${title}" loading="lazy" onerror="this.outerHTML='<div class=&quot;cover cover-fallback&quot;>✧</div>'">`:`<div class="cover cover-fallback">✧</div>`}
    <div><div class="record">${code}</div><h3>${title}</h3><p class="author">${author}</p><p class="synopsis">${synopsis}</p><span class="record-enter">ENTER CHRONICLE ↗</span></div>
   </a>`;

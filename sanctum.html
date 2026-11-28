@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101014">
+<meta name="description" content="Your identity and reading traces within the Etherion Archive.">
+<title>Sanctum — Etherion Archive</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap');
+:root{
+ --bg:#101014;--bg2:#17161a;--surface:#211e22;--surface2:#292329;--text:#eee9e1;--muted:#aaa09a;
+ --gold:#c5a45e;--gold2:#e4c77f;--red:#9e303c;--line:rgba(197,164,94,.24);--nav:rgba(19,17,20,.9);
+ --display:'Cinzel',serif;--sans:'Manrope',sans-serif;
+}
+body.light{color-scheme:light;--bg:#e9e9e6;--bg2:#f1f1ed;--surface:#deded9;--surface2:#d4d3ce;--text:#26252a;--muted:#68656a;--gold:#92702d;--gold2:#72531d;--red:#8d2936;--line:rgba(126,91,37,.27);--nav:rgba(235,235,231,.92)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.7 var(--sans);transition:background .25s,color .25s;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.2;background-image:radial-gradient(var(--gold) .6px,transparent .6px);background-size:22px 22px;mask-image:linear-gradient(to bottom,#000,transparent 78%)}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer}
+.wrap{width:min(100% - 34px,980px);margin:auto}
+.top{height:66px;position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 max(17px,calc((100vw - 1120px)/2));background:var(--nav);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.sigil{width:36px;height:36px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold2);position:relative}
+.sigil:after{content:"";position:absolute;inset:4px;border:1px dashed var(--gold);border-radius:50%}
+.brandname{font:600 11px var(--display);letter-spacing:1.8px}.brandname small{display:block;font:8px var(--sans);color:var(--muted);letter-spacing:2px}
+.top-actions{display:flex;gap:8px}.round{width:39px;height:39px;border:1px solid var(--line);background:transparent;border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-size:16px}
+.hero{padding:52px 0 24px;text-align:center}
+.eyebrow,.overline{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--red)}
+h1,h2,h3,p{margin-top:0}
+h1{font:500 clamp(26px,6vw,43px)/1.25 var(--display);margin:12px 0}
+.lead{max-width:570px;margin:0 auto;color:var(--muted);font-size:12px}
+.profile{position:relative;max-width:760px;margin:32px auto 0;padding:30px 22px 26px;text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 50% 20%,rgba(158,48,60,.12),transparent 55%)}
+.profile:before,.profile:after{content:"";position:absolute;left:50%;top:50%;width:210px;height:210px;border:1px solid var(--line);border-radius:50%;transform:translate(-50%,-58%);pointer-events:none;opacity:.65}
+.profile:after{width:178px;height:178px;border-style:dashed;opacity:.5}
+.emblem{width:112px;height:112px;margin:0 auto 18px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;position:relative;background:var(--bg);box-shadow:0 0 45px rgba(197,164,94,.12);z-index:1}
+.emblem:before{content:"";position:absolute;inset:7px;border:1px dashed var(--gold);border-radius:50%}
+.emblem span{font:42px var(--display);color:var(--gold2)}
+.name{font:500 clamp(19px,4vw,26px) var(--display);margin:0 0 5px;position:relative;z-index:1}
+.email{font-size:10px;color:var(--muted);position:relative;z-index:1}
+.rank{display:inline-flex;align-items:center;gap:8px;margin-top:17px;padding:7px 15px;border:1px solid var(--line);border-radius:999px;color:var(--gold2);font-size:9px;letter-spacing:1.4px;text-transform:uppercase;position:relative;z-index:1}
+.profile-note{max-width:440px;margin:15px auto 0;color:var(--muted);font-size:10px;position:relative;z-index:1}
+.section{padding:34px 0}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:18px}
+.section-head h2{font:500 clamp(19px,4vw,25px) var(--display);margin:5px 0 0}
+.section-head p{max-width:380px;color:var(--muted);font-size:10px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{padding:17px 12px;text-align:center;border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,var(--surface),transparent)}
+.stat strong{display:block;font:500 25px var(--display);color:var(--gold2)}
+.stat span{display:block;color:var(--muted);font-size:8px;letter-spacing:1.2px;text-transform:uppercase;margin-top:5px}
+.record-list{display:grid;gap:9px}
+.record-item{display:flex;align-items:center;gap:13px;padding:12px 14px;border:1px solid var(--line);border-radius:22px;background:var(--surface)}
+.record-mark{width:42px;height:42px;flex:none;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font:14px var(--display)}
+.record-copy{min-width:0;flex:1}.record-copy b{display:block;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.record-copy small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+.record-date{font-size:8px;color:var(--muted);white-space:nowrap}
+.empty{padding:25px 14px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed var(--line);border-radius:24px}
+.rank-path{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.rank-step{padding:14px 6px;text-align:center;border:1px solid var(--line);border-radius:20px;opacity:.55}
+.rank-step.current{opacity:1;background:var(--surface2);box-shadow:0 0 25px rgba(197,164,94,.08)}
+.rank-step .glyph{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--gold);border-radius:50%;margin:0 auto 8px;color:var(--gold2);font:14px var(--display)}
+.rank-step b{display:block;font-size:8px;line-height:1.4}.rank-step small{display:block;color:var(--muted);font-size:7px;margin-top:4px}
+.note{margin-top:12px;color:var(--muted);font-size:9px;line-height:1.7}
+.actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:18px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:10px 17px;background:var(--surface);font-size:9px;letter-spacing:.8px}
+.pill.primary{border-color:var(--gold);color:var(--gold2)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);opacity:0;pointer-events:none;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:9px 15px;font-size:10px;z-index:40;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
+.bottom{display:flex;justify-content:center;gap:25px;padding:28px 0 42px;color:var(--muted);font-size:9px;letter-spacing:1px}
+@media(max-width:600px){.top{height:59px}.hero{padding:39px 0 15px}.profile{margin-top:25px;padding:25px 14px}.stats{gap:7px}.stat{padding:14px 5px;border-radius:20px}.stat strong{font-size:21px}.section{padding:27px 0}.section-head{display:block}.section-head p{margin-top:7px}.rank-path{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.rank-step{padding:10px 3px;border-radius:16px}.rank-step .glyph{width:29px;height:29px;font-size:12px}.rank-step b{font-size:7px}.rank-step small{font-size:6px}.record-date{display:none}.bottom{padding-bottom:35px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <a class="brand" href="index.html"><span class="sigil">✧</span><span class="brandname">ETHERION ARCHIVE<small>THE KEEPERS OF LOST TALES</small></span></a>
+ <div class="top-actions"><a class="round" href="index.html" aria-label="Back to Archive">←</a><button class="round" id="themeToggle" aria-label="Change theme">◐</button></div>
+</header>
+<main class="wrap">
+ <section class="hero">
+  <div class="eyebrow">Your place beyond remembrance</div>
+  <h1>The Sanctum</h1>
+  <p class="lead">Setiap jejak bacaan adalah bagian dari ingatan Etherion. Di sinilah identitas seorang Archivist dirawat.</p>
+ </section>
+
+ <section class="profile" aria-live="polite">
+  <div class="emblem"><span id="emblemGlyph">✧</span></div>
+  <h2 class="name" id="displayName">The Unawakened</h2>
+  <div class="email" id="identityLine">IDENTITY NOT YET REVEALED</div>
+  <div class="rank" id="rankLabel">✧ THE WANDERER</div>
+  <p class="profile-note" id="profileNote">Sanctum menyimpan identitas dan jejak perjalananmu. Masuk untuk menghubungkan identitas akun; catatan bacaan lokal tetap dapat dilihat di perangkat ini.</p>
+  <div class="actions"><a class="pill primary" href="index.html#repository">Explore the Repository ↗</a><button class="pill" id="refreshProfile">Refresh Identity ↻</button></div>
+ </section>
+
+ <section class="section">
+  <div class="section-head"><div><div class="overline">A measure of your journey</div><h2>Reading Records</h2></div><p>Jejak Fragment yang pernah dibuka pada perangkat ini.</p></div>
+  <div class="stats">
+   <div class="stat"><strong id="statFragments">0</strong><span>Fragments</span></div>
+   <div class="stat"><strong id="statChronicles">0</strong><span>Chronicles</span></div>
+   <div class="stat"><strong id="statWords">0</strong><span>Words recorded</span></div>
+  </div>
+  <div style="height:14px"></div>
+  <div class="record-list" id="recordList"><div class="empty">Belum ada Fragment yang tercatat. Buka sebuah Chronicle dan mulailah membaca.</div></div>
+  <p class="note">Catatan ini tersimpan secara lokal di browser/perangkat ini, bukan sebagai riwayat akun lintas perangkat.</p>
+ </section>
+
+ <section class="section">
+  <div class="section-head"><div><div class="overline">The path of an Archivist</div><h2>Wanderers Hierarchy</h2></div><p>Perkembangan awal dihitung dari Fragment unik yang tercatat pada perangkat ini.</p></div>
+  <div class="rank-path" id="rankPath"></div>
+  <p class="note">Ini adalah pratinjau rank lokal, bukan rank akun permanen. Sistem rank server baru dapat diaktifkan setelah skema profil dan autentikasi akun dikonfirmasi.</p>
+ </section>
+
+ <nav class="bottom"><a href="index.html">THE ARCHIVE</a><a href="reader.html">THE READER</a><a href="#top" id="topLink">BACK TO TOP ↑</a></nav>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const API='https://etherion-api.jinarasky.workers.dev';
+const $=s=>document.querySelector(s);
+const ranks=[
+ {name:'The Unawakened',need:0,glyph:'◌'},
+ {name:'The Seeker',need:1,glyph:'⌕'},
+ {name:'The Wanderer',need:3,glyph:'✧'},
+ {name:'The Initiate',need:6,glyph:'◇'},
+ {name:'The Keeper',need:10,glyph:'⌘'},
+ {name:'The Archivist',need:16,glyph:'❖'},
+ {name:'The Curator',need:24,glyph:'✥'},
+ {name:'The Arcanist',need:35,glyph:'☼'},
+ {name:'The Sovereign',need:50,glyph:'♜'},
+ {name:'The Eternal',need:75,glyph:'✺'}
+];
+function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function readRecords(){try{const value=JSON.parse(localStorage.getItem('etherion-reading-records')||'[]');return Array.isArray(value)?value:[]}catch(e){return[]}}
+function rankFor(count){let current=0;for(let i=0;i<ranks.length;i++){if(count>=ranks[i].need)current=i;}return current}
+function renderRecords(){
+ const records=readRecords(),uniqueFragments=new Set(records.map(x=>x.fragmentId).filter(Boolean)),uniqueChronicles=new Set(records.map(x=>x.chronicle).filter(Boolean));
+ const current=rankFor(uniqueFragments.size),totalWords=records.reduce((sum,x)=>sum+(Number(x.wordCount)||0),0);
+ $('#statFragments').textContent=uniqueFragments.size.toLocaleString('id-ID');
+ $('#statChronicles').textContent=uniqueChronicles.size.toLocaleString('id-ID');
+ $('#statWords').textContent=totalWords.toLocaleString('id-ID');
+ $('#rankLabel').textContent='✧ '+ranks[current].name.toUpperCase();
+ $('#emblemGlyph').textContent=ranks[current].glyph;
+ $('#rankPath').innerHTML=ranks.map((r,i)=>`<div class="rank-step ${i===current?'current':''}"><span class="glyph">${r.glyph}</span><b>${r.name}</b><small>${r.need} Fragment${r.need===1?'':'s'}</small></div>`).join('');
+ const list=$('#recordList');
+ if(!records.length){list.innerHTML='<div class="empty">Belum ada Fragment yang tercatat. Buka sebuah Chronicle dan mulailah membaca.</div>';return;}
+ list.innerHTML=records.slice(0,12).map(x=>`<a class="record-item" href="reader.html?chronicle=${encodeURIComponent(x.chronicle||'')}"><span class="record-mark">${String(x.fragmentNumber||'✧').padStart(2,'0')}</span><span class="record-copy"><b>${safe(x.fragmentTitle||'Untitled Fragment')}</b><small>${safe(x.chronicleTitle||x.chronicle||'Unknown Chronicle')}</small></span><time class="record-date">${new Date(x.readAt).toLocaleDateString('id-ID',{day:'numeric',month:'short'})}</time></a>`).join('');
+}
+function getSupabaseAccessToken(){
+ try{
+  for(let i=0;i<localStorage.length;i++){
+   const key=localStorage.key(i);
+   if(!key||!key.endsWith('-auth-token'))continue;
+   const raw=localStorage.getItem(key);if(!raw)continue;
+   const data=JSON.parse(raw);if(data?.access_token)return data.access_token;
+  }
+ }catch(e){}
+ return null;
+}
+async function loadIdentity(){
+ const token=getSupabaseAccessToken();
+ if(!token){$('#displayName').textContent='The Unawakened';$('#identityLine').textContent='IDENTITY NOT YET REVEALED';$('#profileNote').textContent='Belum ada sesi login Supabase yang terdeteksi. Jejak bacaan dan rank pratinjau tetap tersedia di perangkat ini.';return;}
+ try{
+  const res=await fetch(`${API}/api/me`,{headers:{Accept:'application/json',Authorization:`Bearer ${token}`}});
+  const data=await res.json().catch(()=>null);
+  if(!res.ok)throw new Error(data?.error||'Identity unavailable');
+  if(!data){$('#profileNote').textContent='Akun terhubung, tetapi profil Archivist belum dibuat pada database.';return;}
+  const display=data.pen_name||data.display_name||data.username||data.name||'The Archivist';
+  const emblem=data.emblem||data.symbol||'✧';
+  $('#displayName').textContent=display;
+  $('#identityLine').textContent=data.title||data.epithet||data.email||'ARCHIVIST IDENTITY';
+  $('#emblemGlyph').textContent=emblem;
+  if(data.rank)$('#rankLabel').textContent=String(data.rank).toUpperCase();
+  $('#profileNote').textContent='Identity berhasil dibaca dari profil Archivist.';
+ }catch(e){$('#profileNote').textContent=`Profil belum dapat dimuat: ${e.message}. Jejak bacaan lokal tetap tersedia.`;}
+}
+function toast(msg){$('#toast').textContent=msg;$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),1900)}
+$('#themeToggle').addEventListener('click',()=>{document.body.classList.toggle('light');const light=document.body.classList.contains('light');$('#themeToggle').textContent=light?'☾':'◐';try{localStorage.setItem('etherion-theme',light?'light':'dark')}catch(e){}});
+try{if(localStorage.getItem('etherion-theme')==='light'){document.body.classList.add('light');$('#themeToggle').textContent='☾'}}catch(e){}
+$('#refreshProfile').addEventListener('click',()=>{loadIdentity();renderRecords();toast('Sanctum refreshed')});
+$('#topLink').addEventListener('click',e=>{e.preventDefault();window.scrollTo({top:0,behavior:'smooth'})});
+renderRecords();loadIdentity();
+</script>
+</body>
+</html>
