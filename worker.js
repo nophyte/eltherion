@@ -611,7 +611,7 @@ async function handleRequest(request, env) {
 
     const res = await supabaseRequest(
       env,
-      `fragments?select=id,chronicle_id,fragment_number,title,content,content_text,word_count,published_at& id=eq.${id}&status=eq.published&limit=1`
+      `fragments?select=id,chronicle_id,fragment_number,title,content,content_text,word_count,published_at&id=eq.${id}&status=eq.published&limit=1`
     );
 
     const data = await res.json().catch(() => []);
