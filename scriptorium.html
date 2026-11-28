@@ -44,37 +44,63 @@ input:focus,textarea:focus,select:focus{outline:1px solid #527FBA;border-color:#
 .loginbox{background:white;padding:25px;border-radius:15px;border:1px solid #d8e2ef}
 .small{text-align:center;color:#718096;font-size:12px;margin:20px 0}
 
-/* Rich Text Editor */
-.rich-toolbar{
-  display:flex;flex-wrap:wrap;gap:6px;
-  padding:9px;background:#f3f6fb;
-  border:1px solid #d5dfeb;border-bottom:0;
-  border-radius:8px 8px 0 0
-}
-.rich-toolbar button{
-  min-width:36px;height:34px;padding:0 10px;
-  border:1px solid #d5dfeb;border-radius:6px;
-  background:white;color:#17263D;font-weight:600
-}
-.rich-toolbar button:active{background:#dce9f8}
+/* Rich Text */
 .rich-editor{
   min-height:150px;padding:13px;
-  border:1px solid #d5dfeb;border-radius:0 0 8px 8px;
-  background:white;line-height:1.65;
+  border:1px solid #d5dfeb;border-radius:8px;
+  background:white;line-height:1.7;
   overflow-wrap:anywhere;outline:none
 }
 .rich-editor:focus{border-color:#527FBA;box-shadow:0 0 0 1px #527FBA}
 .rich-editor:empty:before{
-  content:attr(data-placeholder);color:#9aa8ba;pointer-events:none
+  content:attr(data-placeholder);
+  color:#9aa8ba;pointer-events:none
 }
 .rich-editor p{margin:0 0 10px}
 .rich-help{font-size:11px;color:#718096;margin-top:7px;line-height:1.5}
 
+/* Floating toolbar */
+.floating-toolbar{
+  position:fixed;
+  z-index:99999;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  padding:7px;
+  background:#17263D;
+  border:1px solid #527FBA;
+  border-radius:11px;
+  box-shadow:0 5px 22px rgba(0,0,0,.24);
+  transform:translateX(-50%);
+  max-width:calc(100vw - 20px);
+}
+.floating-toolbar button{
+  min-width:36px;
+  height:35px;
+  padding:0 9px;
+  border:0;
+  border-radius:6px;
+  background:#fff;
+  color:#17263D;
+  font-weight:600;
+  font-size:14px;
+}
+.floating-toolbar button:active{
+  background:#b9d5fa;
+}
+.floating-toolbar .tool-divider{
+  width:1px;
+  height:24px;
+  background:#718096;
+  margin:0 2px;
+}
 @media(max-width:560px){
   .grid{grid-template-columns:1fr}
   .panel{padding:16px}
   .wrap{margin:16px auto}
   .item-actions{flex-direction:column}
+  .floating-toolbar{gap:4px;padding:6px}
+  .floating-toolbar button{min-width:34px;height:34px;padding:0 8px}
 }
 </style>
 </head>
@@ -148,16 +174,6 @@ input:focus,textarea:focus,select:focus{outline:1px solid #527FBA;border-color:#
       </div>
 
       <label>Sinopsis</label>
-
-      <div class="rich-toolbar" id="synopsisToolbar">
-        <button type="button" data-command="bold" title="Bold"><b>B</b></button>
-        <button type="button" data-command="italic" title="Italic"><i>I</i></button>
-        <span style="width:1px;background:#d5dfeb;margin:2px 3px"></span>
-        <button type="button" data-command="justifyLeft" title="Rata kiri">☰</button>
-        <button type="button" data-command="justifyCenter" title="Rata tengah">≡</button>
-        <button type="button" data-command="justifyRight" title="Rata kanan">☷</button>
-      </div>
-
       <div
         id="synopsis"
         class="rich-editor"
@@ -166,9 +182,8 @@ input:focus,textarea:focus,select:focus{outline:1px solid #527FBA;border-color:#
         aria-multiline="true"
         data-placeholder="Tulis sinopsis Chronicle di sini..."
       ></div>
-
       <div class="rich-help">
-        Pilih teks terlebih dahulu untuk menerapkan format. Gunakan tombol B, I, atau perataan teks.
+        Blok atau seleksi teks untuk memunculkan toolbar format.
       </div>
 
       <label>Genre (pisahkan dengan koma)</label>
@@ -203,6 +218,16 @@ input:focus,textarea:focus,select:focus{outline:1px solid #527FBA;border-color:#
   <div class="small">Where every story leaves a trace.</div>
 </main>
 
+<!-- Floating toolbar -->
+<div id="floatingToolbar" class="floating-toolbar hidden">
+  <button type="button" data-command="bold" title="Bold"><b>B</b></button>
+  <button type="button" data-command="italic" title="Italic"><i>I</i></button>
+  <span class="tool-divider"></span>
+  <button type="button" data-command="justifyLeft" title="Rata kiri">☰</button>
+  <button type="button" data-command="justifyCenter" title="Rata tengah">≡</button>
+  <button type="button" data-command="justifyRight" title="Rata kanan">☷</button>
+</div>
+
 <script>
 "use strict";
 
@@ -213,8 +238,12 @@ const SESSION_KEY = "etherion_high_curator_session";
 
 let session = null;
 let chronicles = [];
+let savedSelection = null;
+let toolbarTimer = null;
 
 const $ = id => document.getElementById(id);
+const synopsisEditor = $("synopsis");
+const floatingToolbar = $("floatingToolbar");
 
 function showNotice(element, text, type = "error") {
   element.textContent = text;
@@ -236,18 +265,14 @@ function escapeHTML(value) {
   })[char]);
 }
 
-/*
-  Sanitasi sinopsis:
-  Hanya format teks yang diperlukan yang dipertahankan.
-  Script, iframe, event handler, dan atribut berbahaya dibuang.
-*/
+/* Sanitasi HTML sinopsis */
 function sanitizeRichHTML(html) {
   const template = document.createElement("template");
   template.innerHTML = String(html || "");
 
   const allowedTags = new Set([
-    "P", "BR", "STRONG", "B", "EM", "I",
-    "U", "S", "STRIKE", "DIV", "SPAN"
+    "P","BR","STRONG","B","EM","I","U","S",
+    "STRIKE","DIV","SPAN"
   ]);
 
   function cleanNode(parent) {
@@ -262,7 +287,10 @@ function sanitizeRichHTML(html) {
       const tag = node.tagName;
 
       if (!allowedTags.has(tag)) {
-        if (["SCRIPT","STYLE","IFRAME","OBJECT","SVG","MATH"].includes(tag)) {
+        if ([
+          "SCRIPT","STYLE","IFRAME","OBJECT",
+          "SVG","MATH","VIDEO","AUDIO"
+        ].includes(tag)) {
           node.remove();
         } else {
           node.replaceWith(...node.childNodes);
@@ -270,14 +298,11 @@ function sanitizeRichHTML(html) {
         return;
       }
 
-      [...node.attributes].forEach(attribute => {
-        if (attribute.name !== "style") {
-          node.removeAttribute(attribute.name);
-        }
-      });
-
       const alignment = node.style.textAlign;
-      node.removeAttribute("style");
+
+      [...node.attributes].forEach(attribute => {
+        node.removeAttribute(attribute.name);
+      });
 
       if (["left","center","right","justify"].includes(alignment)) {
         node.style.textAlign = alignment;
@@ -291,6 +316,151 @@ function sanitizeRichHTML(html) {
   return template.innerHTML;
 }
 
+/* Floating toolbar selection */
+function saveCurrentSelection() {
+  const selection = window.getSelection();
+
+  if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
+    return false;
+  }
+
+  const range = selection.getRangeAt(0);
+
+  if (
+    !synopsisEditor.contains(range.commonAncestorContainer) ||
+    !synopsisEditor.contains(range.startContainer) ||
+    !synopsisEditor.contains(range.endContainer)
+  ) {
+    return false;
+  }
+
+  savedSelection = range.cloneRange();
+  return true;
+}
+
+function positionToolbar() {
+  if (!savedSelection) return;
+
+  const rect = savedSelection.getBoundingClientRect();
+
+  if (!rect || (!rect.width && !rect.height)) return;
+
+  floatingToolbar.classList.remove("hidden");
+
+  const toolbarRect = floatingToolbar.getBoundingClientRect();
+  const margin = 10;
+
+  let left = rect.left + rect.width / 2;
+  left = Math.max(
+    toolbarRect.width / 2 + margin,
+    Math.min(window.innerWidth - toolbarRect.width / 2 - margin, left)
+  );
+
+  let top = rect.top - toolbarRect.height - 12;
+
+  if (top < margin) {
+    top = rect.bottom + 12;
+  }
+
+  if (top + toolbarRect.height > window.innerHeight - margin) {
+    top = Math.max(margin, window.innerHeight - toolbarRect.height - margin);
+  }
+
+  floatingToolbar.style.left = left + "px";
+  floatingToolbar.style.top = top + "px";
+}
+
+function hideToolbar() {
+  floatingToolbar.classList.add("hidden");
+  savedSelection = null;
+}
+
+function updateToolbar() {
+  clearTimeout(toolbarTimer);
+
+  toolbarTimer = setTimeout(() => {
+    if (saveCurrentSelection()) {
+      positionToolbar();
+    } else if (!floatingToolbar.matches(":hover")) {
+      hideToolbar();
+    }
+  }, 100);
+}
+
+synopsisEditor.addEventListener("mouseup", updateToolbar);
+synopsisEditor.addEventListener("keyup", updateToolbar);
+synopsisEditor.addEventListener("touchend", () => {
+  setTimeout(updateToolbar, 250);
+});
+
+document.addEventListener("selectionchange", () => {
+  const selection = window.getSelection();
+
+  if (
+    selection &&
+    selection.rangeCount &&
+    !selection.isCollapsed &&
+    synopsisEditor.contains(selection.anchorNode)
+  ) {
+    updateToolbar();
+  }
+});
+
+floatingToolbar.addEventListener("mousedown", event => {
+  event.preventDefault();
+});
+
+floatingToolbar.addEventListener("touchstart", event => {
+  event.stopPropagation();
+}, {passive:true});
+
+floatingToolbar.addEventListener("click", event => {
+  const button = event.target.closest("button[data-command]");
+  if (!button || !savedSelection) return;
+
+  synopsisEditor.focus();
+
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(savedSelection);
+
+  document.execCommand(button.dataset.command, false, null);
+
+  saveCurrentSelection();
+  positionToolbar();
+});
+
+document.addEventListener("mousedown", event => {
+  if (
+    !synopsisEditor.contains(event.target) &&
+    !floatingToolbar.contains(event.target)
+  ) {
+    hideToolbar();
+  }
+});
+
+document.addEventListener("touchstart", event => {
+  if (
+    !synopsisEditor.contains(event.target) &&
+    !floatingToolbar.contains(event.target)
+  ) {
+    hideToolbar();
+  }
+}, {passive:true});
+
+window.addEventListener("scroll", () => {
+  if (!floatingToolbar.classList.contains("hidden")) {
+    positionToolbar();
+  }
+}, true);
+
+window.addEventListener("resize", () => {
+  if (!floatingToolbar.classList.contains("hidden")) {
+    positionToolbar();
+  }
+});
+
+/* Session dan API */
 function saveSession(value) {
   session = value;
   localStorage.setItem(SESSION_KEY, JSON.stringify(value));
@@ -323,7 +493,7 @@ async function api(path, options = {}) {
   try {
     result = text ? JSON.parse(text) : {};
   } catch {
-    result = { error: text || "Respons server tidak valid." };
+    result = {error:text || "Respons server tidak valid."};
   }
 
   if (response.status === 401) {
@@ -344,7 +514,7 @@ async function api(path, options = {}) {
 
 async function verifySession(value) {
   const response = await fetch(API_URL + "/api/admin/check", {
-    headers: { Authorization: "Bearer " + value.access_token }
+    headers:{Authorization:"Bearer " + value.access_token}
   });
 
   const result = await response.json();
@@ -360,12 +530,12 @@ async function login(email, password) {
   const response = await fetch(
     SUPABASE_URL + "/auth/v1/token?grant_type=password",
     {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: SUPABASE_KEY
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        apikey:SUPABASE_KEY
       },
-      body: JSON.stringify({ email, password })
+      body:JSON.stringify({email,password})
     }
   );
 
@@ -385,22 +555,6 @@ function showDashboard() {
   $("loginView").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
 }
-
-/* Tombol Rich Text */
-$("synopsisToolbar").addEventListener("mousedown", event => {
-  const button = event.target.closest("button[data-command]");
-  if (button) event.preventDefault();
-});
-
-$("synopsisToolbar").addEventListener("click", event => {
-  const button = event.target.closest("button[data-command]");
-  if (!button) return;
-
-  $("synopsis").focus();
-
-  const command = button.dataset.command;
-  document.execCommand(command, false, null);
-});
 
 $("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
@@ -433,8 +587,8 @@ async function uploadCover(file) {
   form.append("file", file);
 
   const result = await api("/api/admin/upload-cover", {
-    method: "POST",
-    body: form
+    method:"POST",
+    body:form
   });
 
   return result.cover_url;
@@ -447,12 +601,13 @@ function commaList(value) {
 function slugify(value) {
   return value.toLowerCase()
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 100);
+    .replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-z0-9]+/g,"-")
+    .replace(/^-|-$/g,"")
+    .slice(0,100);
 }
 
+/* Cover preview */
 $("coverFile").addEventListener("change", () => {
   const file = $("coverFile").files[0];
   const preview = $("coverPreview");
@@ -464,13 +619,13 @@ $("coverFile").addEventListener("change", () => {
   }
 
   if (!["image/jpeg","image/png","image/webp"].includes(file.type)) {
-    showNotice($("globalMessage"), "Format sampul tidak didukung.");
+    showNotice($("globalMessage"),"Format sampul tidak didukung.");
     $("coverFile").value = "";
     return;
   }
 
   if (file.size > 5 * 1024 * 1024) {
-    showNotice($("globalMessage"), "Ukuran sampul maksimal 5 MB.");
+    showNotice($("globalMessage"),"Ukuran sampul maksimal 5 MB.");
     $("coverFile").value = "";
     return;
   }
@@ -479,12 +634,14 @@ $("coverFile").addEventListener("change", () => {
   preview.classList.remove("hidden");
 });
 
+/* Simpan Chronicle */
 $("chronicleForm").addEventListener("submit", async event => {
   event.preventDefault();
 
   const button = $("saveButton");
   button.disabled = true;
   clearNotice($("globalMessage"));
+  hideToolbar();
 
   try {
     let coverURL = $("coverPreview").dataset.url || null;
@@ -498,21 +655,18 @@ $("chronicleForm").addEventListener("submit", async event => {
     const translated = $("translatedTitle").value.trim();
 
     const record = {
-      original_title: $("originalTitle").value.trim(),
-      translated_title: translated,
-      slug: slugify(translated),
-      original_author: $("originalAuthor").value.trim(),
-      translator: $("translator").value.trim(),
-      source_language: $("sourceLanguage").value.trim(),
-      target_language: $("targetLanguage").value.trim(),
-
-      /* Simpan format Rich Text yang sudah disanitasi */
-      synopsis: sanitizeRichHTML($("synopsis").innerHTML),
-
-      genres: commaList($("genres").value),
-      tags: commaList($("tags").value),
-      cover_url: coverURL,
-      status: $("status").value
+      original_title:$("originalTitle").value.trim(),
+      translated_title:translated,
+      slug:slugify(translated),
+      original_author:$("originalAuthor").value.trim(),
+      translator:$("translator").value.trim(),
+      source_language:$("sourceLanguage").value.trim(),
+      target_language:$("targetLanguage").value.trim(),
+      synopsis:sanitizeRichHTML(synopsisEditor.innerHTML),
+      genres:commaList($("genres").value),
+      tags:commaList($("tags").value),
+      cover_url:coverURL,
+      status:$("status").value
     };
 
     const id = $("editId").value;
@@ -520,27 +674,27 @@ $("chronicleForm").addEventListener("submit", async event => {
 
     if (id) {
       await api("/api/admin/chronicles/" + encodeURIComponent(id), {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(record)
+        method:"PATCH",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(record)
       });
 
-      showNotice($("globalMessage"), "Chronicle berhasil diperbarui.", "success");
+      showNotice($("globalMessage"),"Chronicle berhasil diperbarui.","success");
     } else {
       await api("/api/admin/chronicles", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(record)
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(record)
       });
 
-      showNotice($("globalMessage"), "Chronicle berhasil dibuat.", "success");
+      showNotice($("globalMessage"),"Chronicle berhasil dibuat.","success");
     }
 
     resetForm();
     await loadChronicles();
 
   } catch (error) {
-    showNotice($("globalMessage"), error.message);
+    showNotice($("globalMessage"),error.message);
   } finally {
     button.disabled = false;
     button.textContent = "Save Chronicle";
@@ -550,17 +704,19 @@ $("chronicleForm").addEventListener("submit", async event => {
 function resetForm() {
   $("chronicleForm").reset();
   $("editId").value = "";
-  $("synopsis").innerHTML = "";
+  synopsisEditor.innerHTML = "";
   $("formTitle").textContent = "Create a Chronicle";
   $("saveButton").textContent = "Save Chronicle";
   $("cancelEdit").classList.add("hidden");
   $("coverPreview").classList.add("hidden");
   $("coverPreview").removeAttribute("src");
   delete $("coverPreview").dataset.url;
+  hideToolbar();
 }
 
-$("cancelEdit").addEventListener("click", resetForm);
+$("cancelEdit").addEventListener("click",resetForm);
 
+/* Daftar Chronicle */
 async function loadChronicles() {
   const list = $("chronicleList");
   list.textContent = "Memuat Repository...";
@@ -609,15 +765,13 @@ $("chronicleList").addEventListener("click", async event => {
     $("translator").value = item.translator || "";
     $("sourceLanguage").value = item.source_language || "";
     $("targetLanguage").value = item.target_language || "";
-
-    /* Muat kembali sinopsis beserta formatnya */
-    $("synopsis").innerHTML = sanitizeRichHTML(item.synopsis || "");
-
+    synopsisEditor.innerHTML = sanitizeRichHTML(item.synopsis || "");
     $("genres").value = (item.genres || []).join(", ");
     $("tags").value = (item.tags || []).join(", ");
     $("status").value = item.status || "draft";
 
     $("coverPreview").dataset.url = item.cover_url || "";
+
     if (item.cover_url) {
       $("coverPreview").src = item.cover_url;
       $("coverPreview").classList.remove("hidden");
@@ -629,7 +783,7 @@ $("chronicleList").addEventListener("click", async event => {
     $("saveButton").textContent = "Update Chronicle";
     $("cancelEdit").classList.remove("hidden");
 
-    $("editorPanel").scrollIntoView({ behavior: "smooth" });
+    $("editorPanel").scrollIntoView({behavior:"smooth"});
   }
 
   if (deleteButton) {
@@ -645,20 +799,20 @@ $("chronicleList").addEventListener("click", async event => {
 
     try {
       await api("/api/admin/chronicles/" + encodeURIComponent(item.id), {
-        method: "DELETE"
+        method:"DELETE"
       });
 
-      showNotice($("globalMessage"), "Chronicle berhasil dihapus.", "success");
+      showNotice($("globalMessage"),"Chronicle berhasil dihapus.","success");
       await loadChronicles();
     } catch (error) {
-      showNotice($("globalMessage"), error.message);
+      showNotice($("globalMessage"),error.message);
     }
   }
 });
 
-$("refreshButton").addEventListener("click", loadChronicles);
+$("refreshButton").addEventListener("click",loadChronicles);
 
-$("logoutButton").addEventListener("click", () => {
+$("logoutButton").addEventListener("click",() => {
   clearSession();
   $("dashboard").classList.add("hidden");
   $("loginView").classList.remove("hidden");
@@ -685,7 +839,7 @@ async function initialize() {
 
   } catch (error) {
     clearSession();
-    showNotice($("loginMessage"), error.message);
+    showNotice($("loginMessage"),error.message);
   }
 }
 
