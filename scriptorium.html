@@ -6,47 +6,129 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17263D">
   <title>Scriptorium — THE ETHERION ARCHIVE</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
-    *{box-sizing:border-box}
-    body{
-      margin:0;background:#EAF1FA;color:#17263D;
-      font-family:Arial,sans-serif;font-size:15px;
-      min-height:100vh;display:flex;align-items:center;
-      justify-content:center;padding:22px
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #EAF1FA;
+      color: #17263D;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
     }
-    .panel{
-      width:100%;max-width:420px;background:#fff;
-      border:1px solid #d8e2ef;border-radius:18px;
-      padding:28px;box-shadow:0 12px 35px #17263d12
+
+    .panel {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border: 1px solid #d8e2ef;
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 12px 35px #17263d12;
     }
-    .brand{font-size:12px;letter-spacing:2px;color:#527FBA}
-    h1{font-size:24px;margin:12px 0 8px}
-    p{color:#65758b;line-height:1.6;font-size:14px}
-    label{display:block;font-size:13px;margin:18px 0 7px}
-    input{
-      width:100%;padding:13px;border:1px solid #d5dfeb;
-      border-radius:9px;font-size:15px;outline:none
+
+    .brand {
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: #527FBA;
     }
-    input:focus{border-color:#527FBA}
-    button{
-      width:100%;padding:13px;margin-top:20px;
-      border:0;border-radius:9px;background:#17263D;
-      color:white;font-size:15px;font-weight:600
+
+    h1 {
+      font-size: 24px;
+      margin: 12px 0 8px;
     }
-    button:disabled{opacity:.6}
-    .message{
-      margin-top:16px;padding:12px;border-radius:9px;
-      background:#EAF1FA;color:#17263D;
-      font-size:13px;line-height:1.5;display:none
+
+    p {
+      color: #65758b;
+      line-height: 1.6;
+      font-size: 14px;
     }
-    .hidden{display:none}
-    .logout{background:#eaf1fa;color:#17263D}
-    .small{font-size:12px;text-align:center;margin-top:22px}
+
+    label {
+      display: block;
+      font-size: 13px;
+      margin: 18px 0 7px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #d5dfeb;
+      border-radius: 9px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #527FBA;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px;
+      margin-top: 20px;
+      border: 0;
+      border-radius: 9px;
+      background: #17263D;
+      color: white;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .message {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 9px;
+      background: #EAF1FA;
+      color: #17263D;
+      font-size: 13px;
+      line-height: 1.5;
+      display: none;
+      overflow-wrap: anywhere;
+    }
+
+    .error {
+      background: #fff0f0;
+      color: #a52c2c;
+    }
+
+    .success {
+      background: #eaf7ef;
+      color: #246b40;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .logout {
+      background: #eaf1fa;
+      color: #17263D;
+    }
+
+    .small {
+      font-size: 12px;
+      text-align: center;
+      margin-top: 22px;
+    }
   </style>
 </head>
+
 <body>
   <main class="panel">
+
     <div class="brand">THE ETHERION ARCHIVE</div>
 
     <section id="loginView">
@@ -55,116 +137,256 @@
 
       <form id="loginForm">
         <label for="email">Email</label>
-        <input id="email" type="email" autocomplete="username"
-          placeholder="Email admin" required>
+        <input
+          id="email"
+          type="email"
+          autocomplete="username"
+          placeholder="Email admin"
+          required
+        >
 
         <label for="password">Password</label>
-        <input id="password" type="password"
+        <input
+          id="password"
+          type="password"
           autocomplete="current-password"
-          placeholder="Password akun" required>
+          placeholder="Password akun"
+          required
+        >
 
-        <button id="loginButton" type="submit">Enter the Archive</button>
+        <button id="loginButton" type="submit">
+          Enter the Archive
+        </button>
       </form>
     </section>
 
     <section id="adminView" class="hidden">
       <h1>Welcome, High Curator</h1>
-      <p>Identitas berhasil diverifikasi. Scriptorium siap digunakan.</p>
-      <div class="message" style="display:block">
+      <p>
+        Identitas berhasil diverifikasi.
+        Selamat datang di Scriptorium.
+      </p>
+
+      <div class="message success" style="display:block">
         Akses High Curator terkonfirmasi.
       </div>
-      <button class="logout" id="logoutButton">Sign Out</button>
+
+      <button class="logout" id="logoutButton">
+        Sign Out
+      </button>
     </section>
 
     <div id="message" class="message"></div>
-    <div class="small">Where every story leaves a trace.</div>
+
+    <div class="small">
+      Where every story leaves a trace.
+    </div>
+
   </main>
 
 <script>
-const SUPABASE_URL = "https://xdrxvvqyytmkzdqeguxg.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xxc__f-WMDb-s89lEFWrGg_r5z1WprN";
-const API_URL = "https://etherion-api.jinarasky.workers.dev";
+"use strict";
 
-const supabase = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
+// ======================================
+// CONFIGURATION
+// ======================================
+
+const SUPABASE_URL =
+  "https://xdrxvvqyytmkzdqeguxg.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_xxc__f-WMDb-s89lEFWrGg_r5z1WprN";
+
+const API_URL =
+  "https://etherion-api.jinarasky.workers.dev";
+
+// ======================================
+// ELEMENTS
+// ======================================
 
 const loginView = document.getElementById("loginView");
 const adminView = document.getElementById("adminView");
-const message = document.getElementById("message");
+const loginForm = document.getElementById("loginForm");
 const loginButton = document.getElementById("loginButton");
+const logoutButton = document.getElementById("logoutButton");
+const message = document.getElementById("message");
 
-function showMessage(text) {
+let currentSession = null;
+
+// ======================================
+// MESSAGE
+// ======================================
+
+function showMessage(text, type = "error") {
   message.textContent = text;
+  message.className = "message " + type;
   message.style.display = "block";
 }
 
-async function verifyHighCurator(session) {
-  const response = await fetch(`${API_URL}/api/admin/check`, {
-    headers: {
-      Authorization: `Bearer ${session.access_token}`
-    }
-  });
-
-  const result = await response.json();
-
-  if (!response.ok || !result.is_high_curator) {
-    await supabase.auth.signOut();
-    throw new Error("Akun ini tidak memiliki akses High Curator.");
-  }
-
-  loginView.classList.add("hidden");
-  adminView.classList.remove("hidden");
+function hideMessage() {
   message.style.display = "none";
 }
 
-document.getElementById("loginForm").addEventListener(
-  "submit", async (event) => {
-    event.preventDefault();
-    loginButton.disabled = true;
-    loginButton.textContent = "Memverifikasi...";
+// ======================================
+// SUPABASE LOGIN
+// ======================================
 
-    try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: document.getElementById("email").value.trim(),
-        password: document.getElementById("password").value
-      });
-
-      if (error) throw error;
-
-      await verifyHighCurator(data.session);
-    } catch (error) {
-      showMessage(error.message || "Login gagal.");
-    } finally {
-      loginButton.disabled = false;
-      loginButton.textContent = "Enter the Archive";
+async function loginWithSupabase(email, password) {
+  const response = await fetch(
+    `${SUPABASE_URL}/auth/v1/token?grant_type=password`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_PUBLISHABLE_KEY
+      },
+      body: JSON.stringify({
+        email: email,
+        password: password
+      })
     }
-  }
-);
+  );
 
-document.getElementById("logoutButton").addEventListener(
-  "click", async () => {
-    await supabase.auth.signOut();
-    adminView.classList.add("hidden");
-    loginView.classList.remove("hidden");
-    showMessage("Kamu telah keluar dari Scriptorium.");
-  }
-);
+  const result = await response.json();
 
-async function checkExistingSession() {
-  const { data } = await supabase.auth.getSession();
-
-  if (data.session) {
-    try {
-      await verifyHighCurator(data.session);
-    } catch (error) {
-      showMessage(error.message);
-    }
+  if (!response.ok) {
+    throw new Error(
+      result.msg ||
+      result.message ||
+      result.error_description ||
+      result.error ||
+      "Login Supabase gagal."
+    );
   }
+
+  if (!result.access_token) {
+    throw new Error("Token login tidak ditemukan.");
+  }
+
+  return result;
 }
 
-checkExistingSession();
+// ======================================
+// HIGH CURATOR VERIFICATION
+// ======================================
+
+async function verifyHighCurator(session) {
+  const response = await fetch(
+    `${API_URL}/api/admin/check`,
+    {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${session.access_token}`
+      }
+    }
+  );
+
+  const result = await response.json();
+
+  if (response.status === 401) {
+    throw new Error("Sesi login tidak valid. Silakan login ulang.");
+  }
+
+  if (response.status === 403) {
+    throw new Error(
+      result.error || "Verifikasi High Curator ditolak."
+    );
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      result.error || "Gagal menghubungi server verifikasi."
+    );
+  }
+
+  if (!result.is_high_curator) {
+    throw new Error(
+      "Akun ini bukan High Curator."
+    );
+  }
+
+  return result;
+}
+
+// ======================================
+// SHOW ADMIN
+// ======================================
+
+function showAdmin() {
+  loginView.classList.add("hidden");
+  adminView.classList.remove("hidden");
+  hideMessage();
+}
+
+// ======================================
+// LOGIN FORM
+// ======================================
+
+loginForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || !password) {
+    showMessage("Email dan password wajib diisi.");
+    return;
+  }
+
+  loginButton.disabled = true;
+  loginButton.textContent = "Menghubungkan ke Supabase...";
+  hideMessage();
+
+  try {
+    const session = await loginWithSupabase(email, password);
+
+    loginButton.textContent = "Memverifikasi High Curator...";
+
+    await verifyHighCurator(session);
+
+    currentSession = session;
+
+    showAdmin();
+
+  } catch (error) {
+    console.error("Scriptorium login error:", error);
+
+    currentSession = null;
+
+    showMessage(
+      error.message || "Terjadi kesalahan saat login."
+    );
+
+  } finally {
+    loginButton.disabled = false;
+    loginButton.textContent = "Enter the Archive";
+  }
+});
+
+// ======================================
+// LOGOUT
+// ======================================
+
+logoutButton.addEventListener("click", function() {
+  currentSession = null;
+
+  adminView.classList.add("hidden");
+  loginView.classList.remove("hidden");
+
+  document.getElementById("password").value = "";
+
+  showMessage("Kamu telah keluar dari Scriptorium.", "success");
+});
+
+// ======================================
+// INITIALIZATION
+// ======================================
+
+console.log("THE ETHERION ARCHIVE Scriptorium loaded.");
+console.log("Supabase endpoint:", SUPABASE_URL);
+console.log("Worker endpoint:", API_URL);
+
 </script>
+
 </body>
 </html>
