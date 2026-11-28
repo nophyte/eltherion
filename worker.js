@@ -3,7 +3,8 @@ const ALLOWED_ORIGIN = "https://etherion-archive.pages.dev";
 
 function corsHeaders(origin) {
   return {
-    "Access-Control-Allow-Origin": origin === ALLOWED_ORIGIN ? origin : ALLOWED_ORIGIN,
+    "Access-Control-Allow-Origin":
+      origin === ALLOWED_ORIGIN ? origin : ALLOWED_ORIGIN,
     "Access-Control-Allow-Methods": "GET, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Max-Age": "86400",
@@ -23,16 +24,15 @@ function json(data, status = 200, origin = "") {
 }
 
 async function supabaseRequest(env, path, token) {
-  const response = await fetch(
-    `${env.SUPABASE_URL}${path}`,
-    {
-      headers: {
-        "apikey": env.SUPABASE_PUBLISHABLE_KEY,
-        "Authorization": `Bearer ${token || env.SUPABASE_PUBLISHABLE_KEY}`,
-        "Accept": "application/json"
-      }
+  const response = await fetch(`${env.SUPABASE_URL}${path}`, {
+    headers: {
+      "apikey": env.SUPABASE_PUBLISHABLE_KEY,
+      "Authorization": `Bearer ${
+        token || env.SUPABASE_PUBLISHABLE_KEY
+      }`,
+      "Accept": "application/json"
     }
-  );
+  });
 
   const body = await response.text();
 
@@ -67,7 +67,9 @@ export default {
 
     const url = new URL(request.url);
     const path = url.pathname;
-    const token = request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
+    const token = request.headers
+      .get("Authorization")
+      ?.replace(/^Bearer\s+/i, "");
 
     try {
       // HEALTH CHECK
@@ -75,6 +77,62 @@ export default {
         return json({
           status: "connected",
           service: "THE ETHERION ARCHIVE API"
+        }, 200, origin);
+      }
+
+      // HIGH CURATOR VERIFICATION
+      if (path === "/api/admin/check") {
+        if (!token) {
+          return json({
+            authenticated: false,
+            is_high_curator: false,
+            error: "Authentication required"
+          }, 401, origin);
+        }
+
+        const user = await supabaseRequest(
+          env,
+          "/auth/v1/user",
+          token
+        );
+
+        if (user.status !== 200) {
+          return json({
+            authenticated: false,
+            is_high_curator: false,
+            error: "Invalid session"
+          }, 401, origin);
+        }
+
+        const userData = JSON.parse(user.body);
+
+        const params = new URLSearchParams({
+          select: "user_id",
+          user_id: `eq.${userData.id}`,
+          limit: "1"
+        });
+
+        const admin = await supabaseRequest(
+          env,
+          `/rest/v1/high_curators?${params}`,
+          token
+        );
+
+        if (admin.status !== 200) {
+          return json({
+            authenticated: true,
+            is_high_curator: false,
+            error: "Admin verification failed"
+          }, 403, origin);
+        }
+
+        const adminRecords = JSON.parse(admin.body);
+        const isHighCurator = adminRecords.length > 0;
+
+        return json({
+          authenticated: true,
+          is_high_curator: isHighCurator,
+          user_id: userData.id
         }, 200, origin);
       }
 
@@ -102,7 +160,9 @@ export default {
       }
 
       // CHRONICLE DETAIL
-      const chronicleMatch = path.match(/^\/api\/chronicles\/([^/]+)$/);
+      const chronicleMatch = path.match(
+        /^\/api\/chronicles\/([^/]+)$/
+      );
 
       if (chronicleMatch) {
         const slug = decodeURIComponent(chronicleMatch[1]);
@@ -130,7 +190,9 @@ export default {
       }
 
       // FRAGMENTS OF A CHRONICLE
-      const fragmentsMatch = path.match(/^\/api\/chronicles\/([^/]+)\/fragments$/);
+      const fragmentsMatch = path.match(
+        /^\/api\/chronicles\/([^/]+)\/fragments$/
+      );
 
       if (fragmentsMatch) {
         const slug = decodeURIComponent(fragmentsMatch[1]);
@@ -158,7 +220,9 @@ export default {
         const records = JSON.parse(chronicle.body);
 
         if (!records.length) {
-          return json({ error: "Chronicle not found" }, 404, origin);
+          return json({
+            error: "Chronicle not found"
+          }, 404, origin);
         }
 
         const params = new URLSearchParams({
@@ -184,7 +248,9 @@ export default {
       }
 
       // FRAGMENT READER
-      const fragmentMatch = path.match(/^\/api\/fragments\/([0-9a-f-]+)$/i);
+      const fragmentMatch = path.match(
+        /^\/api\/fragments\/([0-9a-f-]+)$/i
+      );
 
       if (fragmentMatch) {
         const params = new URLSearchParams({
@@ -212,7 +278,9 @@ export default {
       // ARCHIVIST IDENTITY
       if (path === "/api/me") {
         if (!token) {
-          return json({ error: "Authentication required" }, 401, origin);
+          return json({
+            error: "Authentication required"
+          }, 401, origin);
         }
 
         const user = await supabaseRequest(
@@ -222,7 +290,9 @@ export default {
         );
 
         if (user.status !== 200) {
-          return json({ error: "Invalid session" }, 401, origin);
+          return json({
+            error: "Invalid session"
+          }, 401, origin);
         }
 
         const userData = JSON.parse(user.body);
@@ -248,7 +318,9 @@ export default {
         });
       }
 
-      return json({ error: "Endpoint not found" }, 404, origin);
+      return json({
+        error: "Endpoint not found"
+      }, 404, origin);
 
     } catch (error) {
       return json({
