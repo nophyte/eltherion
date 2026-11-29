@@ -88,122 +88,13 @@ function safeSlug(value) {
 }
 
 function validUUID(value) {
-  // PostgreSQL accepts any 128-bit UUID value. Imported Fragment IDs are
-  // deterministic MD5-derived UUIDs and do not necessarily carry RFC version bits.
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
     String(value || "")
   );
 }
 
 function wordCount(value) {
   return String(value || "").trim().split(/\s+/).filter(Boolean).length;
-}
-
-// One content contract for imported stories and new Etherion fragments.
-// The database stores TipTap JSON; only explicitly supported nodes/marks survive.
-const TIPTAP_NODES = new Set([
-  "doc", "text", "paragraph", "heading", "blockquote", "bulletList", "orderedList",
-  "listItem", "horizontalRule", "hardBreak", "image", "systemBox", "chatBox", "footnote"
-]);
-const TIPTAP_MARKS = new Set(["bold", "italic", "underline", "strike", "code", "link", "textStyle"]);
-const SAFE_IMAGE_HOSTS = new Set([
-  "ksjsfxlmmvpnfuunzsrs.supabase.co",
-  "*.supabase.co"
-]);
-
-function safeStoryUrl(value, image = false) {
-  const raw = String(value || "").trim();
-  if (!raw || raw.length > 2048) return "";
-  try {
-    const u = new URL(raw);
-    if (u.protocol !== "https:" && u.protocol !== "http:") return "";
-    if (image && u.protocol !== "https:") return "";
-    if (image && !([...SAFE_IMAGE_HOSTS].some(host => host === u.hostname || (host.startsWith("*.") && u.hostname.endsWith(host.slice(1)))))) return "";
-    return u.href;
-  } catch { return ""; }
-}
-
-function cleanTextStyle(attrs = {}) {
-  const out = {};
-  const color = String(attrs.color || "").trim();
-  const fontSize = String(attrs.fontSize || "").trim();
-  if (/^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%]+\)|[a-z]{1,20})$/i.test(color)) out.color = color;
-  if (/^(\d{1,3}(\.\d{1,2})?(px|pt|em|rem|%))$/i.test(fontSize)) out.fontSize = fontSize;
-  return out;
-}
-
-function sanitizeTipTapDocument(input, depth = 0) {
-  if (!input || typeof input !== "object" || Array.isArray(input) || depth > 40) {
-    return { type: "doc", content: [] };
-  }
-  const sanitizeNode = (node, level) => {
-    if (!node || typeof node !== "object" || Array.isArray(node) || level > 40) return null;
-    const type = String(node.type || "");
-    if (!TIPTAP_NODES.has(type)) return null;
-    const out = { type };
-    if (type === "text") {
-      out.text = String(node.text || "").slice(0, 200000);
-      if (Array.isArray(node.marks)) {
-        out.marks = node.marks.filter(m => m && TIPTAP_MARKS.has(m.type)).map(m => {
-          const mark = { type: m.type };
-          if (m.type === "link") {
-            const href = safeStoryUrl(m.attrs?.href, false);
-            if (!href) return null;
-            mark.attrs = { href, target: "_blank", rel: "noopener noreferrer" };
-          }
-          if (m.type === "textStyle") mark.attrs = cleanTextStyle(m.attrs);
-          return mark;
-        }).filter(Boolean);
-        if (!out.marks.length) delete out.marks;
-      }
-      return out;
-    }
-    if (type === "heading") {
-      const levelNum = Number(node.attrs?.level || 2);
-      out.attrs = { level: Math.max(1, Math.min(4, Number.isInteger(levelNum) ? levelNum : 2)) };
-    }
-    if (type === "paragraph" || type === "heading" || type === "systemBox" || type === "chatBox" || type === "footnote") {
-      const align = String(node.attrs?.textAlign || "");
-      const attrs = {};
-      if (["left", "center", "right", "justify"].includes(align)) attrs.textAlign = align;
-      if (type === "systemBox" || type === "chatBox" || type === "footnote") {
-        const label = String(node.attrs?.label || "").slice(0, 100);
-        if (label) attrs.label = label;
-      }
-      if (Object.keys(attrs).length) out.attrs = { ...(out.attrs || {}), ...attrs };
-    }
-    if (type === "image") {
-      const src = safeStoryUrl(node.attrs?.src, true);
-      if (!src) return null;
-      const attrs = { src };
-      for (const key of ["alt", "title"]) if (node.attrs?.[key] != null) attrs[key] = String(node.attrs[key]).slice(0, 500);
-      const width = String(node.attrs?.width || "").trim();
-      if (/^(\d{1,4}(px|%)?)$/i.test(width)) attrs.width = width;
-      const align = String(node.attrs?.align || node.attrs?.textAlign || "");
-      if (["left", "center", "right"].includes(align)) attrs.align = align;
-      out.attrs = attrs;
-    }
-    if (Array.isArray(node.content)) {
-      out.content = node.content.map(child => sanitizeNode(child, level + 1)).filter(Boolean);
-    }
-    return out;
-  };
-  if (input.type !== "doc") return { type: "doc", content: [] };
-  const result = sanitizeNode(input, depth);
-  return result || { type: "doc", content: [] };
-}
-
-function tiptapToPlainText(doc) {
-  const parts = [];
-  const walk = node => {
-    if (!node || typeof node !== "object") return;
-    if (node.type === "text") parts.push(node.text || "");
-    if (node.type === "image") parts.push(node.attrs?.alt || "");
-    if (Array.isArray(node.content)) node.content.forEach(walk);
-    if (["paragraph", "heading", "blockquote", "systemBox", "chatBox", "footnote", "listItem"].includes(node.type)) parts.push("\n");
-  };
-  walk(doc);
-  return parts.join("").replace(/[ \t]+\n/g, "\n").trim();
 }
 
 function jsonError(message, status = 400) {
@@ -322,6 +213,17 @@ async function handleRequest(request, env) {
     }, 200, origin);
   }
 
+  // PUBLIC SUPABASE AUTH CONFIG (publishable key is intended for client use)
+  if (path === "/api/auth/config" && method === "GET") {
+    if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) {
+      return response(jsonError("Konfigurasi Supabase Auth belum tersedia di Worker.", 503), 503, origin);
+    }
+    return response({
+      supabaseUrl: env.SUPABASE_URL,
+      publishableKey: env.SUPABASE_PUBLISHABLE_KEY
+    }, 200, origin);
+  }
+
   // AUTHENTICATION CHECK
   if (path === "/api/admin/check" && method === "GET") {
     const admin = await verifyHighCurator(env, request);
@@ -379,7 +281,7 @@ async function handleRequest(request, env) {
       cover_url: body.cover_url || null,
       genres: Array.isArray(body.genres) ? body.genres : [],
       tags: Array.isArray(body.tags) ? body.tags : [],
-      status: body.status === "published" ? "published" : "draft",
+      status: ["draft", "published", "archived"].includes(body.status) ? body.status : "draft",
       published_at: body.status === "published" ? new Date().toISOString() : null
     };
 
@@ -528,14 +430,16 @@ async function handleRequest(request, env) {
     }
 
     const textContent = String(body.content_text || "");
-    const status = body.status === "published" ? "published" : "draft";
+    const status = ["draft", "published", "archived"].includes(body.status) ? body.status : "draft";
 
     const payload = {
       chronicle_id: body.chronicle_id,
       fragment_number: Number(body.fragment_number),
       title: String(body.title).trim(),
-      content: sanitizeTipTapDocument(body.content),
-      content_text: textContent || tiptapToPlainText(sanitizeTipTapDocument(body.content)),
+      content: body.content && typeof body.content === "object"
+        ? body.content
+        : { type: "doc", content: [] },
+      content_text: textContent,
       word_count: wordCount(textContent),
       status,
       published_at: status === "published" ? new Date().toISOString() : null,
@@ -589,11 +493,7 @@ async function handleRequest(request, env) {
       if (!body.content || typeof body.content !== "object") {
         return response(jsonError("Format content tidak valid."), 400, origin);
       }
-      payload.content = sanitizeTipTapDocument(body.content);
-      if (!Object.prototype.hasOwnProperty.call(body, "content_text")) {
-        payload.content_text = tiptapToPlainText(payload.content);
-        payload.word_count = wordCount(payload.content_text);
-      }
+      payload.content = body.content;
     }
 
     if (body && Object.prototype.hasOwnProperty.call(body, "content_text")) {
@@ -733,6 +633,71 @@ async function handleRequest(request, env) {
   }
 
 
+  // MARGINALIA: USE THE EXISTING ETHERION ANNOTATION TABLE
+  const marginaliaFragmentMatch = path.match(/^\/api\/fragments\/([0-9a-f-]+)\/marginalia$/i);
+  if (marginaliaFragmentMatch && (method === "GET" || method === "POST")) {
+    const fragmentId = marginaliaFragmentMatch[1];
+    if (!validUUID(fragmentId)) return response(jsonError("ID Fragment tidak valid."), 400, origin);
+    const fragmentCheck = await supabaseRequest(env,
+      `fragments?select=id&id=eq.${fragmentId}&status=eq.published&limit=1`);
+    const fragmentRows = await fragmentCheck.json().catch(() => []);
+    if (!fragmentCheck.ok || !fragmentRows.length) return response(jsonError("Fragment tidak ditemukan atau belum diterbitkan.", 404), 404, origin);
+
+    if (method === "GET") {
+      const rowsRes = await supabaseRequest(env,
+        `marginalia?select=id,fragment_id,user_id,parent_id,block_id,content_version,start_offset,end_offset,selected_text,quote_context,body,created_at,updated_at&fragment_id=eq.${fragmentId}&order=created_at.asc&limit=300`);
+      const rows = await rowsRes.json().catch(() => []);
+      return response(rowsRes.ok ? rows : jsonError(rows.message || "Gagal memuat Marginalia."), rowsRes.ok ? 200 : rowsRes.status, origin);
+    }
+
+    const token = getToken(request);
+    if (!token) return response(jsonError("Login diperlukan untuk menulis Marginalia.", 401), 401, origin);
+    const user = await supabaseAuth(env, token);
+    if (!user?.id) return response(jsonError("Sesi tidak valid.", 401), 401, origin);
+    const body = await readBody(request);
+    const note = String(body?.body || "").trim();
+    const parentId = body?.parent_id ? String(body.parent_id) : null;
+    if (!note || note.length > 3000) return response(jsonError("Marginalia wajib diisi dan maksimal 3.000 karakter."), 400, origin);
+    if (parentId) {
+      if (!validUUID(parentId)) return response(jsonError("ID catatan induk tidak valid."), 400, origin);
+      const parentRes = await supabaseRequest(env,
+        `marginalia?select=id&id=eq.${parentId}&fragment_id=eq.${fragmentId}&limit=1`, token);
+      const parents = await parentRes.json().catch(() => []);
+      if (!parentRes.ok || !parents.length) return response(jsonError("Catatan induk tidak ditemukan pada Fragment ini.", 404), 404, origin);
+    }
+    const insertRes = await supabaseRequest(env,
+      "marginalia?select=id,fragment_id,user_id,parent_id,block_id,content_version,start_offset,end_offset,selected_text,quote_context,body,created_at,updated_at", token, {
+        method: "POST", headers: { "Prefer": "return=representation" },
+        body: JSON.stringify({ fragment_id: fragmentId, user_id: user.id, parent_id: parentId, body: note, content_version: 1 })
+      });
+    const inserted = await insertRes.json().catch(() => []);
+    return response(insertRes.ok ? (inserted[0] || null) : jsonError(inserted.message || "Marginalia gagal disimpan."), insertRes.ok ? 201 : insertRes.status, origin);
+  }
+
+  // HIGH CURATOR: REVIEW EXISTING MARGINALIA RECORDS
+  if (path === "/api/admin/marginalia" && method === "GET") {
+    const admin = await verifyHighCurator(env, request);
+    if (!admin) return response(jsonError("Akses High Curator diperlukan.", 401), 401, origin);
+    const rowsRes = await supabaseRequest(env,
+      "marginalia?select=id,fragment_id,user_id,parent_id,block_id,content_version,selected_text,quote_context,body,created_at,updated_at&order=created_at.desc&limit=300", admin.token);
+    const rows = await rowsRes.json().catch(() => []);
+    return response(rowsRes.ok ? rows : jsonError(rows.message || "Gagal memuat Marginalia."), rowsRes.ok ? 200 : rowsRes.status, origin);
+  }
+
+  // MARGINALIA: AUTHOR OR HIGH CURATOR MAY DELETE A NOTE
+  const marginaliaMatch = path.match(/^\/api\/marginalia\/([0-9a-f-]+)$/i);
+  if (marginaliaMatch && method === "DELETE") {
+    const id = marginaliaMatch[1];
+    if (!validUUID(id)) return response(jsonError("ID Marginalia tidak valid."), 400, origin);
+    const token = getToken(request);
+    if (!token) return response(jsonError("Login diperlukan."), 401, origin);
+    const user = await supabaseAuth(env, token);
+    if (!user?.id) return response(jsonError("Sesi tidak valid."), 401, origin);
+    const delRes = await supabaseRequest(env, `marginalia?id=eq.${id}`, token, { method: "DELETE" });
+    if (!delRes.ok) { const err = await delRes.json().catch(() => ({})); return response(jsonError(err.message || "Marginalia gagal dihapus."), delRes.status, origin); }
+    return response({ deleted: true }, 200, origin);
+  }
+
   // GATHERING: PUBLIC ACTIVE CHANNELS
   if (path === "/api/gathering/channels" && method === "GET") {
     const res = await supabaseRequest(
@@ -760,7 +725,7 @@ async function handleRequest(request, env) {
 
     const messagesRes = await supabaseRequest(
       env,
-      `gathering_messages?select=id,channel_id,user_id,body,created_at&channel_id=eq.${channels[0].id}&order=created_at.desc&limit=60`
+      `gathering_messages?select=id,channel_id,user_id,body:content,created_at&channel_id=eq.${channels[0].id}&order=created_at.desc&limit=60`
     );
     const messages = await messagesRes.json().catch(() => []);
     return response(messagesRes.ok ? messages.reverse() : jsonError(messages.message || "Gagal memuat pesan."), messagesRes.ok ? 200 : messagesRes.status, origin);
@@ -795,7 +760,7 @@ async function handleRequest(request, env) {
 
     const insertRes = await supabaseRequest(
       env,
-      "gathering_messages?select=id,channel_id,user_id,body,created_at",
+      "gathering_messages?select=id,channel_id,user_id,body:content,created_at",
       token,
       {
         method: "POST",
@@ -803,13 +768,122 @@ async function handleRequest(request, env) {
         body: JSON.stringify({
           channel_id: channels[0].id,
           user_id: user.id,
-          body: message
+          content: message
         })
       }
     );
     const inserted = await insertRes.json().catch(() => []);
     if (!insertRes.ok) return response(jsonError(inserted.message || "Pesan gagal dikirim. Periksa izin database."), insertRes.status, origin);
     return response(inserted[0] || null, 201, origin);
+  }
+
+  // PERSONAL RECORDS: authenticate every request; RLS scopes rows to auth.uid().
+  const personalMatch = path.match(/^\/api\/me\/(reading-trace|collection)$/);
+  if (personalMatch) {
+    const token = getToken(request);
+    if (!token) return response(jsonError("Login diperlukan.", 401), 401, origin);
+    const user = await supabaseAuth(env, token);
+    if (!user?.id) return response(jsonError("Sesi tidak valid.", 401), 401, origin);
+    const resource = personalMatch[1];
+
+    if (resource === "reading-trace" && method === "GET") {
+      const res = await supabaseRequest(env,
+        `reading_trace?select=id,fragment_id,progress,last_position,last_read_at&user_id=eq.${encodeURIComponent(user.id)}&order=last_read_at.desc&limit=50`, token);
+      const data = await res.json().catch(() => []);
+      return response(res.ok ? data : jsonError(data.message || "Gagal memuat Reading Trace."), res.ok ? 200 : res.status, origin);
+    }
+
+    if (resource === "reading-trace" && method === "POST") {
+      const body = await readBody(request);
+      const fragmentId = String(body?.fragment_id || "");
+      const progress = Number(body?.progress);
+      if (!validUUID(fragmentId) || !Number.isFinite(progress) || progress < 0 || progress > 100) {
+        return response(jsonError("Data Reading Trace tidak valid."), 400, origin);
+      }
+      const fragmentRes = await supabaseRequest(env,
+        `fragments?select=id&id=eq.${fragmentId}&status=eq.published&limit=1`, token);
+      const fragments = await fragmentRes.json().catch(() => []);
+      if (!fragmentRes.ok || !fragments.length) return response(jsonError("Fragment tidak ditemukan atau belum diterbitkan.", 404), 404, origin);
+
+      const existingRes = await supabaseRequest(env,
+        `reading_trace?select=id&user_id=eq.${encodeURIComponent(user.id)}&fragment_id=eq.${fragmentId}&order=last_read_at.desc&limit=1`, token);
+      const existing = await existingRes.json().catch(() => []);
+      if (!existingRes.ok) return response(jsonError("Gagal memeriksa Reading Trace."), existingRes.status, origin);
+      const payload = { user_id: user.id, fragment_id: fragmentId, progress,
+        last_position: body?.last_position && typeof body.last_position === "object" ? body.last_position : {},
+        last_read_at: new Date().toISOString() };
+      const writeRes = existing.length
+        ? await supabaseRequest(env, `reading_trace?id=eq.${existing[0].id}`, token, { method: "PATCH", headers: { "Prefer": "return=representation" }, body: JSON.stringify(payload) })
+        : await supabaseRequest(env, "reading_trace", token, { method: "POST", headers: { "Prefer": "return=representation" }, body: JSON.stringify(payload) });
+      const written = await writeRes.json().catch(() => []);
+      return response(writeRes.ok ? (written[0] || { saved: true }) : jsonError(written.message || "Reading Trace gagal disimpan."), writeRes.ok ? 200 : writeRes.status, origin);
+    }
+
+    if (resource === "collection" && method === "GET") {
+      const res = await supabaseRequest(env,
+        `sealed_collection?select=id,chronicle_id,created_at&user_id=eq.${encodeURIComponent(user.id)}&order=created_at.desc`, token);
+      const data = await res.json().catch(() => []);
+      return response(res.ok ? data : jsonError(data.message || "Gagal memuat Sealed Collection."), res.ok ? 200 : res.status, origin);
+    }
+
+    if (resource === "collection" && method === "POST") {
+      const body = await readBody(request);
+      const chronicleId = String(body?.chronicle_id || "");
+      if (!validUUID(chronicleId)) return response(jsonError("ID Chronicle tidak valid."), 400, origin);
+      const chronicleRes = await supabaseRequest(env,
+        `chronicles?select=id&id=eq.${chronicleId}&status=eq.published&limit=1`, token);
+      const chronicles = await chronicleRes.json().catch(() => []);
+      if (!chronicleRes.ok || !chronicles.length) return response(jsonError("Chronicle tidak ditemukan atau belum diterbitkan.", 404), 404, origin);
+      const checkRes = await supabaseRequest(env,
+        `sealed_collection?select=id,chronicle_id,created_at&user_id=eq.${encodeURIComponent(user.id)}&chronicle_id=eq.${chronicleId}&limit=1`, token);
+      const existing = await checkRes.json().catch(() => []);
+      if (!checkRes.ok) return response(jsonError("Gagal memeriksa koleksi."), checkRes.status, origin);
+      if (existing.length) return response(existing[0], 200, origin);
+      const writeRes = await supabaseRequest(env, "sealed_collection", token, {
+        method: "POST", headers: { "Prefer": "return=representation" },
+        body: JSON.stringify({ user_id: user.id, chronicle_id: chronicleId })
+      });
+      const written = await writeRes.json().catch(() => []);
+      return response(writeRes.ok ? (written[0] || { saved: true, chronicle_id: chronicleId }) : jsonError(written.message || "Chronicle gagal disimpan."), writeRes.ok ? 201 : writeRes.status, origin);
+    }
+
+    if (resource === "collection" && method === "DELETE") {
+      const chronicleId = String(url.searchParams.get("chronicle_id") || "");
+      if (!validUUID(chronicleId)) return response(jsonError("ID Chronicle tidak valid."), 400, origin);
+      const delRes = await supabaseRequest(env,
+        `sealed_collection?user_id=eq.${encodeURIComponent(user.id)}&chronicle_id=eq.${chronicleId}`, token, { method: "DELETE" });
+      if (!delRes.ok) { const data = await delRes.json().catch(() => ({})); return response(jsonError(data.message || "Chronicle gagal dihapus dari koleksi."), delRes.status, origin); }
+      return response({ removed: true, chronicle_id: chronicleId }, 200, origin);
+    }
+  }
+
+  // ECHOES: CURRENT WANDERER NOTIFICATIONS (EXISTING TABLE)
+  const echoesReadMatch = path.match(/^\/api\/me\/echoes\/([0-9a-f-]+)\/read$/i);
+  if (echoesReadMatch && method === "PATCH") {
+    const id = echoesReadMatch[1];
+    if (!validUUID(id)) return response(jsonError("ID Echo tidak valid."), 400, origin);
+    const token = getToken(request);
+    if (!token) return response(jsonError("Login diperlukan."), 401, origin);
+    const user = await supabaseAuth(env, token);
+    if (!user?.id) return response(jsonError("Sesi tidak valid."), 401, origin);
+    const updateRes = await supabaseRequest(env,
+      `echoes?id=eq.${id}&recipient_id=eq.${encodeURIComponent(user.id)}`, token, {
+        method: "PATCH", headers: { "Prefer": "return=representation" },
+        body: JSON.stringify({ is_read: true, read_at: new Date().toISOString() })
+      });
+    const updated = await updateRes.json().catch(() => []);
+    return response(updateRes.ok ? (updated[0] || { marked_read: true }) : jsonError(updated.message || "Echo gagal diperbarui."), updateRes.ok ? 200 : updateRes.status, origin);
+  }
+
+  if (path === "/api/me/echoes" && method === "GET") {
+    const token = getToken(request);
+    if (!token) return response(jsonError("Login diperlukan."), 401, origin);
+    const user = await supabaseAuth(env, token);
+    if (!user?.id) return response(jsonError("Sesi tidak valid."), 401, origin);
+    const echoesRes = await supabaseRequest(env,
+      `echoes?select=id,recipient_id,actor_id,notification_type,title,message,chronicle_id,fragment_id,marginalia_id,is_read,read_at,created_at&recipient_id=eq.${encodeURIComponent(user.id)}&order=created_at.desc&limit=100`, token);
+    const echoes = await echoesRes.json().catch(() => []);
+    return response(echoesRes.ok ? echoes : jsonError(echoes.message || "Gagal memuat Echoes."), echoesRes.ok ? 200 : echoesRes.status, origin);
   }
 
   // CURRENT ARCHIVIST
