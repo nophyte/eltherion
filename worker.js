@@ -213,6 +213,17 @@ async function handleRequest(request, env) {
     }, 200, origin);
   }
 
+  // PUBLIC SUPABASE AUTH CONFIG (publishable key is intended for client use)
+  if (path === "/api/auth/config" && method === "GET") {
+    if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) {
+      return response(jsonError("Konfigurasi Supabase Auth belum tersedia di Worker.", 503), 503, origin);
+    }
+    return response({
+      supabaseUrl: env.SUPABASE_URL,
+      publishableKey: env.SUPABASE_PUBLISHABLE_KEY
+    }, 200, origin);
+  }
+
   // AUTHENTICATION CHECK
   if (path === "/api/admin/check" && method === "GET") {
     const admin = await verifyHighCurator(env, request);

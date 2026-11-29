@@ -155,8 +155,8 @@ main{width:min(1240px,calc(100% - 48px));margin:0 auto;flex:1;padding:0 0 100px}
 </section>
 <section class="view" id="view-sanctum">
  <div class="pagehead"><div class="eyebrow">YOUR PLACE BEYOND THE VEIL</div><h1 class="page-title">Sanctum</h1><p class="lead">Identitas, perjalanan, dan kehormatan seorang Wanderer.</p></div>
- <div class="sanctum-grid"><div class="sanctum-card"><div class="profile-emblem">✧</div><div class="eyebrow">WANDERER IDENTITY</div><h2 style="font:500 21px var(--display);margin:8px 0">Unclaimed Sanctum</h2><p style="font-size:12px;color:var(--muted)">Masuk untuk mengikat identitasmu pada arsip Etherion. Profil anggota akan dimuat dari akun yang terhubung.</p><button class="btn primary" id="loginBtn">Connect Identity</button></div><div class="sanctum-card"><div class="eyebrow">THE WANDERERS HIERARCHY</div><h2 style="font:500 18px var(--display);margin:8px 0 12px">Orders & Epithets</h2><p style="font-size:12px;color:var(--muted)">Tingkat, EXP, emblem, dan epithet ditentukan oleh sistem keanggotaan. Belum ada identitas yang terhubung pada sesi ini.</p><div class="tiny" style="margin-top:17px">MEMBER RECORD / NOT CONNECTED</div></div></div>
- <div style="height:18px"></div><div class="empty"><div class="empty-mark">⌖</div><h3>No Personal Record</h3><p>Riwayat baca dan koleksi pribadi akan muncul setelah sistem autentikasi anggota dikonfigurasi.</p></div>
+ <div class="sanctum-grid"><div class="sanctum-card"><div class="profile-emblem" id="profileEmblem">✧</div><div class="eyebrow">WANDERER IDENTITY</div><h2 id="profileName" style="font:500 21px var(--display);margin:8px 0">Unclaimed Sanctum</h2><p id="profileDescription" style="font-size:12px;color:var(--muted)">Hubungkan akun Google untuk mengikat identitasmu pada arsip Etherion.</p><button class="btn primary" id="loginBtn">Connect with Google</button></div><div class="sanctum-card"><div class="eyebrow">THE WANDERERS HIERARCHY</div><h2 id="profileTitle" style="font:500 18px var(--display);margin:8px 0 12px">Orders & Epithets</h2><p id="profileStats" style="font-size:12px;color:var(--muted)">Tingkat dan EXP akan ditampilkan setelah profil Archivist tersedia.</p><div class="tiny" id="profileStatus" style="margin-top:17px">MEMBER RECORD / NOT CONNECTED</div></div></div>
+ <div style="height:18px"></div><div class="empty" id="personalRecord"><div class="empty-mark">⌖</div><h3>No Personal Record</h3><p>Riwayat baca dan koleksi pribadi akan muncul setelah fitur tersebut dihubungkan ke akunmu.</p></div>
 </section>
 </main>
 <nav class="bottomnav" aria-label="Mobile navigation"><button class="active" data-view="realm"><span>⌂</span>Realm</button><button data-view="archive"><span>▤</span>Archive</button><button data-view="gathering"><span>☷</span>Gathering</button><button data-view="ranking"><span>♜</span>Ranking</button><button data-view="sanctum"><span>✧</span>Sanctum</button></nav>
@@ -164,10 +164,11 @@ main{width:min(1240px,calc(100% - 48px));margin:0 auto;flex:1;padding:0 0 100px}
 </div>
 <div class="toast" id="toast"></div>
 <div class="modalback" id="modalBack"><div class="modal"><h3 id="modalTitle">Connect Identity</h3><p id="modalText">Autentikasi anggota belum dikonfigurasi pada antarmuka ini.</p><div class="modal-actions"><button class="btn" id="modalClose">Close</button></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const API='https://etherion-api.jinarasky.workers.dev';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const state={view:'realm',chronicles:[],channels:[],channel:null,detail:null,fragment:null,font:18};
+const state={view:'realm',chronicles:[],channels:[],channel:null,detail:null,fragment:null,font:18,supabase:null,session:null,profile:null};
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600)}
 function modal(title,msg){$('#modalTitle').textContent=title;$('#modalText').textContent=msg;$('#modalBack').classList.add('open')}
 function go(name){state.view=name;$$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='archive')renderArchive();if(name==='gathering'&&!state.channels.length)loadChannels()}
@@ -177,7 +178,49 @@ if(localStorage.getItem('etherion-theme')==='light'){document.body.classList.add
 $('#refreshBtn').addEventListener('click',()=>loadChronicles(true));
 $('#modalClose').addEventListener('click',()=>$('#modalBack').classList.remove('open'));
 $('#modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')e.currentTarget.classList.remove('open')});
-$('#loginBtn').addEventListener('click',()=>modal('Identity Not Connected','Login Google belum dapat diaktifkan dari frontend ini karena konfigurasi Supabase Auth dan redirect URL belum diberikan. Tidak ada akun demo yang dibuat.'));
+async function initAuth(){
+ try{
+  const cfgRes=await fetch(API+'/api/auth/config');
+  if(!cfgRes.ok)throw new Error('Konfigurasi Supabase Auth tidak tersedia.');
+  const cfg=await cfgRes.json();
+  if(!window.supabase?.createClient)throw new Error('Library autentikasi gagal dimuat.');
+  state.supabase=window.supabase.createClient(cfg.supabaseUrl,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const {data:{session}}=await state.supabase.auth.getSession();
+  state.session=session||null;
+  renderIdentity();
+  if(state.session)await loadProfile();
+  state.supabase.auth.onAuthStateChange((_event,nextSession)=>{
+   state.session=nextSession||null;renderIdentity();
+   setTimeout(async()=>{if(state.session)await loadProfile();else{state.profile=null;renderIdentity();}if(state.channels.length&&state.channel)selectChannel(state.channel.slug);},0);
+  });
+ }catch(err){console.error(err);$('#profileDescription').textContent='Autentikasi belum siap: '+err.message;$('#loginBtn').disabled=true;}
+}
+function renderIdentity(){
+ const signed=!!state.session;
+ const email=state.session?.user?.email||'Wanderer';
+ const profile=state.profile;
+ $('#profileName').textContent=profile?.display_name|| (signed?email.split('@')[0]:'Unclaimed Sanctum');
+ $('#profileDescription').textContent=signed?(profile?.biography||email):'Hubungkan akun Google untuk mengikat identitasmu pada arsip Etherion.';
+ $('#profileEmblem').textContent=(profile?.display_name||email||'✧').trim().charAt(0).toUpperCase()||'✧';
+ $('#loginBtn').textContent=signed?'Disconnect Identity':'Connect with Google';
+ $('#profileTitle').textContent=profile?.archivist_id||'Orders & Epithets';
+ $('#profileStats').textContent=profile?`Level ${profile.level||1} · ${Number(profile.experience||0).toLocaleString('id-ID')} EXP`:(signed?'Akun terhubung. Profil Archivist belum dibuat di database.':'Tingkat dan EXP akan ditampilkan setelah profil Archivist tersedia.');
+ $('#profileStatus').textContent=signed?(profile?'ARCHIVIST RECORD / CONNECTED':'AUTHENTICATED / PROFILE PENDING'):'MEMBER RECORD / NOT CONNECTED';
+ $('#messageInput').disabled=!signed;$('#messageInput').placeholder=signed?'Write to the Gathering…':'Login diperlukan untuk mengirim pesan…';
+ $('#messageForm button[type="submit"]').disabled=!signed;
+ $('#personalRecord').innerHTML=signed?`<div class="empty-mark">⌖</div><h3>${profile?'Your Record Is Connected':'Identity Connected'}</h3><p>${profile?'Profilmu berhasil dimuat. Riwayat baca dan koleksi akan ditambahkan pada tahap integrasi berikutnya.':'Autentikasi berhasil, tetapi baris profil di tabel archivists belum tersedia. Tidak ada profil palsu yang dibuat.'}</p>`:'<div class="empty-mark">⌖</div><h3>No Personal Record</h3><p>Riwayat baca dan koleksi pribadi akan muncul setelah fitur tersebut dihubungkan ke akunmu.</p>';
+}
+async function loadProfile(){
+ if(!state.session?.access_token)return;
+ try{const r=await fetch(API+'/api/me',{headers:{Authorization:'Bearer '+state.session.access_token}});if(!r.ok)throw new Error('Profile request '+r.status);state.profile=await r.json();renderIdentity();}
+ catch(e){console.warn('Profile unavailable',e);state.profile=null;renderIdentity();}
+}
+$('#loginBtn').addEventListener('click',async()=>{
+ if(!state.supabase){modal('Identity Unavailable','Konfigurasi Supabase Auth belum berhasil dimuat dari Worker.');return;}
+ if(state.session){const {error}=await state.supabase.auth.signOut();if(error)modal('Sign Out Failed',error.message);return;}
+ const {error}=await state.supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+ if(error)modal('Connection Failed',error.message);
+});
 function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function cover(item){return item.cover_url?`<img src="${esc(item.cover_url)}" alt="Cover ${esc(item.translated_title||'Chronicle')}" loading="lazy">`:'✧'}
 function card(item){return `<article class="chronicle"><div class="cover">${cover(item)}</div><div><div class="meta">${esc(item.source_language||'CHRONICLE')} · ${esc(item.target_language||'INDONESIA')}</div><h3>${esc(item.translated_title||'Untitled Chronicle')}</h3><div class="tiny">${esc(item.original_author||item.translator||'UNKNOWN SCRIBE')}</div><p class="synopsis">${esc(item.synopsis||'Belum ada sinopsis untuk Chronicle ini.')}</p><button class="btn" style="padding:8px 13px" onclick="openDetail('${esc(item.slug)}')">Inspect Record ↗</button></div></article>`}
@@ -193,8 +236,18 @@ async function openFragment(slug,id){go('reader');$('#readerHead').innerHTML='<d
 $('#fontDown').addEventListener('click',()=>{state.font=Math.max(14,state.font-1);$('#readerContent').style.fontSize=state.font+'px'});$('#fontUp').addEventListener('click',()=>{state.font=Math.min(25,state.font+1);$('#readerContent').style.fontSize=state.font+'px'});
 async function loadChannels(){const list=$('#channelList');list.innerHTML='<div class="tiny">Memanggil channel…</div>';try{const r=await fetch(API+'/api/gathering/channels');if(!r.ok)throw new Error('Channels unavailable');state.channels=await r.json();list.innerHTML=state.channels.length?state.channels.map((c,i)=>`<button class="channel-btn ${i===0?'active':''}" data-channel="${esc(c.slug)}"><span>⌁</span>${esc(c.name)}</button>`).join(''):emptyMarkup('No Channels','Channel belum dikonfigurasi.');$$('[data-channel]').forEach(b=>b.addEventListener('click',()=>selectChannel(b.dataset.channel)));if(state.channels[0])selectChannel(state.channels[0].slug)}catch(e){list.innerHTML=emptyMarkup('Gathering Unavailable','Channel belum dapat dimuat. Pastikan SQL Gathering telah dijalankan dan Worker terpasang.')}}
 async function selectChannel(slug){state.channel=state.channels.find(c=>c.slug===slug);if(!state.channel)return;$$('[data-channel]').forEach(b=>b.classList.toggle('active',b.dataset.channel===slug));$('#channelTitle').textContent=state.channel.name;$('#channelDesc').textContent=state.channel.description||'A meeting place for Wanderers';$('#messages').innerHTML='<div class="tiny">Memuat percakapan…</div>';try{const r=await fetch(API+'/api/gathering/messages?channel='+encodeURIComponent(slug));if(!r.ok)throw new Error('Messages unavailable');const msgs=await r.json();$('#messages').innerHTML=msgs.length?msgs.map(m=>`<div class="message">${esc(m.body)}<small>${new Date(m.created_at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})}</small></div>`).join(''):emptyMarkup('Silence in the Hall','Belum ada percakapan di channel ini. Login diperlukan untuk memulai diskusi.')}catch(e){$('#messages').innerHTML=emptyMarkup('Channel Cannot Be Reached','Pesan tidak dapat dimuat. Periksa konfigurasi database Gathering.')}}
-$('#messageForm').addEventListener('submit',e=>{e.preventDefault();modal('Wanderer Identity Required','Mengirim pesan memerlukan sesi Supabase Auth. Login belum dikonfigurasi pada frontend ini, jadi pesan tidak akan disimpan secara palsu.')});
-async function init(){await loadChronicles();renderContinue();if(location.hash==='#archive')go('archive');}
+$('#messageForm').addEventListener('submit',async e=>{
+ e.preventDefault();const input=$('#messageInput');const message=input.value.trim();
+ if(!state.session?.access_token){modal('Wanderer Identity Required','Hubungkan akun Google terlebih dahulu untuk mengirim pesan.');return;}
+ if(!state.channel||!message)return;
+ const button=$('#messageForm button[type="submit"]');button.disabled=true;
+ try{
+  const r=await fetch(API+'/api/gathering/messages',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+state.session.access_token},body:JSON.stringify({channel:state.channel.slug,body:message})});
+  const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||'Pesan gagal dikirim.');
+  input.value='';await selectChannel(state.channel.slug);toast('Message recorded');
+ }catch(err){modal('Message Not Sent',err.message)}finally{button.disabled=!state.session;}
+});
+async function init(){await loadChronicles();renderContinue();await initAuth();if(location.hash==='#archive')go('archive');}
 init();
 </script>
 </body></html>
