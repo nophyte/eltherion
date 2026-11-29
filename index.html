@@ -248,8 +248,13 @@ async function saveReadingTrace(fragmentId,progress,scrollTop){
 $('#loginBtn').addEventListener('click',async()=>{
  if(!state.supabase){modal('Identity Unavailable','Konfigurasi Supabase Auth belum berhasil dimuat dari Worker.');return;}
  if(state.session){const {error}=await state.supabase.auth.signOut();if(error)modal('Sign Out Failed',error.message);return;}
- const {error}=await state.supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname+location.hash}});
- if(error)modal('Connection Failed',error.message);
+ // OAuth callback memakai URL fragment untuk token; simpan route aplikasi secara terpisah
+ // agar fragment route tidak tertimpa oleh data callback Supabase.
+ const returnRoute=location.hash && !location.hash.includes('access_token=') && !location.hash.includes('error=') ? location.hash : '#sanctum';
+ sessionStorage.setItem('etherion-oauth-return-route',returnRoute);
+ const redirectTo=location.origin+location.pathname;
+ const {error}=await state.supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo}});
+ if(error){sessionStorage.removeItem('etherion-oauth-return-route');modal('Connection Failed',error.message);}
 });
 function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function cover(item){return item.cover_url?`<img src="${esc(item.cover_url)}" alt="Cover ${esc(item.translated_title||'Chronicle')}" loading="lazy">`:'✧'}
@@ -286,7 +291,22 @@ $('#messageForm').addEventListener('submit',async e=>{
 });
 async function restoreRoute(){const raw=(location.hash||'#realm').slice(1);const parts=raw.split('/');const view=parts[0];if(view==='reader'&&parts[2]){await openFragment(decodeURIComponent(parts[1]),decodeURIComponent(parts[2]),true);return;}if(view==='chronicle'&&parts[1]){await openDetail(decodeURIComponent(parts[1]),true);return;}const allowed=['realm','archive','gathering','ranking','sanctum'];if(allowed.includes(view)){go(view,{route:false,silent:true,scroll:false});if(view==='archive'&&parts[1]){const tab=$('[data-archive-anchor][href="#'+CSS.escape(parts[1])+'"]');if(tab)tab.click();setRoute('archive/'+parts[1],true);}}else go('realm',{replace:true,silent:true,scroll:false});}
 window.addEventListener('popstate',()=>restoreRoute());
-async function init(){renderContinue();const tasks=await Promise.allSettled([loadChronicles(),initAuth()]);if(tasks[0].status==='rejected')console.warn('Chronicle bootstrap failed',tasks[0].reason);if(tasks[1].status==='rejected')console.warn('Auth bootstrap failed',tasks[1].reason);await restoreRoute();}
+async function init(){
+ renderContinue();
+ const tasks=await Promise.allSettled([loadChronicles(),initAuth()]);
+ if(tasks[0].status==='rejected')console.warn('Chronicle bootstrap failed',tasks[0].reason);
+ if(tasks[1].status==='rejected')console.warn('Auth bootstrap failed',tasks[1].reason);
+ // Pulihkan route setelah Supabase selesai memproses OAuth callback.
+ const pendingRoute=sessionStorage.getItem('etherion-oauth-return-route');
+ if(pendingRoute && state.session){
+  sessionStorage.removeItem('etherion-oauth-return-route');
+  history.replaceState({route:pendingRoute.slice(1)},'',pendingRoute);
+ }else if(pendingRoute && !location.hash){
+  // Jika callback dibatalkan, jangan biarkan route tersimpan mengunci navigasi berikutnya.
+  sessionStorage.removeItem('etherion-oauth-return-route');
+ }
+ await restoreRoute();
+}
 init();
 </script>
 </body></html>
