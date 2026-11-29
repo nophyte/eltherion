@@ -88,7 +88,9 @@ function safeSlug(value) {
 }
 
 function validUUID(value) {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+  // PostgreSQL accepts any 128-bit UUID value. Imported Fragment IDs are
+  // deterministic MD5-derived UUIDs and do not necessarily carry RFC version bits.
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
     String(value || "")
   );
 }
