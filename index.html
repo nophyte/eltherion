@@ -270,7 +270,7 @@ function renderTipTapContent(doc){
    let tag=({bold:'strong',italic:'em',underline:'u',strike:'s',code:'code',link:'a',textStyle:'span'})[mark.type];
    const el=document.createElement(tag);
    if(mark.type==='link'){const href=allowedUrl(mark.attrs?.href);if(!href)continue;el.href=href;el.target='_blank';el.rel='noopener noreferrer';}
-   if(mark.type==='textStyle'){const a=mark.attrs||{};if(/^#[\da-f]{3,8}$/i.test(a.color||''))el.style.color=a.color;if(/^(\d{1,3}(\.\d{1,2})?(px|pt|em|rem|%))$/i.test(a.fontSize||''))el.style.fontSize=a.fontSize;}
+   if(mark.type==='textStyle'){const a=mark.attrs||{};if(/^(#[\da-f]{3,8}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%]+\)|[a-z]{1,20})$/i.test(a.color||''))el.style.color=a.color;if(/^(\d{1,3}(\.\d{1,2})?(px|pt|em|rem|%))$/i.test(a.fontSize||''))el.style.fontSize=a.fontSize;}
    el.append(node);node=el;
   }
   parent.append(node);
