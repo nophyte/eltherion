@@ -712,6 +712,86 @@ async function handleRequest(request, env) {
     return response(inserted[0] || null, 201, origin);
   }
 
+  // PERSONAL RECORDS: authenticate every request; RLS scopes rows to auth.uid().
+  const personalMatch = path.match(/^\/api\/me\/(reading-trace|collection)$/);
+  if (personalMatch) {
+    const token = getToken(request);
+    if (!token) return response(jsonError("Login diperlukan.", 401), 401, origin);
+    const user = await supabaseAuth(env, token);
+    if (!user?.id) return response(jsonError("Sesi tidak valid.", 401), 401, origin);
+    const resource = personalMatch[1];
+
+    if (resource === "reading-trace" && method === "GET") {
+      const res = await supabaseRequest(env,
+        `reading_trace?select=id,fragment_id,progress,last_position,last_read_at&user_id=eq.${encodeURIComponent(user.id)}&order=last_read_at.desc&limit=50`, token);
+      const data = await res.json().catch(() => []);
+      return response(res.ok ? data : jsonError(data.message || "Gagal memuat Reading Trace."), res.ok ? 200 : res.status, origin);
+    }
+
+    if (resource === "reading-trace" && method === "POST") {
+      const body = await readBody(request);
+      const fragmentId = String(body?.fragment_id || "");
+      const progress = Number(body?.progress);
+      if (!validUUID(fragmentId) || !Number.isFinite(progress) || progress < 0 || progress > 100) {
+        return response(jsonError("Data Reading Trace tidak valid."), 400, origin);
+      }
+      const fragmentRes = await supabaseRequest(env,
+        `fragments?select=id&id=eq.${fragmentId}&status=eq.published&limit=1`, token);
+      const fragments = await fragmentRes.json().catch(() => []);
+      if (!fragmentRes.ok || !fragments.length) return response(jsonError("Fragment tidak ditemukan atau belum diterbitkan.", 404), 404, origin);
+
+      const existingRes = await supabaseRequest(env,
+        `reading_trace?select=id&user_id=eq.${encodeURIComponent(user.id)}&fragment_id=eq.${fragmentId}&order=last_read_at.desc&limit=1`, token);
+      const existing = await existingRes.json().catch(() => []);
+      if (!existingRes.ok) return response(jsonError("Gagal memeriksa Reading Trace."), existingRes.status, origin);
+      const payload = { user_id: user.id, fragment_id: fragmentId, progress,
+        last_position: body?.last_position && typeof body.last_position === "object" ? body.last_position : {},
+        last_read_at: new Date().toISOString() };
+      const writeRes = existing.length
+        ? await supabaseRequest(env, `reading_trace?id=eq.${existing[0].id}`, token, { method: "PATCH", headers: { "Prefer": "return=representation" }, body: JSON.stringify(payload) })
+        : await supabaseRequest(env, "reading_trace", token, { method: "POST", headers: { "Prefer": "return=representation" }, body: JSON.stringify(payload) });
+      const written = await writeRes.json().catch(() => []);
+      return response(writeRes.ok ? (written[0] || { saved: true }) : jsonError(written.message || "Reading Trace gagal disimpan."), writeRes.ok ? 200 : writeRes.status, origin);
+    }
+
+    if (resource === "collection" && method === "GET") {
+      const res = await supabaseRequest(env,
+        `sealed_collection?select=id,chronicle_id,created_at&user_id=eq.${encodeURIComponent(user.id)}&order=created_at.desc`, token);
+      const data = await res.json().catch(() => []);
+      return response(res.ok ? data : jsonError(data.message || "Gagal memuat Sealed Collection."), res.ok ? 200 : res.status, origin);
+    }
+
+    if (resource === "collection" && method === "POST") {
+      const body = await readBody(request);
+      const chronicleId = String(body?.chronicle_id || "");
+      if (!validUUID(chronicleId)) return response(jsonError("ID Chronicle tidak valid."), 400, origin);
+      const chronicleRes = await supabaseRequest(env,
+        `chronicles?select=id&id=eq.${chronicleId}&status=eq.published&limit=1`, token);
+      const chronicles = await chronicleRes.json().catch(() => []);
+      if (!chronicleRes.ok || !chronicles.length) return response(jsonError("Chronicle tidak ditemukan atau belum diterbitkan.", 404), 404, origin);
+      const checkRes = await supabaseRequest(env,
+        `sealed_collection?select=id,chronicle_id,created_at&user_id=eq.${encodeURIComponent(user.id)}&chronicle_id=eq.${chronicleId}&limit=1`, token);
+      const existing = await checkRes.json().catch(() => []);
+      if (!checkRes.ok) return response(jsonError("Gagal memeriksa koleksi."), checkRes.status, origin);
+      if (existing.length) return response(existing[0], 200, origin);
+      const writeRes = await supabaseRequest(env, "sealed_collection", token, {
+        method: "POST", headers: { "Prefer": "return=representation" },
+        body: JSON.stringify({ user_id: user.id, chronicle_id: chronicleId })
+      });
+      const written = await writeRes.json().catch(() => []);
+      return response(writeRes.ok ? (written[0] || { saved: true, chronicle_id: chronicleId }) : jsonError(written.message || "Chronicle gagal disimpan."), writeRes.ok ? 201 : writeRes.status, origin);
+    }
+
+    if (resource === "collection" && method === "DELETE") {
+      const chronicleId = String(url.searchParams.get("chronicle_id") || "");
+      if (!validUUID(chronicleId)) return response(jsonError("ID Chronicle tidak valid."), 400, origin);
+      const delRes = await supabaseRequest(env,
+        `sealed_collection?user_id=eq.${encodeURIComponent(user.id)}&chronicle_id=eq.${chronicleId}`, token, { method: "DELETE" });
+      if (!delRes.ok) { const data = await delRes.json().catch(() => ({})); return response(jsonError(data.message || "Chronicle gagal dihapus dari koleksi."), delRes.status, origin); }
+      return response({ removed: true, chronicle_id: chronicleId }, 200, origin);
+    }
+  }
+
   // CURRENT ARCHIVIST
   if (path === "/api/me" && method === "GET") {
     const token = getToken(request);
