@@ -649,7 +649,7 @@ async function handleRequest(request, env) {
 
     const messagesRes = await supabaseRequest(
       env,
-      `gathering_messages?select=id,channel_id,user_id,body,created_at&channel_id=eq.${channels[0].id}&order=created_at.desc&limit=60`
+      `gathering_messages?select=id,channel_id,user_id,body:content,created_at&channel_id=eq.${channels[0].id}&order=created_at.desc&limit=60`
     );
     const messages = await messagesRes.json().catch(() => []);
     return response(messagesRes.ok ? messages.reverse() : jsonError(messages.message || "Gagal memuat pesan."), messagesRes.ok ? 200 : messagesRes.status, origin);
@@ -684,7 +684,7 @@ async function handleRequest(request, env) {
 
     const insertRes = await supabaseRequest(
       env,
-      "gathering_messages?select=id,channel_id,user_id,body,created_at",
+      "gathering_messages?select=id,channel_id,user_id,body:content,created_at",
       token,
       {
         method: "POST",
@@ -692,7 +692,7 @@ async function handleRequest(request, env) {
         body: JSON.stringify({
           channel_id: channels[0].id,
           user_id: user.id,
-          body: message
+          content: message
         })
       }
     );
