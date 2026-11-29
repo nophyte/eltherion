@@ -46,6 +46,37 @@ async function supabaseRequest(env, path, token, options = {}) {
   });
 }
 
+async function supabaseServiceRequest(env, path, options = {}) {
+  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) throw new Error("SUPABASE_SERVICE_ROLE_KEY belum dikonfigurasi sebagai Secret di Worker.");
+  return fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      "apikey": key,
+      "Authorization": `Bearer ${key}`,
+      "Content-Type": "application/json",
+      ...options.headers
+    }
+  });
+}
+
+async function logWandererActivity(env, activity) {
+  // Server-only write. Never expose the service-role credential to the browser.
+  try {
+    const res = await supabaseServiceRequest(env, "wanderer_activities", {
+      method: "POST",
+      headers: { "Prefer": "return=minimal" },
+      body: JSON.stringify(activity)
+    });
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      console.error("Activity log failed:", res.status, detail.slice(0, 300));
+    }
+  } catch (error) {
+    console.error("Activity log unavailable:", error?.message || String(error));
+  }
+}
+
 async function supabaseAuth(env, token) {
   const res = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
     headers: {
@@ -639,7 +670,7 @@ async function handleRequest(request, env) {
     const fragmentId = marginaliaFragmentMatch[1];
     if (!validUUID(fragmentId)) return response(jsonError("ID Fragment tidak valid."), 400, origin);
     const fragmentCheck = await supabaseRequest(env,
-      `fragments?select=id&id=eq.${fragmentId}&status=eq.published&limit=1`);
+      `fragments?select=id,chronicle_id&id=eq.${fragmentId}&status=eq.published&limit=1`);
     const fragmentRows = await fragmentCheck.json().catch(() => []);
     if (!fragmentCheck.ok || !fragmentRows.length) return response(jsonError("Fragment tidak ditemukan atau belum diterbitkan.", 404), 404, origin);
 
@@ -658,12 +689,14 @@ async function handleRequest(request, env) {
     const note = String(body?.body || "").trim();
     const parentId = body?.parent_id ? String(body.parent_id) : null;
     if (!note || note.length > 3000) return response(jsonError("Marginalia wajib diisi dan maksimal 3.000 karakter."), 400, origin);
+    let parentAuthorId = null;
     if (parentId) {
       if (!validUUID(parentId)) return response(jsonError("ID catatan induk tidak valid."), 400, origin);
       const parentRes = await supabaseRequest(env,
-        `marginalia?select=id&id=eq.${parentId}&fragment_id=eq.${fragmentId}&limit=1`, token);
+        `marginalia?select=id,user_id&id=eq.${parentId}&fragment_id=eq.${fragmentId}&limit=1`, token);
       const parents = await parentRes.json().catch(() => []);
       if (!parentRes.ok || !parents.length) return response(jsonError("Catatan induk tidak ditemukan pada Fragment ini.", 404), 404, origin);
+      parentAuthorId = parents[0].user_id || null;
     }
     const insertRes = await supabaseRequest(env,
       "marginalia?select=id,fragment_id,user_id,parent_id,block_id,content_version,start_offset,end_offset,selected_text,quote_context,body,created_at,updated_at", token, {
@@ -671,7 +704,42 @@ async function handleRequest(request, env) {
         body: JSON.stringify({ fragment_id: fragmentId, user_id: user.id, parent_id: parentId, body: note, content_version: 1 })
       });
     const inserted = await insertRes.json().catch(() => []);
-    return response(insertRes.ok ? (inserted[0] || null) : jsonError(inserted.message || "Marginalia gagal disimpan."), insertRes.ok ? 201 : insertRes.status, origin);
+    if (!insertRes.ok) return response(jsonError(inserted.message || "Marginalia gagal disimpan."), insertRes.status, origin);
+
+    const savedNote = inserted[0] || null;
+
+    // Record only a Marginalia action that was actually accepted by the database.
+    await logWandererActivity(env, {
+      user_id: user.id,
+      activity_type: parentId ? "marginalia_replied" : "marginalia_created",
+      chronicle_id: fragmentRows[0]?.chronicle_id || null,
+      fragment_id: fragmentId,
+      visibility: "public",
+      metadata: { marginalia_id: savedNote?.id || null }
+    });
+
+    // A reply creates an Echo for the original note's author. Notification failure
+    // must never roll back or hide a successfully published Marginalia.
+    if (parentAuthorId && parentAuthorId !== user.id && savedNote?.id) {
+      try {
+        await supabaseRequest(env, "echoes", token, {
+          method: "POST",
+          headers: { "Prefer": "return=minimal" },
+          body: JSON.stringify({
+            recipient_id: parentAuthorId,
+            actor_id: user.id,
+            notification_type: "marginalia_reply",
+            title: "A Wanderer replied to your Marginalia",
+            message: note.slice(0, 240),
+            chronicle_id: null,
+            fragment_id: fragmentId,
+            marginalia_id: savedNote.id,
+            is_read: false
+          })
+        });
+      } catch (_) { /* best-effort notification */ }
+    }
+    return response(savedNote, 201, origin);
   }
 
   // HIGH CURATOR: REVIEW EXISTING MARGINALIA RECORDS
@@ -777,6 +845,166 @@ async function handleRequest(request, env) {
     return response(inserted[0] || null, 201, origin);
   }
 
+  // PHASE 5: FRAGMENT APPRECIATIONS
+  const appreciationMatch = path.match(/^\/api\/fragments\/([0-9a-f-]+)\/appreciations$/i);
+  if (appreciationMatch && ["GET", "POST", "DELETE"].includes(method)) {
+    const fragmentId = appreciationMatch[1];
+    if (!validUUID(fragmentId)) return response(jsonError("ID Fragment tidak valid."), 400, origin);
+    const fragmentRes = await supabaseRequest(env,
+      `fragments?select=id,chronicle_id&id=eq.${fragmentId}&status=eq.published&limit=1`);
+    const fragments = await fragmentRes.json().catch(() => []);
+    if (!fragmentRes.ok || !fragments.length) return response(jsonError("Fragment tidak ditemukan atau belum diterbitkan.", 404), 404, origin);
+
+    if (method === "GET") {
+      const countRes = await supabaseRequest(env,
+        `fragment_appreciation_counts?select=fragment_id,appreciation_count&fragment_id=eq.${fragmentId}`);
+      const countRows = await countRes.json().catch(() => []);
+      if (!countRes.ok) return response(jsonError("Gagal memuat jumlah Appreciation."), countRes.status, origin);
+      const token = getToken(request);
+      let appreciated = false;
+      if (token) {
+        const user = await supabaseAuth(env, token);
+        if (user?.id) {
+          const ownRes = await supabaseRequest(env,
+            `fragment_appreciations?select=id&fragment_id=eq.${fragmentId}&user_id=eq.${encodeURIComponent(user.id)}&limit=1`, token);
+          const ownRows = await ownRes.json().catch(() => []);
+          appreciated = ownRes.ok && ownRows.length > 0;
+        }
+      }
+      return response({ fragment_id: fragmentId, count: Number(countRows?.[0]?.appreciation_count || 0), appreciated }, 200, origin);
+    }
+
+    const token = getToken(request);
+    if (!token) return response(jsonError("Login diperlukan untuk memberi Appreciation.", 401), 401, origin);
+    const user = await supabaseAuth(env, token);
+    if (!user?.id) return response(jsonError("Sesi tidak valid."), 401, origin);
+
+    if (method === "POST") {
+      const writeRes = await supabaseRequest(env, "fragment_appreciations?select=id,fragment_id,user_id,created_at", token, {
+        method: "POST", headers: { "Prefer": "return=representation" },
+        body: JSON.stringify({ fragment_id: fragmentId, user_id: user.id })
+      });
+      const result = await writeRes.json().catch(() => []);
+      if (!writeRes.ok) {
+        // A repeated tap is idempotent; an existing appreciation is not an error.
+        if (writeRes.status === 409 || result.code === "23505") {
+          const existingRes = await supabaseRequest(env,
+            `fragment_appreciations?select=id,fragment_id,user_id,created_at&fragment_id=eq.${fragmentId}&user_id=eq.${encodeURIComponent(user.id)}&limit=1`, token);
+          const existing = await existingRes.json().catch(() => []);
+          if (existingRes.ok && existing.length) return response({ ...existing[0], appreciated: true, already_appreciated: true }, 200, origin);
+        }
+        return response(jsonError(result.message || "Appreciation gagal disimpan."), writeRes.status, origin);
+      }
+      const saved = result[0] || { fragment_id: fragmentId, user_id: user.id };
+      await logWandererActivity(env, {
+        user_id: user.id,
+        activity_type: "fragment_appreciated",
+        chronicle_id: fragments[0].chronicle_id,
+        fragment_id: fragmentId,
+        visibility: "public",
+        metadata: { appreciation_id: saved.id || null }
+      });
+      return response({ ...saved, appreciated: true }, 201, origin);
+    }
+
+    const deleteRes = await supabaseRequest(env,
+      `fragment_appreciations?fragment_id=eq.${fragmentId}&user_id=eq.${encodeURIComponent(user.id)}`, token, { method: "DELETE" });
+    if (!deleteRes.ok) {
+      const err = await deleteRes.json().catch(() => ({}));
+      return response(jsonError(err.message || "Appreciation gagal dibatalkan."), deleteRes.status, origin);
+    }
+    return response({ fragment_id: fragmentId, appreciated: false }, 200, origin);
+  }
+
+  // PHASE 5: WANDERER ACTIVITY HISTORY (private to the authenticated owner).
+  if (path === "/api/me/activities" && method === "GET") {
+    const token = getToken(request);
+    if (!token) return response(jsonError("Login diperlukan."), 401, origin);
+    const user = await supabaseAuth(env, token);
+    if (!user?.id) return response(jsonError("Sesi tidak valid."), 401, origin);
+    const res = await supabaseRequest(env,
+      `wanderer_activities?select=id,activity_type,chronicle_id,fragment_id,visibility,metadata,created_at&user_id=eq.${encodeURIComponent(user.id)}&order=created_at.desc&limit=100`, token);
+    const rows = await res.json().catch(() => []);
+    return response(res.ok ? rows : jsonError(rows.message || "Gagal memuat Activity Trace."), res.ok ? 200 : res.status, origin);
+  }
+
+  // PHASE 5: MODERATION REPORT SUBMISSION AND REPORTER HISTORY.
+  if (path === "/api/moderation/reports" && (method === "GET" || method === "POST")) {
+    const token = getToken(request);
+    if (!token) return response(jsonError("Login diperlukan untuk mengakses laporan moderasi."), 401, origin);
+    const user = await supabaseAuth(env, token);
+    if (!user?.id) return response(jsonError("Sesi tidak valid."), 401, origin);
+
+    if (method === "GET") {
+      const res = await supabaseRequest(env,
+        `moderation_reports?select=id,target_type,target_marginalia_id,target_message_id,target_chronicle_id,target_fragment_id,target_user_id,reason,details,status,created_at,reviewed_at,resolution_note&reporter_id=eq.${encodeURIComponent(user.id)}&order=created_at.desc&limit=100`, token);
+      const rows = await res.json().catch(() => []);
+      return response(res.ok ? rows : jsonError(rows.message || "Gagal memuat laporan."), res.ok ? 200 : res.status, origin);
+    }
+
+    const body = await readBody(request);
+    const targetType = String(body?.target_type || "");
+    const targetId = String(body?.target_id || "");
+    const reason = String(body?.reason || "").trim();
+    const details = String(body?.details || "").trim();
+    const targetColumns = {
+      marginalia: "target_marginalia_id",
+      gathering_message: "target_message_id",
+      chronicle: "target_chronicle_id",
+      fragment: "target_fragment_id",
+      archivist: "target_user_id"
+    };
+    if (!Object.prototype.hasOwnProperty.call(targetColumns, targetType) || !validUUID(targetId))
+      return response(jsonError("Target laporan tidak valid."), 400, origin);
+    if (reason.length < 3 || reason.length > 80)
+      return response(jsonError("Alasan laporan harus 3–80 karakter."), 400, origin);
+    if (details.length > 2000)
+      return response(jsonError("Detail laporan maksimal 2.000 karakter."), 400, origin);
+    if (targetType === "archivist" && targetId === user.id)
+      return response(jsonError("Kamu tidak dapat melaporkan profil sendiri."), 400, origin);
+
+    const targetCheck = await supabaseRequest(env,
+      `${targetType === "gathering_message" ? "gathering_messages" : targetType === "archivist" ? "archivists" : targetType === "marginalia" ? "marginalia" : targetType === "chronicle" ? "chronicles" : "fragments"}?select=${targetType === "archivist" ? "user_id" : "id"}&${targetType === "archivist" ? "user_id" : "id"}=eq.${encodeURIComponent(targetId)}&limit=1`, token);
+    const targetRows = await targetCheck.json().catch(() => []);
+    if (!targetCheck.ok || !targetRows.length) return response(jsonError("Objek yang dilaporkan tidak ditemukan atau tidak dapat diakses."), 404, origin);
+
+    const payload = { reporter_id: user.id, target_type: targetType, [targetColumns[targetType]]: targetId, reason, details: details || null, status: "open" };
+    const insertRes = await supabaseRequest(env, "moderation_reports?select=id,target_type,reason,details,status,created_at", token, {
+      method: "POST", headers: { "Prefer": "return=representation" }, body: JSON.stringify(payload)
+    });
+    const inserted = await insertRes.json().catch(() => []);
+    return response(insertRes.ok ? (inserted[0] || { submitted: true }) : jsonError(inserted.message || "Laporan gagal dikirim."), insertRes.ok ? 201 : insertRes.status, origin);
+  }
+
+  // PHASE 5: HIGH CURATOR MODERATION QUEUE.
+  if (path === "/api/admin/moderation/reports" && method === "GET") {
+    const admin = await verifyHighCurator(env, request);
+    if (!admin) return response(jsonError("Akses High Curator diperlukan."), 401, origin);
+    const res = await supabaseRequest(env,
+      "moderation_reports?select=id,reporter_id,target_type,target_marginalia_id,target_message_id,target_chronicle_id,target_fragment_id,target_user_id,reason,details,status,reviewed_by,reviewed_at,resolution_note,created_at&order=created_at.desc&limit=200", admin.token);
+    const rows = await res.json().catch(() => []);
+    return response(res.ok ? rows : jsonError(rows.message || "Gagal memuat moderation queue."), res.ok ? 200 : res.status, origin);
+  }
+
+  const reportReviewMatch = path.match(/^\/api\/admin\/moderation\/reports\/([0-9a-f-]+)$/i);
+  if (reportReviewMatch && method === "PATCH") {
+    const admin = await verifyHighCurator(env, request);
+    if (!admin) return response(jsonError("Akses High Curator diperlukan."), 401, origin);
+    const reportId = reportReviewMatch[1];
+    if (!validUUID(reportId)) return response(jsonError("ID laporan tidak valid."), 400, origin);
+    const body = await readBody(request);
+    const status = String(body?.status || "");
+    const resolutionNote = String(body?.resolution_note || "").trim();
+    if (!["reviewing", "resolved", "dismissed"].includes(status)) return response(jsonError("Status moderasi tidak valid."), 400, origin);
+    if (resolutionNote.length > 2000) return response(jsonError("Catatan penyelesaian maksimal 2.000 karakter."), 400, origin);
+    const res = await supabaseRequest(env, `moderation_reports?id=eq.${reportId}&select=id,status,reviewed_by,reviewed_at,resolution_note`, admin.token, {
+      method: "PATCH", headers: { "Prefer": "return=representation" },
+      body: JSON.stringify({ status, reviewed_by: admin.user.id, reviewed_at: new Date().toISOString(), resolution_note: resolutionNote || null })
+    });
+    const rows = await res.json().catch(() => []);
+    return response(res.ok ? (rows[0] || { updated: true }) : jsonError(rows.message || "Laporan gagal diperbarui."), res.ok ? 200 : res.status, origin);
+  }
+
   // PERSONAL RECORDS: authenticate every request; RLS scopes rows to auth.uid().
   const personalMatch = path.match(/^\/api\/me\/(reading-trace|collection)$/);
   if (personalMatch) {
@@ -801,12 +1029,12 @@ async function handleRequest(request, env) {
         return response(jsonError("Data Reading Trace tidak valid."), 400, origin);
       }
       const fragmentRes = await supabaseRequest(env,
-        `fragments?select=id&id=eq.${fragmentId}&status=eq.published&limit=1`, token);
+        `fragments?select=id,chronicle_id&id=eq.${fragmentId}&status=eq.published&limit=1`, token);
       const fragments = await fragmentRes.json().catch(() => []);
       if (!fragmentRes.ok || !fragments.length) return response(jsonError("Fragment tidak ditemukan atau belum diterbitkan.", 404), 404, origin);
 
       const existingRes = await supabaseRequest(env,
-        `reading_trace?select=id&user_id=eq.${encodeURIComponent(user.id)}&fragment_id=eq.${fragmentId}&order=last_read_at.desc&limit=1`, token);
+        `reading_trace?select=id,last_read_at&user_id=eq.${encodeURIComponent(user.id)}&fragment_id=eq.${fragmentId}&order=last_read_at.desc&limit=1`, token);
       const existing = await existingRes.json().catch(() => []);
       if (!existingRes.ok) return response(jsonError("Gagal memeriksa Reading Trace."), existingRes.status, origin);
       const payload = { user_id: user.id, fragment_id: fragmentId, progress,
@@ -816,6 +1044,33 @@ async function handleRequest(request, env) {
         ? await supabaseRequest(env, `reading_trace?id=eq.${existing[0].id}`, token, { method: "PATCH", headers: { "Prefer": "return=representation" }, body: JSON.stringify(payload) })
         : await supabaseRequest(env, "reading_trace", token, { method: "POST", headers: { "Prefer": "return=representation" }, body: JSON.stringify(payload) });
       const written = await writeRes.json().catch(() => []);
+      if (writeRes.ok) {
+        // Reading Trace is updated repeatedly while a Wanderer scrolls. Its
+        // last_read_at therefore cannot be used as the activity cooldown clock.
+        // Base the 30-minute cooldown on the last actual fragment_read event.
+        try {
+          const activityRes = await supabaseServiceRequest(env,
+            `wanderer_activities?select=created_at&user_id=eq.${encodeURIComponent(user.id)}&activity_type=eq.fragment_read&fragment_id=eq.${encodeURIComponent(fragmentId)}&order=created_at.desc&limit=1`);
+          if (activityRes.ok) {
+            const activityRows = await activityRes.json().catch(() => []);
+            const lastActivityAt = activityRows?.[0]?.created_at ? Date.parse(activityRows[0].created_at) : 0;
+            if (!lastActivityAt || Date.now() - lastActivityAt >= 30 * 60 * 1000) {
+              await logWandererActivity(env, {
+                user_id: user.id,
+                activity_type: "fragment_read",
+                chronicle_id: fragments[0].chronicle_id || null,
+                fragment_id: fragmentId,
+                visibility: "public",
+                metadata: { progress }
+              });
+            }
+          } else {
+            console.error("Reading activity cooldown check failed:", activityRes.status);
+          }
+        } catch (activityError) {
+          console.error("Reading activity cooldown check unavailable:", activityError?.message || String(activityError));
+        }
+      }
       return response(writeRes.ok ? (written[0] || { saved: true }) : jsonError(written.message || "Reading Trace gagal disimpan."), writeRes.ok ? 200 : writeRes.status, origin);
     }
 
@@ -844,6 +1099,13 @@ async function handleRequest(request, env) {
         body: JSON.stringify({ user_id: user.id, chronicle_id: chronicleId })
       });
       const written = await writeRes.json().catch(() => []);
+      if (writeRes.ok) await logWandererActivity(env, {
+        user_id: user.id,
+        activity_type: "chronicle_saved",
+        chronicle_id: chronicleId,
+        visibility: "public",
+        metadata: {}
+      });
       return response(writeRes.ok ? (written[0] || { saved: true, chronicle_id: chronicleId }) : jsonError(written.message || "Chronicle gagal disimpan."), writeRes.ok ? 201 : writeRes.status, origin);
     }
 
