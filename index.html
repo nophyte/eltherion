@@ -188,8 +188,10 @@
       }
     }
 
-    /* Internal views update without an opacity/transform entrance animation.
-       This avoids a visible blank frame during DOM replacement; Cinematic Intro is untouched. */
+    /* Internal views are committed as a single DOM replacement.
+       No opacity/transform transition is applied to page navigation.
+       Cinematic Intro animations remain untouched. */
+    #main-content { min-height: 1px; }
     .view-enter { animation: none; }
 
     /* Inline Sentence Highlight */
@@ -1184,18 +1186,39 @@
 
     function renderCurrentView() {
       const container = document.getElementById('main-content');
-      switch (state.currentView) {
-        case 'home': container.innerHTML = renderHomeView(); break;
-        case 'archives': container.innerHTML = renderArchivesView(); break;
-        case 'discover': container.innerHTML = renderDiscoverView(); break;
-        case 'celestial': container.innerHTML = renderCelestialHallView(); break;
-        case 'community': container.innerHTML = renderCommunityView(); break;
-        case 'profile': container.innerHTML = renderProfileView(); break;
-        case 'realmDetail': container.innerHTML = renderRealmDetailView(); break;
-        case 'reader': container.innerHTML = renderReaderView(); break;
-        case 'admin': container.innerHTML = renderAdminView(); break;
+      if (!container) return;
+
+      // Build the next view while it is detached from the live document.
+      // If a renderer throws, the currently visible page remains intact.
+      let nextHTML;
+      try {
+        switch (state.currentView) {
+          case 'home': nextHTML = renderHomeView(); break;
+          case 'archives': nextHTML = renderArchivesView(); break;
+          case 'discover': nextHTML = renderDiscoverView(); break;
+          case 'celestial': nextHTML = renderCelestialHallView(); break;
+          case 'community': nextHTML = renderCommunityView(); break;
+          case 'profile': nextHTML = renderProfileView(); break;
+          case 'realmDetail': nextHTML = renderRealmDetailView(); break;
+          case 'reader': nextHTML = renderReaderView(); break;
+          case 'admin': nextHTML = renderAdminView(); break;
+          default: nextHTML = renderHomeView();
+        }
+      } catch (error) {
+        console.error('[ETHERION] Gagal menyiapkan tampilan:', error);
+        return;
       }
-      lucide.createIcons();
+
+      // Parse off-screen, then perform one DOM replacement. This avoids an
+      // intermediate empty main-content frame during internal navigation.
+      const template = document.createElement('template');
+      template.innerHTML = nextHTML;
+      container.replaceChildren(template.content);
+
+      // Rebuild icons only after the new view has been committed.
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
     }
 
     // --------------------------------------------------------------------------
