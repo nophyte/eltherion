@@ -1,0 +1,13 @@
+{
+  "name": "etherion",
+  "private": true,
+  "version": "0.1.0",
+  "description": "ETHERION \u2014 Where every story leaves a trace.",
+  "scripts": {
+    "dev:worker": "wrangler dev",
+    "deploy:worker": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
