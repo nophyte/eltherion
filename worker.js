@@ -90,6 +90,7 @@ export default {
 
     const baseUrl = (env.SUPABASE_URL || "").replace(/\/+$/, "");
 
+    // ROOT
     if (url.pathname === "/" && request.method === "GET") {
       return json({
         service: "ETHERION API",
@@ -98,10 +99,13 @@ export default {
           "/api/health",
           "/api/config",
           "/api/auth/me",
+          "/api/realms",
+          "/api/realms/{id}/chapters",
         ],
       }, 200, origin);
     }
 
+    // HEALTH
     if (url.pathname === "/api/health" && request.method === "GET") {
       const configured = Boolean(
         baseUrl && env.SUPABASE_ANON_KEY
@@ -115,6 +119,7 @@ export default {
       }, 200, origin);
     }
 
+    // PUBLIC SUPABASE CONFIG
     if (url.pathname === "/api/config" && request.method === "GET") {
       if (!baseUrl || !env.SUPABASE_ANON_KEY) {
         return json({
@@ -130,6 +135,157 @@ export default {
       }, 200, origin);
     }
 
+    // PUBLIC ARCHIVE: PUBLISHED REALMS ONLY
+    if (url.pathname === "/api/realms" && request.method === "GET") {
+      if (!baseUrl || !env.SUPABASE_ANON_KEY) {
+        return json({
+          ok: false,
+          error: "Supabase environment is not configured",
+        }, 503, origin);
+      }
+
+      try {
+        const realmsUrl = new URL(`${baseUrl}/rest/v1/realms`);
+
+        realmsUrl.searchParams.set(
+          "select",
+          "id,title,slug,synopsis,cover_url,genre,status,visibility,total_views,author_name,release_days,release_time,created_at"
+        );
+
+        realmsUrl.searchParams.set("visibility", "eq.published");
+        realmsUrl.searchParams.set("order", "created_at.desc");
+        realmsUrl.searchParams.set("limit", "100");
+
+        const response = await fetch(realmsUrl, {
+          headers: {
+            apikey: env.SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,
+            Accept: "application/json",
+          },
+        });
+
+        const result = await readResponse(response);
+
+        if (!response.ok) {
+          return json({
+            ok: false,
+            error: "Could not load Archive",
+            diagnostic: {
+              status: response.status,
+              details: supabaseError(result.body),
+            },
+          }, 502, origin);
+        }
+
+        return json({
+          ok: true,
+          realms: Array.isArray(result.data) ? result.data : [],
+        }, 200, origin);
+
+      } catch (error) {
+        return json({
+          ok: false,
+          error: "Archive service unavailable",
+          diagnostic: {
+            message: error.message || "Unknown error",
+          },
+        }, 502, origin);
+      }
+    }
+
+    // PUBLIC CHAPTER LIST FOR A PUBLISHED REALM
+    const realmChaptersMatch = url.pathname.match(
+      /^\/api\/realms\/([0-9a-fA-F-]{36})\/chapters$/
+    );
+
+    if (realmChaptersMatch && request.method === "GET") {
+      if (!baseUrl || !env.SUPABASE_ANON_KEY) {
+        return json({
+          ok: false,
+          error: "Supabase environment is not configured",
+        }, 503, origin);
+      }
+
+      try {
+        const realmId = realmChaptersMatch[1];
+
+        // Verify that the parent Realm is publicly published.
+        const realmCheckUrl = new URL(`${baseUrl}/rest/v1/realms`);
+
+        realmCheckUrl.searchParams.set("select", "id");
+        realmCheckUrl.searchParams.set("id", `eq.${realmId}`);
+        realmCheckUrl.searchParams.set("visibility", "eq.published");
+        realmCheckUrl.searchParams.set("limit", "1");
+
+        const headers = {
+          apikey: env.SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,
+          Accept: "application/json",
+        };
+
+        const realmResponse = await fetch(realmCheckUrl, { headers });
+        const realmResult = await readResponse(realmResponse);
+
+        if (!realmResponse.ok) {
+          return json({
+            ok: false,
+            error: "Could not verify Realm",
+            diagnostic: {
+              status: realmResponse.status,
+              details: supabaseError(realmResult.body),
+            },
+          }, 502, origin);
+        }
+
+        if (!Array.isArray(realmResult.data) || !realmResult.data.length) {
+          return json({
+            ok: false,
+            error: "Realm not found",
+          }, 404, origin);
+        }
+
+        const chaptersUrl = new URL(`${baseUrl}/rest/v1/chapters`);
+
+        chaptersUrl.searchParams.set(
+          "select",
+          "id,realm_id,title,chapter_number,visibility,published_at,created_at"
+        );
+
+        chaptersUrl.searchParams.set("realm_id", `eq.${realmId}`);
+        chaptersUrl.searchParams.set("visibility", "eq.published");
+        chaptersUrl.searchParams.set("order", "chapter_number.asc");
+
+        const response = await fetch(chaptersUrl, { headers });
+        const result = await readResponse(response);
+
+        if (!response.ok) {
+          return json({
+            ok: false,
+            error: "Could not load Realm chapters",
+            diagnostic: {
+              status: response.status,
+              details: supabaseError(result.body),
+            },
+          }, 502, origin);
+        }
+
+        return json({
+          ok: true,
+          chapters: Array.isArray(result.data) ? result.data : [],
+        }, 200, origin);
+
+      } catch (error) {
+        return json({
+          ok: false,
+          error: "Chapter service unavailable",
+          diagnostic: {
+            message: error.message || "Unknown error",
+          },
+        }, 502, origin);
+      }
+    }
+
+    // AUTHENTICATED USER PROFILE
     if (url.pathname === "/api/auth/me" && request.method === "GET") {
       const authorization =
         request.headers.get("Authorization") || "";
