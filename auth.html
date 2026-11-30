@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090d">
+  <title>Enter the Archive — ETHERION</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#09090d;--panel:#111117;--line:#302a24;--gold:#c9a86a;--gold2:#ead5a4;--muted:#a6a0a0;--text:#f3eee5;--red:#8e2636}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#28202a 0%,#101016 42%,var(--bg) 78%);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;display:grid;place-items:center;padding:28px 16px}
+    .shell{width:min(100%,470px)}.brand{text-align:center;margin:0 0 26px}.sigil{width:52px;height:52px;border:1px solid #806b48;border-radius:50%;display:grid;place-items:center;margin:0 auto 13px;color:var(--gold2);font-family:'Cinzel',serif;font-size:25px;box-shadow:0 0 35px #c9a86a18}.brand h1{font:600 25px 'Cinzel',serif;letter-spacing:.22em;margin:0;color:var(--gold2)}.brand p{font:italic 18px 'Cormorant Garamond',serif;color:#bdb2a1;margin:7px 0 0}
+    .card{background:linear-gradient(145deg,#17161dF2,#0f0f14F5);border:1px solid var(--line);border-radius:18px;padding:27px;box-shadow:0 22px 80px #0008}.eyebrow{text-transform:uppercase;letter-spacing:.2em;font-size:10px;color:var(--gold);font-weight:700}.card h2{font:600 27px 'Cinzel',serif;margin:9px 0 7px}.sub{color:var(--muted);font-size:13px;line-height:1.7;margin:0 0 23px}.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin-bottom:22px}.tab{background:none;border:0;color:#8d8783;padding:12px 8px;font:600 12px 'Plus Jakarta Sans';letter-spacing:.08em;border-bottom:2px solid transparent}.tab.active{color:var(--gold2);border-color:var(--gold)}label{display:block;color:#d8d0c4;font-size:11px;font-weight:600;margin:15px 0 8px;letter-spacing:.04em}input{width:100%;border:1px solid #38323a;border-radius:9px;background:#09090f;color:white;padding:14px;font:14px 'Plus Jakarta Sans';outline:none}input:focus{border-color:var(--gold)}.primary{width:100%;margin-top:22px;border:1px solid #d4b879;border-radius:9px;background:linear-gradient(110deg,#a77e42,#e0c58a);color:#17120c;padding:14px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}.primary:disabled{opacity:.55}.minor{display:flex;justify-content:space-between;gap:12px;margin-top:15px}.link{border:0;background:none;padding:4px 0;color:var(--gold2);font:12px 'Plus Jakarta Sans';text-decoration:underline;text-underline-offset:3px}.message{display:none;margin-top:17px;padding:12px;border:1px solid #51432e;border-radius:9px;color:#e7d3a8;background:#c9a86a12;font-size:12px;line-height:1.6}.message.error{border-color:#713642;color:#ffb9c3;background:#8e263618}.message.show{display:block}.account{display:none}.account.show{display:block}.mutedline{height:1px;background:var(--line);margin:22px 0}.foot{text-align:center;color:#777078;font-size:10px;letter-spacing:.1em;margin:19px 0 0}.hidden{display:none!important}
+    @media(max-width:420px){.card{padding:22px}.brand h1{font-size:22px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand"><div class="sigil">E</div><h1>ETHERION</h1><p>Where every story leaves a trace.</p></header>
+    <section class="card" id="authCard">
+      <div class="eyebrow">The Eternal Archive</div>
+      <h2 id="heading">Enter the Archive</h2>
+      <p class="sub" id="description">Your next chapter begins beyond this threshold.</p>
+      <div class="tabs" id="tabs"><button class="tab active" id="loginTab" type="button">SIGN IN</button><button class="tab" id="signupTab" type="button">BECOME A SEEKER</button></div>
+      <form id="authForm">
+        <div id="usernameField" class="hidden"><label for="username">SEEKER NAME</label><input id="username" name="username" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="Your unique name"></div>
+        <label for="email">EMAIL ADDRESS</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+        <div id="passwordField"><label for="password">PASSWORD</label><input id="password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></div>
+        <div id="confirmField" class="hidden"><label for="confirmPassword">CONFIRM PASSWORD</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Repeat your password"></div>
+        <button class="primary" id="submitButton" type="submit">Enter the Archive</button>
+      </form>
+      <div class="minor" id="minorLinks"><button class="link" id="forgotButton" type="button">Forgot password?</button><a class="link" href="/">Return to the Archive</a></div>
+      <div class="message" id="message" role="status" aria-live="polite"></div>
+      <section class="account" id="accountPanel"><div class="mutedline"></div><div class="eyebrow">Your identity</div><h2 id="accountName">Seeker</h2><p class="sub" id="accountInfo"></p><button class="primary" id="logoutButton" type="button">Sign out</button></section>
+    </section>
+    <p class="foot">A NEW WORLD OF STORIES AWAITS</p>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (() => {
+      const API = 'https://etherion-api.jinarasky.workers.dev';
+      const $ = (id) => document.getElementById(id);
+      let client = null, mode = new URLSearchParams(location.search).get('mode') === 'recovery' ? 'recovery' : 'login';
+      const showMessage = (text, error = false) => { const el=$('message'); el.textContent=text; el.className='message show'+(error?' error':''); };
+      const clearMessage = () => { $('message').className='message'; $('message').textContent=''; };
+      const setMode = (next) => {
+        mode=next; clearMessage();
+        const signup=mode==='signup', recovery=mode==='recovery';
+        $('tabs').classList.toggle('hidden',recovery); $('usernameField').classList.toggle('hidden',!signup);
+        $('confirmField').classList.toggle('hidden',!signup&&!recovery); $('passwordField').classList.toggle('hidden',false);
+        $('minorLinks').classList.toggle('hidden',recovery); $('forgotButton').classList.toggle('hidden',signup);
+        $('heading').textContent=signup?'Become a Seeker':recovery?'Restore your access':'Enter the Archive';
+        $('description').textContent=signup?'Create your identity and begin your journey.':recovery?'Choose a new password for your account.':'Your next chapter begins beyond this threshold.';
+        $('submitButton').textContent=signup?'Create Seeker Account':recovery?'Update Password':'Enter the Archive';
+        $('loginTab').classList.toggle('active',mode==='login'); $('signupTab').classList.toggle('active',signup);
+        $('password').autocomplete(recovery?'new-password':'current-password'); $('password').placeholder=recovery?'New password (at least 8 characters)':'At least 8 characters';
+      };
+      const setBusy=(busy)=>{ $('submitButton').disabled=busy; $('submitButton').textContent=busy?'Please wait…':mode==='signup'?'Create Seeker Account':mode==='recovery'?'Update Password':'Enter the Archive'; };
+      async function loadIdentity(){
+        const {data:{session}}=await client.auth.getSession();
+        if(!session){$('accountPanel').classList.remove('show');return;}
+        const response=await fetch(API+'/api/auth/me',{headers:{Authorization:'Bearer '+session.access_token}});
+        const result=await response.json();
+        if(!response.ok||!result.ok) throw new Error(result.error||'Could not verify your account.');
+        $('authForm').classList.add('hidden'); $('tabs').classList.add('hidden'); $('minorLinks').classList.add('hidden');
+        $('heading').textContent='Welcome back'; $('description').textContent='Your identity has been recognized by the Archive.';
+        $('accountName').textContent=result.profile?.display_name||result.profile?.username||session.user.email;
+        $('accountInfo').textContent='@'+(result.profile?.username||'seeker')+' · '+(result.role||'seeker').toUpperCase()+' · Level '+(result.profile?.level||1)+' · '+(result.profile?.aether||0)+' Aether';
+        $('accountPanel').classList.add('show');
+      }
+      async function start(){
+        try{
+          const configResponse=await fetch(API+'/api/config'); const config=await configResponse.json();
+          if(!configResponse.ok||!config.ok) throw new Error(config.error||'API configuration unavailable.');
+          if(!window.supabase?.createClient) throw new Error('Authentication library could not load. Refresh this page.');
+          client=window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+          setMode(mode);
+          const {data:{session}}=await client.auth.getSession();
+          if(session){await loadIdentity();} else if(mode==='recovery') {showMessage('Enter and confirm your new password.');}
+          client.auth.onAuthStateChange(async(event,session)=>{
+            if(event==='SIGNED_OUT'){location.reload();}
+            if(event==='PASSWORD_RECOVERY'){setMode('recovery');showMessage('Enter and confirm your new password.');}
+            if(event==='SIGNED_IN'&&session){try{await loadIdentity();}catch(e){showMessage(e.message,true);}}
+          });
+        }catch(error){showMessage(error.message||'Could not connect to ETHERION API.',true);$('submitButton').disabled=true;}
+      }
+      $('loginTab').addEventListener('click',()=>setMode('login'));
+      $('signupTab').addEventListener('click',()=>setMode('signup'));
+      $('forgotButton').addEventListener('click',async()=>{
+        clearMessage(); const email=$('email').value.trim();
+        if(!email){showMessage('Enter your email address first.',true);$('email').focus();return;}
+        const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/auth.html?mode=recovery'});
+        if(error)showMessage(error.message,true);else showMessage('If an account exists for this email, a password reset link has been sent.');
+      });
+      $('authForm').addEventListener('submit',async(event)=>{
+        event.preventDefault(); if(!client)return; clearMessage(); setBusy(true);
+        const email=$('email').value.trim().toLowerCase(), password=$('password').value;
+        try{
+          if(mode==='signup'){
+            const username=$('username').value.trim();
+            if(!/^[A-Za-z0-9_]{3,20}$/.test(username)) throw new Error('Username must be 3–20 characters using letters, numbers, or underscore.');
+            if(password!==$('confirmPassword').value) throw new Error('Passwords do not match.');
+            const {data,error}=await client.auth.signUp({email,password,options:{data:{username,display_name:username},emailRedirectTo:location.origin+'/auth.html'}});
+            if(error)throw error;
+            if(data.session){await loadIdentity();}else{showMessage('Registration received. Check your email to confirm your account, then sign in.');}
+          }else if(mode==='recovery'){
+            if(password!==$('confirmPassword').value)throw new Error('Passwords do not match.');
+            const {error}=await client.auth.updateUser({password}); if(error)throw error;
+            showMessage('Password updated. You can now sign in with your new password.');setMode('login');
+          }else{
+            const {error}=await client.auth.signInWithPassword({email,password});if(error)throw error;
+            await loadIdentity();
+          }
+        }catch(error){showMessage(error.message||'Something went wrong.',true);}
+        finally{setBusy(false);}
+      });
+      $('logoutButton').addEventListener('click',async()=>{const {error}=await client.auth.signOut();if(error)showMessage(error.message,true);});
+      start();
+    })();
+  </script>
+</body>
+</html>
