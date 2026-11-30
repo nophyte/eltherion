@@ -344,6 +344,9 @@
         <div class="eyebrow">Your identity</div>
         <h2 id="accountName">Seeker</h2>
         <p class="sub" id="accountInfo"></p>
+        <a class="primary" id="adminConsoleLink" href="/admin.html" style="display:none;text-decoration:none;text-align:center;margin-bottom:10px">
+          Open Admin Console
+        </a>
         <button class="primary" id="logoutButton" type="button">
           Sign out
         </button>
@@ -513,6 +516,9 @@
           ' · ' + (result.role || 'seeker').toUpperCase() +
           ' · Level ' + (result.profile.level || 1) +
           ' · ' + (result.profile.aether || 0) + ' Aether';
+
+        $('adminConsoleLink').style.display =
+          result.role === 'admin' ? 'block' : 'none';
 
         $('accountPanel').classList.add('show');
       }

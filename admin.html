@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090A0D">
+  <title>ETHERION — Archive Keeper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#090A0D;--panel:rgba(20,22,29,.82);--line:rgba(214,177,94,.22);--gold:#D6B15E;--muted:#9A9CA6;--white:#F4F4F6;--red:#8F1727}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#3A1019 0%,var(--bg) 54%);color:var(--white);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;padding:26px 16px calc(30px + env(safe-area-inset-bottom))}
+    .wrap{max-width:900px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}.brand{font:700 17px Cinzel,serif;letter-spacing:.16em}.tag{font-size:10px;color:var(--gold);letter-spacing:.2em;text-transform:uppercase;margin-top:5px}
+    a,button{font:inherit}.btn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--white);padding:10px 14px;border-radius:12px;text-decoration:none;font-size:12px;cursor:pointer}.hero{margin:24px 0 22px}.eyebrow{color:var(--gold);font-size:10px;letter-spacing:.22em;text-transform:uppercase;font-weight:700}.hero h1{font:700 clamp(24px,6vw,34px) Cinzel,serif;margin:8px 0}.hero p{color:var(--muted);font-size:13px;line-height:1.7;margin:0}
+    .identity,.metric,.notice{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 36px -6px #0008}.identity{padding:15px 17px;margin:18px 0 14px;display:flex;justify-content:space-between;gap:12px;align-items:center}.identity strong{display:block;font-size:13px}.identity span{font-size:11px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.metric{padding:17px;min-height:112px}.metric .label{font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}.metric .value{font:700 30px 'Cormorant Garamond',serif;color:var(--gold);margin-top:8px}.metric .hint{font-size:10px;color:var(--muted);margin-top:2px}.section{font:700 12px Cinzel,serif;letter-spacing:.13em;margin:28px 0 12px}.notice{padding:14px 16px;color:var(--muted);font-size:12px;line-height:1.7}.status{font-size:11px;color:var(--muted);margin:12px 2px}.error{color:#ff9aa6}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.primary{background:linear-gradient(135deg,#8F1727,#B52335);border:1px solid rgba(214,177,94,.4)}
+    @media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.metric{min-height:130px;padding:20px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top"><div><div class="brand">ETHERION</div><div class="tag">The Eternal Archive · Keeper Console</div></div><a class="btn" href="/">Return to Archive</a></header>
+    <section class="hero"><div class="eyebrow">Otoritas Administrator</div><h1>THE ARCHIVE KEEPER</h1><p>Ringkasan data arsip yang dibaca langsung dari Supabase. Angka contoh dari penyimpanan lokal tidak digunakan di halaman ini.</p></section>
+    <section class="identity"><div><strong id="identityName">Memverifikasi identitas…</strong><span id="identityMeta">Mohon tunggu</span></div><button class="btn" id="refreshButton" type="button">Refresh Data</button></section>
+    <div class="status" id="status" role="status">Menghubungkan ke ETHERION API…</div>
+    <h2 class="section">ARCHIVE OVERVIEW</h2>
+    <section class="grid" aria-live="polite">
+      <article class="metric"><div class="label">Total Seekers</div><div class="value" id="profilesCount">—</div><div class="hint">Profil terdaftar</div></article>
+      <article class="metric"><div class="label">Realm Terkatalog</div><div class="value" id="realmsCount">—</div><div class="hint">Seluruh Realm di database</div></article>
+      <article class="metric"><div class="label">Total Chapters</div><div class="value" id="chaptersCount">—</div><div class="hint">Seluruh bab di database</div></article>
+      <article class="metric"><div class="label">Sentence Comments</div><div class="value" id="commentsCount">—</div><div class="hint">Anotasi pada kalimat</div></article>
+      <article class="metric"><div class="label">Discussions</div><div class="value" id="discussionsCount">—</div><div class="hint">Utas komunitas</div></article>
+      <article class="metric"><div class="label">Reports</div><div class="value" id="reportsCount">—</div><div class="hint">Laporan yang tercatat</div></article>
+    </section>
+    <h2 class="section">NEXT OPERATIONS</h2>
+    <section class="notice">Ini adalah tahap pertama dashboard: verifikasi admin dan statistik database. Pengelolaan Realm, Chapter, moderasi, dan notifikasi belum diaktifkan di halaman ini agar tidak ada perubahan data sebelum tiap operasi memiliki validasi dan pengujian tersendiri.</section>
+    <div class="actions"><a class="btn primary" href="/auth.html">Account &amp; Session</a><button class="btn" id="signOutButton" type="button">Sign out</button></div>
+  </main>
+<script>
+(() => {
+  'use strict';
+  const API='https://etherion-api.jinarasky.workers.dev';
+  const $=id=>document.getElementById(id);
+  let supabaseClient=null;
+  const setStatus=(message,isError=false)=>{$('status').textContent=message;$('status').className='status'+(isError?' error':'');};
+  const fmt=value=>Number(value||0).toLocaleString('id-ID');
+  async function countRows(table){
+    const {count,error}=await supabaseClient.from(table).select('*',{count:'exact',head:true});
+    if(error) throw new Error(table+': '+error.message);
+    return count||0;
+  }
+  async function loadDashboard(){
+    $('refreshButton').disabled=true;setStatus('Memuat statistik dari database…');
+    try{
+      const [profiles,realms,chapters,comments,discussions,reports]=await Promise.all([
+        countRows('profiles'),countRows('realms'),countRows('chapters'),
+        countRows('sentence_comments'),countRows('discussions'),countRows('reports')
+      ]);
+      $('profilesCount').textContent=fmt(profiles);$('realmsCount').textContent=fmt(realms);
+      $('chaptersCount').textContent=fmt(chapters);$('commentsCount').textContent=fmt(comments);
+      $('discussionsCount').textContent=fmt(discussions);$('reportsCount').textContent=fmt(reports);
+      setStatus('Data berhasil diperbarui dari Supabase.');
+    }catch(error){setStatus('Gagal memuat statistik: '+error.message,true);}
+    finally{$('refreshButton').disabled=false;}
+  }
+  async function start(){
+    try{
+      const configResponse=await fetch(API+'/api/config');const config=await configResponse.json();
+      if(!configResponse.ok||!config.ok)throw new Error(config.error||'Konfigurasi API tidak tersedia.');
+      if(!window.supabase?.createClient)throw new Error('Library Supabase gagal dimuat.');
+      supabaseClient=window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+      const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
+      if(sessionError)throw sessionError;if(!session){location.replace('/auth.html');return;}
+      const verifyResponse=await fetch(API+'/api/auth/me',{headers:{Authorization:'Bearer '+session.access_token}});
+      const identity=await verifyResponse.json();
+      if(!verifyResponse.ok||!identity.ok)throw new Error(identity.error||'Gagal memverifikasi identitas.');
+      if(identity.role!=='admin'){setStatus('Akses ditolak. Halaman ini hanya untuk ADMIN.',true);$('identityName').textContent=identity.profile?.display_name||identity.profile?.username||'Seeker';$('identityMeta').textContent='Role: '+String(identity.role||'seeker').toUpperCase();return;}
+      $('identityName').textContent=identity.profile?.display_name||identity.profile?.username||'Administrator';
+      $('identityMeta').textContent='@'+(identity.profile?.username||'admin')+' · ADMIN · Level '+(identity.profile?.level||1);
+      await loadDashboard();
+    }catch(error){setStatus(error.message||'Terjadi kesalahan saat membuka dashboard.',true);}
+  }
+  $('refreshButton').addEventListener('click',loadDashboard);
+  $('signOutButton').addEventListener('click',async()=>{if(supabaseClient)await supabaseClient.auth.signOut();location.replace('/auth.html');});
+  start();
+})();
+</script>
+</body>
+</html>
