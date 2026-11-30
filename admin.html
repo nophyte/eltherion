@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -11,8 +12,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-:root {
-  color-scheme: dark;
+:root{
+  color-scheme:dark;
   --bg:#090A0D;
   --panel:#15151b;
   --panel2:#0e0f14;
@@ -20,99 +21,131 @@
   --line:rgba(214,177,94,.25);
   --muted:#9A9CA6;
   --white:#F4F4F6;
-  --red:#8F1727;
 }
 *{box-sizing:border-box}
 body{
   margin:0;
-  padding:22px 15px calc(35px + env(safe-area-inset-bottom));
+  padding:16px 13px calc(28px + env(safe-area-inset-bottom));
   min-height:100vh;
   background:radial-gradient(ellipse at 50% -20%,#351019 0%,var(--bg) 58%);
   color:var(--white);
   font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:13px;
 }
-button,input,select,textarea{font:inherit}
+button,input,select{font:inherit}
 button{cursor:pointer}
 .wrap{max-width:920px;margin:auto}
 header{
   display:flex;justify-content:space-between;align-items:center;
-  gap:12px;margin-bottom:25px
+  gap:10px;margin-bottom:20px
 }
-.brand{font:700 21px Cinzel,serif;letter-spacing:.18em}
-.tag{font-size:10px;color:var(--gold);letter-spacing:.17em;margin-top:5px}
+.brand{font:700 19px Cinzel,serif;letter-spacing:.16em}
+.tag{font-size:9px;color:var(--gold);letter-spacing:.13em;margin-top:4px}
 .btn{
-  border:1px solid var(--line);border-radius:11px;padding:11px 14px;
-  color:var(--white);background:#191a21;font-size:12px
+  border:1px solid var(--line);border-radius:9px;padding:9px 11px;
+  color:var(--white);background:#191a21;font-size:11px
 }
 .btn.primary{
   background:linear-gradient(135deg,#761524,#a51c30);
   border-color:var(--gold)
 }
 .btn:disabled{opacity:.5}
-.hero{margin:25px 0}
-.eyebrow{color:var(--gold);font-size:10px;letter-spacing:.2em;font-weight:700}
-h1{font:700 clamp(25px,6vw,35px) Cinzel,serif;margin:9px 0}
-.muted{color:var(--muted);font-size:12px;line-height:1.7}
+.hero{margin:20px 0}
+.eyebrow{color:var(--gold);font-size:9px;letter-spacing:.18em;font-weight:700}
+h1{font:700 clamp(23px,5.5vw,31px) Cinzel,serif;margin:8px 0}
+.muted{color:var(--muted);font-size:11px;line-height:1.6}
 .identity,.panel,.metric,.card{
   background:rgba(20,22,29,.9);
-  border:1px solid var(--line);border-radius:17px;
-  box-shadow:0 12px 30px #0005
+  border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 10px 25px #0004
 }
-.identity{padding:15px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.identity strong{display:block;font-size:14px}
-.identity small{color:var(--muted)}
+.identity{
+  padding:12px;display:flex;justify-content:space-between;
+  align-items:center;gap:10px
+}
+.identity strong{display:block;font-size:13px}
+.identity small{color:var(--muted);font-size:10px}
 .nav{
   display:grid;grid-template-columns:repeat(3,1fr);
-  gap:8px;margin:18px 0 25px
+  gap:7px;margin:15px 0 20px
 }
 .nav button{
-  min-height:48px;border-radius:12px;border:1px solid var(--line);
-  background:#151720;color:white;font-weight:700
+  min-height:42px;border-radius:10px;border:1px solid var(--line);
+  background:#151720;color:white;font-size:12px;font-weight:700
 }
 .nav button.active{background:#741626;border-color:var(--gold)}
 .view[hidden]{display:none!important}
-.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.metric{padding:16px}
-.metric small{color:var(--muted);font-size:10px;letter-spacing:.1em}
-.metric strong{display:block;font:700 30px 'Cormorant Garamond',serif;color:var(--gold);margin-top:8px}
-.section-title{font:700 13px Cinzel,serif;letter-spacing:.12em;margin:24px 0 12px}
-.panel{padding:16px;margin:12px 0}
-label{display:block;color:var(--gold);font-size:10px;letter-spacing:.1em;margin:15px 0 7px;text-transform:uppercase}
-input,select,textarea{
-  width:100%;min-width:0;padding:13px;border:1px solid var(--line);
-  border-radius:10px;background:#0d0f14;color:white;outline:none
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.metric{padding:13px}
+.metric small{color:var(--muted);font-size:9px;letter-spacing:.08em}
+.metric strong{
+  display:block;font:700 26px 'Cormorant Garamond',serif;
+  color:var(--gold);margin-top:6px
 }
-input:focus,select:focus,textarea:focus{border-color:var(--gold)}
-input[type=file]{padding:9px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.section-title{
+  font:700 12px Cinzel,serif;letter-spacing:.1em;
+  margin:21px 0 10px
+}
+.panel{padding:13px;margin:10px 0}
+label{
+  display:block;color:var(--gold);font-size:9px;
+  letter-spacing:.08em;margin:12px 0 6px;
+  text-transform:uppercase
+}
+input,select{
+  width:100%;min-width:0;padding:10px 11px;
+  border:1px solid var(--line);border-radius:9px;
+  background:#0d0f14;color:white;outline:none;
+  font-size:12px;min-height:39px
+}
+input:focus,select:focus{border-color:var(--gold)}
+input[type=file]{padding:7px;font-size:11px}
+input[type=checkbox]{width:15px;min-height:15px;padding:0}
+input[type=time]{max-width:100%}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .row>div{min-width:0}
-.status{font-size:11px;color:var(--muted);margin:12px 2px;line-height:1.6}
+.status{font-size:10px;color:var(--muted);margin:10px 2px;line-height:1.6}
 .status.error{color:#ff9aa6}
-.grid-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.card{padding:12px;min-width:0}
-.card img{width:100%;height:145px;object-fit:contain;border-radius:9px;background:#090a0d}
-.card h3{font:600 16px 'Cormorant Garamond',serif;overflow-wrap:anywhere;margin:9px 0 4px}
-.card p{font-size:10px;color:var(--muted);line-height:1.5}
-.card-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.card-actions button{flex:1;padding:8px 6px;font-size:10px}
-.preview{display:none;max-width:160px;max-height:210px;object-fit:contain;margin-top:10px;border-radius:9px}
-.preview.show{display:block}
-.days{display:flex;gap:7px;flex-wrap:wrap}
-.days label{
-  margin:0;padding:9px 11px;border:1px solid var(--line);
-  border-radius:9px;color:white;font-size:11px;letter-spacing:0;
-  text-transform:none
+.grid-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.card{padding:10px;min-width:0}
+.card img{
+  width:100%;height:125px;object-fit:contain;
+  border-radius:8px;background:#090a0d
 }
-.days input{width:auto;display:inline;margin-right:5px}
+.card h3{
+  font:600 15px 'Cormorant Garamond',serif;
+  overflow-wrap:anywhere;margin:8px 0 4px
+}
+.card p{font-size:10px;color:var(--muted);line-height:1.5}
+.card-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.card-actions button{flex:1;padding:7px 5px;font-size:10px}
+.preview{
+  display:none;max-width:140px;max-height:180px;
+  object-fit:contain;margin-top:9px;border-radius:8px
+}
+.preview.show{display:block}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days label{
+  margin:0;padding:7px 9px;border:1px solid var(--line);
+  border-radius:8px;color:white;font-size:10px;
+  letter-spacing:0;text-transform:none
+}
+.days input{width:auto;display:inline;margin:0 4px 0 0;vertical-align:middle}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
 .editor-shell{
-  border:1px solid var(--line);border-radius:12px;
+  border:1px solid var(--line);border-radius:10px;
   background:#0b0c10;overflow:visible;position:relative
 }
 .rich-editor{
-  min-height:190px;max-height:none;overflow:visible;
-  padding:16px;color:#f3f0eb;outline:none;
-  font:16px/1.85 'Cormorant Garamond',serif;
-  overflow-wrap:anywhere;white-space:pre-wrap;
+  min-height:145px;
+  max-height:none;
+  overflow:visible;
+  padding:12px;
+  color:#f3f0eb;
+  outline:none;
+  font:15px/1.8 'Cormorant Garamond',serif;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
   caret-color:var(--gold)
 }
 .rich-editor:empty:before{
@@ -122,42 +155,77 @@ input[type=file]{padding:9px}
 .rich-editor p:last-child{margin-bottom:0}
 .rich-editor img{max-width:100%;height:auto;border-radius:8px}
 .callout{
-  padding:13px 15px;margin:14px 0;
+  padding:11px 13px;margin:12px 0;
   border:1px solid var(--line);border-left:3px solid var(--gold);
-  border-radius:9px;background:#171820;min-height:42px
+  border-radius:8px;background:#171820;min-height:38px
 }
 .callout.normal{border-left-color:#aeb4c2}
 .callout p{margin:0;min-height:1em}
-.footnote-ref{color:var(--gold);font-size:11px;vertical-align:super;cursor:pointer}
+.footnote-ref{
+  color:var(--gold);font-size:10px;vertical-align:super;cursor:pointer
+}
+
+/* TOOLBAR: ukuran ringkas dan mengikuti seleksi editor */
 .floating-tools{
-  position:fixed;display:none;z-index:99999;
-  left:10px;right:10px;max-width:700px;margin:auto;
-  padding:9px;gap:6px;flex-wrap:wrap;
-  border:1px solid var(--gold);border-radius:14px;
+  position:fixed;
+  display:none;
+  z-index:99999;
+  width:max-content;
+  max-width:calc(100vw - 20px);
+  padding:6px;
+  gap:4px;
+  flex-wrap:wrap;
+  align-items:center;
+  border:1px solid var(--gold);
+  border-radius:11px;
   background:rgba(17,18,24,.98);
-  box-shadow:0 10px 35px #000b;
-  max-height:38dvh;overflow:auto;
+  box-shadow:0 8px 25px #000b;
+  max-height:34dvh;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  transform:none;
 }
 .floating-tools.visible{display:flex}
 .tool{
-  min-width:37px;min-height:37px;padding:7px 10px;
-  border:1px solid var(--line);border-radius:8px;
-  background:#20212a;color:white;font-size:12px
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:32px;
+  height:32px;
+  min-width:32px;
+  padding:4px;
+  border:1px solid var(--line);
+  border-radius:7px;
+  background:#20212a;
+  color:white;
+  font-size:14px;
+  line-height:1;
+  flex:0 0 auto;
+  touch-action:manipulation
 }
-.tool:active{border-color:var(--gold);color:var(--gold)}
-.tool-sep{width:1px;background:var(--line);margin:2px}
+.tool:active,.tool.active{border-color:var(--gold);color:var(--gold)}
+.tool-sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+.color-tool{position:relative;overflow:hidden}
+.color-tool::after{
+  content:"";position:absolute;bottom:3px;left:7px;right:7px;
+  height:3px;border-radius:3px;background:var(--swatch)
+}
 .footnote-pop{
   display:none;position:fixed;z-index:100001;
   left:13px;right:13px;bottom:calc(18px + env(safe-area-inset-bottom));
-  padding:16px;border:1px solid var(--gold);border-radius:13px;
-  background:#1b1d26;white-space:pre-wrap;line-height:1.7;
-  box-shadow:0 12px 35px #000b
+  padding:14px;border:1px solid var(--gold);border-radius:11px;
+  background:#1b1d26;white-space:pre-wrap;line-height:1.6;
+  font-size:12px;box-shadow:0 12px 35px #000b
 }
 .footnote-pop.show{display:block}
-.empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px;font-size:12px}
+.empty{
+  padding:17px;text-align:center;color:var(--muted);
+  border:1px dashed var(--line);border-radius:10px;font-size:11px
+}
 @media(min-width:650px){
   .metrics{grid-template-columns:repeat(3,1fr)}
   .grid-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rich-editor{min-height:175px}
 }
 </style>
 </head>
@@ -184,7 +252,7 @@ input[type=file]{padding:9px}
     <strong id="identityName">Memverifikasi...</strong>
     <small id="identityMeta">ADMIN</small>
   </div>
-  <button class="btn" id="refreshButton">Refresh Data</button>
+  <button class="btn" id="refreshButton">Refresh</button>
 </section>
 
 <div class="status" id="globalStatus">Menghubungkan ke Archive...</div>
@@ -215,10 +283,10 @@ input[type=file]{padding:9px}
   <form class="panel" id="novelForm">
     <input type="hidden" id="novelId">
 
-    <label>Sampul Novel · Upload dari perangkat</label>
+    <label>Sampul Novel</label>
     <input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp">
     <img id="coverPreview" class="preview" alt="Pratinjau sampul">
-    <div class="muted">JPG, PNG, WebP. Maksimal 10 MB.</div>
+    <div class="muted">JPG, PNG, WebP · Maksimal 10 MB</div>
 
     <label>Judul Novel</label>
     <input id="novelTitle" required maxlength="180">
@@ -229,7 +297,7 @@ input[type=file]{padding:9px}
     <div class="row">
       <div>
         <label>Status Cerita</label>
-        <select id="novelStatus">
+        <select id="novelStoryStatus">
           <option value="ongoing">Ongoing</option>
           <option value="completed">Completed</option>
           <option value="hiatus">Hiatus</option>
@@ -255,6 +323,7 @@ input[type=file]{padding:9px}
       <label><input type="checkbox" value="Sabtu">Sabtu</label>
       <label><input type="checkbox" value="Minggu">Minggu</label>
     </div>
+
     <label>Jam Rilis · WIB</label>
     <input id="releaseTime" type="time">
 
@@ -271,12 +340,12 @@ input[type=file]{padding:9px}
       <button class="btn primary" type="submit" id="saveNovel">Simpan Novel</button>
       <button class="btn" type="button" id="resetNovel">Reset</button>
     </div>
-    <div class="status" id="novelStatus"></div>
+    <div class="status" id="novelFormStatus"></div>
   </form>
 
   <h2 class="section-title">NOVEL GRID</h2>
   <input id="novelSearch" placeholder="Cari judul novel...">
-  <div id="novelGrid" class="grid-list" style="margin-top:12px"></div>
+  <div id="novelGrid" class="grid-list" style="margin-top:10px"></div>
 </section>
 
 <!-- CHAPTER -->
@@ -314,8 +383,9 @@ input[type=file]{padding:9px}
           data-placeholder="Mulai menulis naskah..."></div>
       </div>
 
-      <label>Upload Ilustrasi dari Perangkat</label>
+      <label>Upload Ilustrasi</label>
       <input id="chapterImageFile" type="file" accept="image/jpeg,image/png,image/webp">
+
       <div class="row">
         <div>
           <label>Ukuran Gambar</label>
@@ -355,30 +425,39 @@ input[type=file]{padding:9px}
 
 </main>
 
-<!-- FLOATING TOOLBAR -->
+<!-- TOOLBAR IKON -->
 <div class="floating-tools" id="floatingTools">
-  <button class="tool" data-command="bold"><b>B</b></button>
-  <button class="tool" data-command="italic"><i>I</i></button>
-  <button class="tool" data-command="underline"><u>U</u></button>
-  <button class="tool" data-command="strikeThrough"><s>S</s></button>
+  <button class="tool" data-command="bold" title="Bold"><b>B</b></button>
+  <button class="tool" data-command="italic" title="Italic"><i>I</i></button>
+  <button class="tool" data-command="underline" title="Underline"><u>U</u></button>
+  <button class="tool" data-command="strikeThrough" title="Coret"><s>S</s></button>
+
   <span class="tool-sep"></span>
-  <button class="tool" data-command="justifyLeft">☰</button>
-  <button class="tool" data-command="justifyCenter">≡</button>
-  <button class="tool" data-command="justifyRight">☷</button>
-  <button class="tool" data-command="justifyFull">▤</button>
+
+  <button class="tool" data-command="justifyLeft" title="Rata kiri">☰</button>
+  <button class="tool" data-command="justifyCenter" title="Rata tengah">≡</button>
+  <button class="tool" data-command="justifyRight" title="Rata kanan">☷</button>
+  <button class="tool" data-command="justifyFull" title="Rata penuh">▤</button>
+
   <span class="tool-sep"></span>
-  <button class="tool" data-command="foreColor" data-value="#e45b68">A merah</button>
-  <button class="tool" data-command="foreColor" data-value="#aeb4c2">A abu</button>
-  <button class="tool" data-command="foreColor" data-value="#55a8ff">A biru</button>
-  <button class="tool" data-command="foreColor" data-value="#8399c8">A navy</button>
-  <button class="tool" data-command="hiliteColor" data-value="#f5df58">Stabilo kuning</button>
-  <button class="tool" data-command="hiliteColor" data-value="#4b9de8">Stabilo biru</button>
-  <button class="tool" data-command="hiliteColor" data-value="#d94b58">Stabilo merah</button>
+
+  <button class="tool color-tool" data-command="foreColor" data-value="#e45b68" style="--swatch:#e45b68" title="Merah">A</button>
+  <button class="tool color-tool" data-command="foreColor" data-value="#aeb4c2" style="--swatch:#aeb4c2" title="Abu-abu">A</button>
+  <button class="tool color-tool" data-command="foreColor" data-value="#55a8ff" style="--swatch:#55a8ff" title="Biru">A</button>
+  <button class="tool color-tool" data-command="foreColor" data-value="#8399c8" style="--swatch:#8399c8" title="Navy">A</button>
+
   <span class="tool-sep"></span>
-  <button class="tool" id="normalBox">Kotak</button>
-  <button class="tool" id="systemBox">Sistem</button>
-  <button class="tool" id="footnoteButton">¹ Catatan kaki</button>
-  <button class="tool" id="uploadImageButton">▧ Gambar</button>
+
+  <button class="tool color-tool" data-command="hiliteColor" data-value="#f5df58" style="--swatch:#f5df58" title="Stabilo kuning">▰</button>
+  <button class="tool color-tool" data-command="hiliteColor" data-value="#4b9de8" style="--swatch:#4b9de8" title="Stabilo biru">▰</button>
+  <button class="tool color-tool" data-command="hiliteColor" data-value="#d94b58" style="--swatch:#d94b58" title="Stabilo merah">▰</button>
+
+  <span class="tool-sep"></span>
+
+  <button class="tool" id="normalBox" title="Kotak">▢</button>
+  <button class="tool" id="systemBox" title="Sistem">▣</button>
+  <button class="tool" id="footnoteButton" title="Catatan kaki">¹</button>
+  <button class="tool" id="uploadImageButton" title="Gambar">▧</button>
 </div>
 
 <div class="footnote-pop" id="footnotePop"></div>
@@ -389,10 +468,12 @@ input[type=file]{padding:9px}
 
 const API='https://etherion-api.jinarasky.workers.dev';
 const $=id=>document.getElementById(id);
-let db=null, session=null, user=null, isAdmin=false;
-let realms=[], chapters=[];
-let activeEditor=null, savedRange=null, selectedImage=null;
+
+let db=null,session=null,user=null,isAdmin=false;
+let realms=[],chapters=[];
+let activeEditor=null,savedRange=null,selectedImage=null;
 let footnoteCounter=0;
+let toolbarPointerDown=false;
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({
   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -446,11 +527,13 @@ async function uploadFile(bucket,file,maxSize){
   if(!['image/jpeg','image/png','image/webp'].includes(file.type))
     throw new Error('Format harus JPG, PNG, atau WebP.');
   if(file.size>maxSize)throw new Error('Ukuran file terlalu besar.');
+
   const path=uploadName(file);
   const {error}=await db.storage.from(bucket).upload(path,file,{
     cacheControl:'3600',upsert:false,contentType:file.type
   });
   if(error)throw error;
+
   const {data}=db.storage.from(bucket).getPublicUrl(path);
   return data.publicUrl;
 }
@@ -492,30 +575,44 @@ function renderRealms(){
   const q=$('novelSearch').value.toLowerCase();
   const grid=$('novelGrid');
   grid.replaceChildren();
+
   const rows=realms.filter(r=>(r.title||'').toLowerCase().includes(q));
+
   if(!rows.length){
     grid.innerHTML='<div class="empty">Belum ada Novel.</div>';
     return;
   }
+
   rows.forEach(r=>{
     const card=document.createElement('article');
     card.className='card';
+
     if(r.cover_url){
       const img=document.createElement('img');
-      img.src=r.cover_url;img.alt='Sampul '+r.title;card.append(img);
+      img.src=r.cover_url;
+      img.alt='Sampul '+r.title;
+      card.append(img);
     }
+
     const title=document.createElement('h3');
     title.textContent=r.title;
+
     const meta=document.createElement('p');
     meta.textContent='Author: '+(r.author_name||'—')+' · '+r.status+' · '+r.visibility;
+
     const actions=document.createElement('div');
     actions.className='card-actions';
+
     const edit=document.createElement('button');
-    edit.className='btn';edit.textContent='Edit';
+    edit.className='btn';
+    edit.textContent='Edit';
     edit.onclick=()=>editRealm(r);
+
     const del=document.createElement('button');
-    del.className='btn';del.textContent='Hapus';
+    del.className='btn';
+    del.textContent='Hapus';
     del.onclick=()=>deleteRealm(r);
+
     actions.append(edit,del);
     card.append(title,meta,actions);
     grid.append(card);
@@ -530,6 +627,7 @@ function resetRealm(){
   $('coverFile').dataset.existing='';
   setDays([]);
   $('saveNovel').textContent='Simpan Novel';
+  hideToolbar();
 }
 $('resetNovel').onclick=resetRealm;
 
@@ -537,123 +635,173 @@ function editRealm(r){
   $('novelId').value=r.id;
   $('novelTitle').value=r.title||'';
   $('authorName').value=r.author_name||'';
-  $('novelStatus').value=r.status||'ongoing';
+  $('novelStoryStatus').value=r.status||'ongoing';
   $('novelVisibility').value=r.visibility||'draft';
   $('novelGenre').value=Array.isArray(r.genre)?r.genre.join(', '):'';
   $('synopsisEditor').innerHTML=r.synopsis||'';
   $('releaseTime').value=r.release_time||'';
   setDays(r.release_days||[]);
   $('coverFile').dataset.existing=r.cover_url||'';
+
   if(r.cover_url){
     $('coverPreview').src=r.cover_url;
     $('coverPreview').classList.add('show');
+  }else{
+    $('coverPreview').classList.remove('show');
   }
+
   $('saveNovel').textContent='Simpan Perubahan';
-  window.scrollTo({top:0,behavior:'smooth'});
+  $('novelForm').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 async function saveRealm(e){
   e.preventDefault();
   if(!isAdmin)return;
+
   const id=$('novelId').value;
   const title=$('novelTitle').value.trim();
   const author=$('authorName').value.trim();
+
   if(!title||!author){
-    status('novelStatus','Judul dan nama author wajib diisi.',true);
+    status('novelFormStatus','Judul dan nama author wajib diisi.',true);
     return;
   }
+
   try{
     $('saveNovel').disabled=true;
+
     let cover=$('coverFile').dataset.existing||null;
     const file=$('coverFile').files[0];
     if(file)cover=await uploadFile('realm-covers',file,10*1024*1024);
+
     const payload={
-      title,author_name:author,
+      title,
+      author_name:author,
       slug:title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
         .replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),
       synopsis:$('synopsisEditor').innerHTML,
       genre:$('novelGenre').value.split(',').map(x=>x.trim()).filter(Boolean),
-      status:$('novelStatus').value,
+      status:$('novelStoryStatus').value,
       visibility:$('novelVisibility').value,
       cover_url:cover,
       release_days:selectedDays(),
       release_time:$('releaseTime').value||null
     };
+
     let result;
     if(id)result=await db.from('realms').update(payload).eq('id',id);
     else result=await db.from('realms').insert({...payload,author_id:user.id});
+
     if(result.error)throw result.error;
+
     resetRealm();
-    status('novelStatus','Novel berhasil disimpan.');
+    status('novelFormStatus','Novel berhasil disimpan.');
     await loadRealms();
     await loadOverview();
+
   }catch(err){
-    status('novelStatus','Gagal menyimpan Novel: '+err.message,true);
-  }finally{$('saveNovel').disabled=false;}
+    status('novelFormStatus','Gagal menyimpan Novel: '+err.message,true);
+  }finally{
+    $('saveNovel').disabled=false;
+  }
 }
 $('novelForm').addEventListener('submit',saveRealm);
 $('novelSearch').addEventListener('input',renderRealms);
 
 async function deleteRealm(r){
   if(!confirm('Hapus novel "'+r.title+'"? Semua chapter terkait juga akan terhapus.'))return;
+
   try{
     const {error}=await db.from('realms').delete().eq('id',r.id);
     if(error)throw error;
-    await loadRealms();await loadOverview();
-  }catch(e){status('novelStatus','Gagal menghapus: '+e.message,true);}
+    await loadRealms();
+    await loadOverview();
+  }catch(e){
+    status('novelFormStatus','Gagal menghapus: '+e.message,true);
+  }
 }
 
 function fillRealmSelect(){
   const select=$('chapterRealm');
   const old=select.value;
   select.innerHTML='<option value="">Pilih Novel</option>';
+
   realms.forEach(r=>{
     const o=document.createElement('option');
-    o.value=r.id;o.textContent=r.title;select.append(o);
+    o.value=r.id;
+    o.textContent=r.title;
+    select.append(o);
   });
+
   if(realms.some(r=>String(r.id)===old))select.value=old;
   loadChapters();
 }
+
 $('chapterNovelSearch').addEventListener('input',()=>{
   const q=$('chapterNovelSearch').value.toLowerCase();
   [...$('chapterRealm').options].forEach(o=>{
     if(o.value)o.hidden=!o.textContent.toLowerCase().includes(q);
   });
 });
+
 $('chapterRealm').addEventListener('change',()=>{
-  resetChapter();loadChapters();
+  resetChapter();
+  loadChapters();
 });
 
 async function loadChapters(){
   const realmId=$('chapterRealm').value;
   const grid=$('chapterGrid');
   grid.replaceChildren();
+
   if(!realmId){
     grid.innerHTML='<div class="empty">Pilih Novel untuk melihat daftar Chapter.</div>';
     return;
   }
+
   try{
     const {data,error}=await db.from('chapters')
       .select('*').eq('realm_id',realmId).order('chapter_number');
     if(error)throw error;
+
     chapters=data||[];
+
     if(!chapters.length){
       grid.innerHTML='<div class="empty">Belum ada Chapter.</div>';
       return;
     }
+
     chapters.forEach(c=>{
-      const card=document.createElement('article');card.className='card';
+      const card=document.createElement('article');
+      card.className='card';
+
       const h=document.createElement('h3');
       h.textContent='Chapter '+c.chapter_number+(c.title?' · '+c.title:'');
-      const p=document.createElement('p');p.textContent=(c.visibility||'draft').toUpperCase();
-      const actions=document.createElement('div');actions.className='card-actions';
-      const edit=document.createElement('button');edit.className='btn';edit.textContent='Edit';
+
+      const p=document.createElement('p');
+      p.textContent=(c.visibility||'draft').toUpperCase();
+
+      const actions=document.createElement('div');
+      actions.className='card-actions';
+
+      const edit=document.createElement('button');
+      edit.className='btn';
+      edit.textContent='Edit';
       edit.onclick=()=>editChapter(c);
-      const del=document.createElement('button');del.className='btn';del.textContent='Hapus';
+
+      const del=document.createElement('button');
+      del.className='btn';
+      del.textContent='Hapus';
       del.onclick=()=>deleteChapter(c);
-      actions.append(edit,del);card.append(h,p,actions);grid.append(card);
+
+      actions.append(edit,del);
+      card.append(h,p,actions);
+      grid.append(card);
     });
-  }catch(e){status('chapterStatus','Gagal memuat Chapter: '+e.message,true);}
+
+  }catch(e){
+    status('chapterStatus','Gagal memuat Chapter: '+e.message,true);
+  }
 }
 
 function resetChapter(){
@@ -661,8 +809,11 @@ function resetChapter(){
   $('chapterId').value='';
   $('chapterEditor').innerHTML='';
   $('saveChapter').textContent='Simpan Chapter';
+
   const max=chapters.reduce((n,c)=>Math.max(n,Number(c.chapter_number)||0),0);
   $('chapterNumber').value=max+1;
+  selectedImage=null;
+  hideToolbar();
 }
 $('resetChapter').onclick=resetChapter;
 
@@ -673,20 +824,34 @@ function editChapter(c){
   $('chapterVisibility').value=c.visibility||'draft';
   $('chapterEditor').innerHTML=c.content||'';
   $('saveChapter').textContent='Simpan Perubahan';
-  window.scrollTo({top:0,behavior:'smooth'});
+  selectedImage=null;
+  $('chapterForm').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 async function saveChapterForm(e){
   e.preventDefault();
   if(!isAdmin)return;
+
   const realmId=$('chapterRealm').value;
   const number=Number($('chapterNumber').value);
   const content=$('chapterEditor').innerHTML;
-  if(!realmId){status('chapterStatus','Pilih Novel terlebih dahulu.',true);return;}
-  if(!Number.isInteger(number)||number<0){status('chapterStatus','Nomor chapter tidak valid.',true);return;}
-  if(!$('chapterEditor').innerText.trim()){status('chapterStatus','Isi naskah belum diisi.',true);return;}
+
+  if(!realmId){
+    status('chapterStatus','Pilih Novel terlebih dahulu.',true);
+    return;
+  }
+  if(!Number.isInteger(number)||number<0){
+    status('chapterStatus','Nomor chapter tidak valid.',true);
+    return;
+  }
+  if(!$('chapterEditor').innerText.trim()){
+    status('chapterStatus','Isi naskah belum diisi.',true);
+    return;
+  }
+
   try{
     $('saveChapter').disabled=true;
+
     const id=$('chapterId').value;
     const payload={
       realm_id:realmId,
@@ -696,94 +861,203 @@ async function saveChapterForm(e){
       visibility:$('chapterVisibility').value,
       published_at:$('chapterVisibility').value==='published'?new Date().toISOString():null
     };
+
     let result;
     if(id)result=await db.from('chapters').update(payload).eq('id',id);
     else result=await db.from('chapters').insert(payload);
+
     if(result.error)throw result.error;
-    resetChapter();await loadChapters();await loadOverview();
+
+    resetChapter();
+    await loadChapters();
+    await loadOverview();
     status('chapterStatus','Chapter berhasil disimpan.');
+
   }catch(err){
     status('chapterStatus','Gagal menyimpan Chapter: '+err.message,true);
-  }finally{$('saveChapter').disabled=false;}
+  }finally{
+    $('saveChapter').disabled=false;
+  }
 }
 $('chapterForm').addEventListener('submit',saveChapterForm);
 
 async function deleteChapter(c){
   if(!confirm('Hapus Chapter '+c.chapter_number+'?'))return;
+
   try{
     const {error}=await db.from('chapters').delete().eq('id',c.id);
     if(error)throw error;
-    await loadChapters();await loadOverview();
-  }catch(e){status('chapterStatus','Gagal menghapus: '+e.message,true);}
+    await loadChapters();
+    await loadOverview();
+  }catch(e){
+    status('chapterStatus','Gagal menghapus: '+e.message,true);
+  }
 }
 
-/* FLOATING EDITOR TOOLBAR */
+/* FLOATING TOOLBAR */
+
+const toolbar=$('floatingTools');
+
+function rangeBelongsToEditor(range,editor){
+  if(!range||!editor)return false;
+  return editor.contains(range.commonAncestorContainer);
+}
+
 function saveSelection(){
   const sel=window.getSelection();
-  if(!sel||!sel.rangeCount)return;
+  if(!sel||!sel.rangeCount||!activeEditor)return;
+
   const range=sel.getRangeAt(0);
-  if(!activeEditor||!activeEditor.contains(range.commonAncestorContainer))return;
+  if(!rangeBelongsToEditor(range,activeEditor))return;
+
   savedRange=range.cloneRange();
-  positionToolbar(range);
+  positionToolbar(savedRange);
+}
+
+function getAnchorRect(range){
+  let rect=range.getBoundingClientRect();
+
+  if(!rect||(!rect.width&&!rect.height)){
+    const rects=range.getClientRects();
+    if(rects.length)rect=rects[0];
+  }
+
+  if(!rect||(!rect.width&&!rect.height)){
+    const editorRect=activeEditor.getBoundingClientRect();
+    return {
+      left:editorRect.left+12,
+      right:editorRect.left+12,
+      top:editorRect.top+12,
+      bottom:editorRect.top+35,
+      width:0,
+      height:23
+    };
+  }
+
+  return rect;
 }
 
 function positionToolbar(range){
-  const toolbar=$('floatingTools');
-  const rect=range.getBoundingClientRect();
+  if(!activeEditor||!range)return;
+
   const vv=window.visualViewport;
-  const visibleBottom=vv?vv.offsetTop+vv.height:window.innerHeight;
-  const visibleTop=vv?vv.offsetTop:0;
-  toolbar.classList.add('visible');
-  toolbar.style.top='0px';
-  const h=toolbar.offsetHeight;
-  let top=rect.top-h-12;
-  if(top<visibleTop+8)top=rect.bottom+12;
-  if(top+h>visibleBottom-8)top=Math.max(visibleTop+8,visibleBottom-h-8);
-  toolbar.style.top=top+'px';
-  toolbar.style.bottom='auto';
+  const viewLeft=vv?vv.offsetLeft:0;
+  const viewTop=vv?vv.offsetTop:0;
+  const viewWidth=vv?vv.width:window.innerWidth;
+  const viewHeight=vv?vv.height:window.innerHeight;
+
+  const anchor=getAnchorRect(range);
+  const margin=10;
+
   toolbar.style.left='10px';
-  toolbar.style.right='10px';
+  toolbar.style.top='10px';
+  toolbar.classList.add('visible');
+
+  const toolbarWidth=toolbar.offsetWidth;
+  const toolbarHeight=toolbar.offsetHeight;
+
+  let left=anchor.left+(anchor.width/2)-(toolbarWidth/2);
+  left=Math.max(viewLeft+margin,Math.min(left,viewLeft+viewWidth-toolbarWidth-margin));
+
+  /* Utamakan posisi di bawah teks agar tidak menutupi seleksi */
+  let top=anchor.bottom+10;
+
+  /* Kalau ruang bawah tidak cukup, pindahkan ke atas */
+  if(top+toolbarHeight>viewTop+viewHeight-margin){
+    top=anchor.top-toolbarHeight-10;
+  }
+
+  /* Jika kedua sisi sempit, tetap di dalam layar */
+  top=Math.max(viewTop+margin,Math.min(top,viewTop+viewHeight-toolbarHeight-margin));
+
+  toolbar.style.left=Math.round(left)+'px';
+  toolbar.style.top=Math.round(top)+'px';
+  toolbar.style.right='auto';
+  toolbar.style.bottom='auto';
 }
 
 function hideToolbar(){
-  $('floatingTools').classList.remove('visible');
-  activeEditor=null;savedRange=null;
+  toolbar.classList.remove('visible');
+  activeEditor=null;
+  savedRange=null;
 }
 
 function restoreSelection(){
   if(!activeEditor||!savedRange)return false;
-  activeEditor.focus();
+
+  activeEditor.focus({preventScroll:true});
+
   const sel=window.getSelection();
-  sel.removeAllRanges();sel.addRange(savedRange);
+  sel.removeAllRanges();
+  sel.addRange(savedRange);
   return true;
 }
 
 function bindEditor(editor){
   editor.addEventListener('focus',()=>{
     activeEditor=editor;
-    saveSelection();
-    $('floatingTools').classList.add('visible');
+    requestAnimationFrame(saveSelection);
   });
-  editor.addEventListener('keyup',saveSelection);
-  editor.addEventListener('mouseup',saveSelection);
-  editor.addEventListener('touchend',()=>setTimeout(saveSelection,80));
-  editor.addEventListener('click',saveSelection);
+
+  editor.addEventListener('keyup',()=>{
+    activeEditor=editor;
+    saveSelection();
+  });
+
+  editor.addEventListener('mouseup',()=>{
+    activeEditor=editor;
+    saveSelection();
+  });
+
+  editor.addEventListener('touchend',()=>{
+    activeEditor=editor;
+    setTimeout(saveSelection,100);
+  });
+
+  editor.addEventListener('click',()=>{
+    activeEditor=editor;
+    saveSelection();
+  });
+
+  editor.addEventListener('input',()=>{
+    activeEditor=editor;
+    saveSelection();
+  });
+
   editor.addEventListener('blur',()=>{
     setTimeout(()=>{
-      if(!document.activeElement.closest?.('#floatingTools'))hideToolbar();
-    },250);
+      if(toolbarPointerDown)return;
+      if(document.activeElement===toolbar||toolbar.contains(document.activeElement))return;
+      if(!window.getSelection()?.toString())hideToolbar();
+    },350);
   });
 }
+
 bindEditor($('synopsisEditor'));
 bindEditor($('chapterEditor'));
 
-$('floatingTools').querySelectorAll('[data-command]').forEach(button=>{
-  button.addEventListener('pointerdown',e=>{
-    saveSelection();e.preventDefault();
-  });
+/* Jangan hilangkan seleksi saat tombol toolbar disentuh */
+toolbar.addEventListener('pointerdown',e=>{
+  toolbarPointerDown=true;
+  e.preventDefault();
+});
+
+toolbar.addEventListener('pointerup',()=>{
+  setTimeout(()=>{toolbarPointerDown=false;},150);
+});
+
+toolbar.addEventListener('pointercancel',()=>{
+  toolbarPointerDown=false;
+});
+
+toolbar.querySelectorAll('[data-command]').forEach(button=>{
   button.addEventListener('click',()=>{
-    restoreSelection();
-    document.execCommand(button.dataset.command,false,button.dataset.value||null);
+    if(!restoreSelection())return;
+
+    const command=button.dataset.command;
+    const value=button.dataset.value||null;
+
+    document.execCommand(command,false,value);
     saveSelection();
   });
 });
@@ -796,54 +1070,85 @@ function insertHTMLAtSelection(html){
 
 $('normalBox').onclick=()=>{
   const selected=window.getSelection()?.toString()||'';
-  insertHTMLAtSelection('<div class="callout normal"><p>'+esc(selected)+'</p></div><p><br></p>');
+  insertHTMLAtSelection(
+    '<div class="callout normal"><p>'+esc(selected)+'</p></div><p><br></p>'
+  );
 };
+
 $('systemBox').onclick=()=>{
   const selected=window.getSelection()?.toString()||'';
-  insertHTMLAtSelection('<div class="callout"><p>'+esc(selected)+'</p></div><p><br></p>');
+  insertHTMLAtSelection(
+    '<div class="callout"><p>'+esc(selected)+'</p></div><p><br></p>'
+  );
 };
 
 $('footnoteButton').onclick=()=>{
   const note=prompt('Isi catatan kaki:');
   if(note===null)return;
+
   footnoteCounter++;
-  insertHTMLAtSelection('<sup class="footnote-ref" data-note="'+esc(note)+'">'+footnoteCounter+'</sup>');
+  insertHTMLAtSelection(
+    '<sup class="footnote-ref" data-note="'+esc(note)+'">'+footnoteCounter+'</sup>'
+  );
 };
 
 $('chapterImageFile').addEventListener('change',async()=>{
   const file=$('chapterImageFile').files[0];
   if(!file)return;
+
   try{
     const url=await uploadFile('realm-covers',file,5*1024*1024);
+
     const html='<p><img src="'+esc(url)+'" style="width:75%;height:auto;display:block;margin:12px auto" alt="Ilustrasi chapter"></p>';
+
     insertHTMLAtSelection(html);
-  }catch(e){status('chapterStatus',e.message,true);}
+  }catch(e){
+    status('chapterStatus',e.message,true);
+  }
+
   $('chapterImageFile').value='';
 });
-$('uploadImageButton').onclick=()=>$('chapterImageFile').click();
+
+$('uploadImageButton').onclick=()=>{
+  restoreSelection();
+  $('chapterImageFile').click();
+};
 
 function updateSelectedImage(){
   if(!selectedImage)return;
+
   const size=$('imageSize').value;
   const align=$('imageAlign').value;
+
   selectedImage.style.width=size;
   selectedImage.style.height='auto';
   selectedImage.style.display='block';
-  selectedImage.style.marginLeft=align==='left'?'0':align==='right'?'auto':'auto';
-  selectedImage.style.marginRight=align==='right'?'0':align==='left'?'auto':'auto';
+  selectedImage.style.marginLeft=align==='left'?'0':'auto';
+  selectedImage.style.marginRight=align==='right'?'0':'auto';
 }
+
 $('imageSize').addEventListener('change',updateSelectedImage);
 $('imageAlign').addEventListener('change',updateSelectedImage);
+
 $('chapterEditor').addEventListener('click',e=>{
   if(e.target.tagName==='IMG'){
     selectedImage=e.target;
     $('imageSize').value=selectedImage.style.width||'75%';
+
+    const ml=selectedImage.style.marginLeft;
+    const mr=selectedImage.style.marginRight;
+
+    $('imageAlign').value=ml==='0px'?'left':mr==='0px'?'right':'center';
   }
 });
 
-$('footnotePop').addEventListener('click',()=> $('footnotePop').classList.remove('show'));
+$('footnotePop').addEventListener('click',()=>{
+  $('footnotePop').classList.remove('show');
+});
+
 document.addEventListener('click',e=>{
   const ref=e.target.closest?.('.footnote-ref');
+
   if(ref){
     const pop=$('footnotePop');
     pop.textContent=ref.dataset.note||'';
@@ -853,48 +1158,89 @@ document.addEventListener('click',e=>{
 
 function adjustToolbar(){
   if(!activeEditor||!savedRange)return;
+
+  if(!activeEditor.isConnected){
+    hideToolbar();
+    return;
+  }
+
   positionToolbar(savedRange);
 }
+
 window.visualViewport?.addEventListener('resize',adjustToolbar);
 window.visualViewport?.addEventListener('scroll',adjustToolbar);
 window.addEventListener('scroll',adjustToolbar,{passive:true});
 window.addEventListener('resize',adjustToolbar);
 
+document.addEventListener('selectionchange',()=>{
+  const sel=window.getSelection();
+  if(!sel||!sel.rangeCount||!activeEditor)return;
+
+  const range=sel.getRangeAt(0);
+  if(rangeBelongsToEditor(range,activeEditor)){
+    savedRange=range.cloneRange();
+    positionToolbar(savedRange);
+  }
+});
+
 async function start(){
   try{
     const configResponse=await fetch(API+'/api/config');
     const config=await configResponse.json();
-    if(!configResponse.ok||!config.ok)throw new Error(config.error||'API config gagal.');
+
+    if(!configResponse.ok||!config.ok)
+      throw new Error(config.error||'API config gagal.');
 
     db=window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey,{
-      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+      auth:{
+        persistSession:true,
+        autoRefreshToken:true,
+        detectSessionInUrl:true
+      }
     });
 
     const {data,error}=await db.auth.getSession();
     if(error)throw error;
+
     session=data.session;
-    if(!session){location.replace('/auth.html');return;}
+    if(!session){
+      location.replace('/auth.html');
+      return;
+    }
 
     const response=await fetch(API+'/api/auth/me',{
       headers:{Authorization:'Bearer '+session.access_token}
     });
-    const identity=await response.json();
-    if(!response.ok||!identity.ok)throw new Error(identity.error||'Gagal verifikasi akun.');
-    if(identity.role!=='admin')throw new Error('Akses ditolak. Akun bukan ADMIN.');
 
-    isAdmin=true;user=identity.user;
-    $('identityName').textContent=identity.profile?.display_name||identity.profile?.username||'Administrator';
-    $('identityMeta').textContent='@'+(identity.profile?.username||'admin')+' · ADMIN';
+    const identity=await response.json();
+
+    if(!response.ok||!identity.ok)
+      throw new Error(identity.error||'Gagal verifikasi akun.');
+
+    if(identity.role!=='admin')
+      throw new Error('Akses ditolak. Akun bukan ADMIN.');
+
+    isAdmin=true;
+    user=identity.user;
+
+    $('identityName').textContent=
+      identity.profile?.display_name||identity.profile?.username||'Administrator';
+
+    $('identityMeta').textContent=
+      '@'+(identity.profile?.username||'admin')+' · ADMIN';
 
     await Promise.all([loadOverview(),loadRealms()]);
+
   }catch(e){
     status('globalStatus',e.message,true);
   }
 }
 
 $('refreshButton').onclick=async()=>{
-  await loadOverview();await loadRealms();
+  await loadOverview();
+  await loadRealms();
 };
+
 $('signOut').onclick=async()=>{
   if(db)await db.auth.signOut();
   location.replace('/auth.html');
@@ -905,3 +1251,4 @@ start();
 </script>
 </body>
 </html>
+1
