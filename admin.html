@@ -43,7 +43,7 @@
         <label for="realmSynopsis">Sinopsis</label><textarea id="realmSynopsis" maxlength="12000" rows="5" required placeholder="Tuliskan sinopsis Realm..."></textarea>
         <label for="realmGenre">Genre</label><input id="realmGenre" maxlength="300" placeholder="Fantasy, Mystery, Romance (pisahkan dengan koma)">
         <label for="realmCover">URL Sampul (opsional)</label><input id="realmCover" type="url" maxlength="2000" placeholder="https://...">
-        <div class="formrow"><div><label for="realmStatus">Status</label><select id="realmStatus"><option value="ongoing">Ongoing</option><option value="completed">Completed</option><option value="hiatus">Hiatus</option></select></div><div><label for="realmVisibility">Visibilitas</label><select id="realmVisibility"><option value="public">Public</option><option value="private">Private</option></select></div></div>
+        <div class="formrow"><div><label for="realmStatus">Status</label><select id="realmStatus"><option value="ongoing">Ongoing</option><option value="completed">Completed</option><option value="hiatus">Hiatus</option></select></div><div><label for="realmVisibility">Visibilitas</label><select id="realmVisibility"><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></div></div>
         <div class="actions"><button class="btn primary" id="saveRealmButton" type="submit">Simpan Realm</button><button class="btn" id="cancelEditButton" type="button" hidden>Batal Edit</button><button class="btn" id="reloadRealmsButton" type="button">Refresh Realm</button></div>
       </form>
       <div class="status" id="realmStatusMessage" role="status">Memuat katalog Realm…</div>
@@ -77,7 +77,7 @@
       const info=document.createElement('div');
       const title=document.createElement('h3');title.textContent=realm.title||'(Tanpa judul)';
       const synopsis=document.createElement('p');synopsis.textContent=realm.synopsis||'Belum ada sinopsis.';
-      const meta=document.createElement('div');meta.className='realm-meta';meta.textContent=[realm.status||'ongoing',realm.visibility||'public',Array.isArray(realm.genre)?realm.genre.join(', '):''].filter(Boolean).join(' · ');
+      const meta=document.createElement('div');meta.className='realm-meta';meta.textContent=[realm.status||'ongoing',realm.visibility||'draft',Array.isArray(realm.genre)?realm.genre.join(', '):''].filter(Boolean).join(' · ');
       info.append(title,synopsis,meta);
       const actions=document.createElement('div');actions.className='realm-actions';
       const edit=document.createElement('button');edit.type='button';edit.className='btn';edit.textContent='Edit';edit.addEventListener('click',()=>beginEdit(realm));
@@ -92,7 +92,7 @@
     finally{$('reloadRealmsButton').disabled=false;}
   }
   function slugify(value){return String(value).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,110)||'realm';}
-  function beginEdit(realm){$('realmId').value=realm.id;$('realmTitle').value=realm.title||'';$('realmSynopsis').value=realm.synopsis||'';$('realmGenre').value=Array.isArray(realm.genre)?realm.genre.join(', '):'';$('realmCover').value=realm.cover_url||'';$('realmStatus').value=realm.status||'ongoing';$('realmVisibility').value=realm.visibility||'public';$('saveRealmButton').textContent='Simpan Perubahan';$('cancelEditButton').hidden=false;$('realmTitle').focus();setRealmStatus('Mode edit: '+realm.title);}
+  function beginEdit(realm){$('realmId').value=realm.id;$('realmTitle').value=realm.title||'';$('realmSynopsis').value=realm.synopsis||'';$('realmGenre').value=Array.isArray(realm.genre)?realm.genre.join(', '):'';$('realmCover').value=realm.cover_url||'';$('realmStatus').value=realm.status||'ongoing';$('realmVisibility').value=realm.visibility||'draft';$('saveRealmButton').textContent='Simpan Perubahan';$('cancelEditButton').hidden=false;$('realmTitle').focus();setRealmStatus('Mode edit: '+realm.title);}
   async function saveRealm(event){
     event.preventDefault();if(!isAdmin||!currentUser)return;
     const title=$('realmTitle').value.trim(),synopsis=$('realmSynopsis').value.trim();
