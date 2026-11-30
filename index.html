@@ -188,11 +188,9 @@
       }
     }
 
-    .view-enter { animation: viewFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
-    @keyframes viewFadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    /* Internal views update without an opacity/transform entrance animation.
+       This avoids a visible blank frame during DOM replacement; Cinematic Intro is untouched. */
+    .view-enter { animation: none; }
 
     /* Inline Sentence Highlight */
     .reader-sentence {
@@ -826,8 +824,42 @@
       loading: false,
       loaded: false,
       error: '',
-      chaptersLoadingFor: null
+      chaptersLoadingFor: null,
+      updatedAt: 0,
+      chaptersUpdatedAt: Object.create(null),
+      archiveRequest: null,
+      chapterRequests: Object.create(null)
     };
+
+    const PUBLIC_ARCHIVE_CACHE_TTL = 60 * 1000;
+    const PUBLIC_API_TIMEOUT_MS = 12000;
+
+    async function fetchPublicJson(url) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), PUBLIC_API_TIMEOUT_MS);
+      try {
+        const response = await fetch(url, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          cache: 'no-store',
+          signal: controller.signal
+        });
+        let payload;
+        try { payload = await response.json(); }
+        catch (_) { throw new Error('Respons server tidak dapat dibaca.'); }
+        if (!response.ok) {
+          throw new Error(payload?.error || `Permintaan gagal (HTTP ${response.status})`);
+        }
+        return payload;
+      } catch (error) {
+        if (error && error.name === 'AbortError') {
+          throw new Error('Permintaan melewati batas waktu. Periksa koneksi lalu coba lagi.');
+        }
+        throw error;
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
 
     function escapeArchiveText(value) {
       return String(value ?? '').replace(/[&<>\"']/g, char => ({
@@ -855,62 +887,80 @@
     }
 
     async function loadPublicArchive(force = false) {
-      if (publicArchive.loading) return;
-      if (publicArchive.loaded && !force) return;
+      const cacheFresh = publicArchive.loaded &&
+        Date.now() - publicArchive.updatedAt < PUBLIC_ARCHIVE_CACHE_TTL;
+      if (!force && cacheFresh) return publicArchive.realms;
+      if (publicArchive.archiveRequest) return publicArchive.archiveRequest;
 
-      publicArchive.loading = true;
+      publicArchive.loading = !publicArchive.loaded;
       publicArchive.error = '';
-      if (state.currentView === 'archives') renderCurrentView();
+      const request = (async () => {
+        try {
+          const payload = await fetchPublicJson(`${ETHERION_API}/api/realms`);
+          if (!payload || payload.ok !== true || !Array.isArray(payload.realms)) {
+            throw new Error(payload?.error || 'Format data Archive tidak valid.');
+          }
 
-      try {
-        const response = await fetch(`${ETHERION_API}/api/realms`, {
-          method: 'GET',
-          headers: { 'Accept': 'application/json' },
-          cache: 'no-store'
-        });
-        const payload = await response.json();
-        if (!response.ok || !payload || payload.ok !== true || !Array.isArray(payload.realms)) {
-          throw new Error(payload?.error || `Gagal memuat Archive (HTTP ${response.status})`);
+          // Worker already filters visibility=published; enforce it again client-side.
+          publicArchive.realms = payload.realms.filter(realm => realm && realm.visibility === 'published');
+          const availableGenres = new Set(publicArchive.realms.flatMap(realm => archiveGenres(realm.genre)));
+          if (state.archiveGenre !== 'Semua' && !availableGenres.has(state.archiveGenre)) state.archiveGenre = 'Semua';
+          if (state.archiveSort === 'rating') state.archiveSort = 'trending';
+          publicArchive.loaded = true;
+          publicArchive.updatedAt = Date.now();
+          publicArchive.error = '';
+          return publicArchive.realms;
+        } catch (error) {
+          publicArchive.error = error.message || 'Tidak dapat menghubungi Archive.';
+          throw error;
+        } finally {
+          publicArchive.loading = false;
+          publicArchive.archiveRequest = null;
+          if (state.currentView === 'archives') renderCurrentView();
         }
-
-        // Worker already filters visibility=published; enforce it again client-side.
-        publicArchive.realms = payload.realms.filter(realm => realm && realm.visibility === 'published');
-        const availableGenres = new Set(publicArchive.realms.flatMap(realm => archiveGenres(realm.genre)));
-        if (state.archiveGenre !== 'Semua' && !availableGenres.has(state.archiveGenre)) state.archiveGenre = 'Semua';
-        if (state.archiveSort === 'rating') state.archiveSort = 'trending';
-        publicArchive.loaded = true;
-      } catch (error) {
-        publicArchive.error = error.message || 'Tidak dapat menghubungi Archive.';
-      } finally {
-        publicArchive.loading = false;
-        if (state.currentView === 'archives') renderCurrentView();
-      }
+      })();
+      publicArchive.archiveRequest = request;
+      try { return await request; }
+      catch (_) { return publicArchive.realms; }
     }
 
-    async function loadPublicRealmChapters(realmId) {
-      if (!realmId || publicArchive.chaptersByRealm[realmId]) return;
-      if (publicArchive.chaptersLoadingFor === realmId) return;
+    async function loadPublicRealmChapters(realmId, force = false) {
+      if (!realmId) return [];
+      const cached = publicArchive.chaptersByRealm[realmId];
+      const cacheFresh = Array.isArray(cached) &&
+        Date.now() - (publicArchive.chaptersUpdatedAt[realmId] || 0) < PUBLIC_ARCHIVE_CACHE_TTL;
+      if (!force && cacheFresh) return cached;
+      if (publicArchive.chapterRequests[realmId]) return publicArchive.chapterRequests[realmId];
+
       publicArchive.chaptersLoadingFor = realmId;
       publicArchive.error = '';
-      if (state.currentView === 'realmDetail') renderCurrentView();
-
-      try {
-        const response = await fetch(`${ETHERION_API}/api/realms/${encodeURIComponent(realmId)}/chapters`, {
-          method: 'GET',
-          headers: { 'Accept': 'application/json' },
-          cache: 'no-store'
-        });
-        const payload = await response.json();
-        if (!response.ok || !payload || payload.ok !== true || !Array.isArray(payload.chapters)) {
-          throw new Error(payload?.error || `Gagal memuat chapter (HTTP ${response.status})`);
+      const request = (async () => {
+        try {
+          const payload = await fetchPublicJson(
+            `${ETHERION_API}/api/realms/${encodeURIComponent(realmId)}/chapters`
+          );
+          if (!payload || payload.ok !== true || !Array.isArray(payload.chapters)) {
+            throw new Error(payload?.error || 'Format daftar chapter tidak valid.');
+          }
+          publicArchive.chaptersByRealm[realmId] = payload.chapters;
+          publicArchive.chaptersUpdatedAt[realmId] = Date.now();
+          publicArchive.error = '';
+          return payload.chapters;
+        } catch (error) {
+          publicArchive.error = error.message || 'Daftar chapter tidak dapat dimuat.';
+          throw error;
+        } finally {
+          delete publicArchive.chapterRequests[realmId];
+          publicArchive.chaptersLoadingFor =
+            Object.keys(publicArchive.chapterRequests).slice(-1)[0] || null;
+          if (state.currentView === 'realmDetail' && state.activeRealmId === realmId) {
+            renderCurrentView();
+          }
         }
-        publicArchive.chaptersByRealm[realmId] = payload.chapters;
-      } catch (error) {
-        publicArchive.error = error.message || 'Daftar chapter tidak dapat dimuat.';
-      } finally {
-        publicArchive.chaptersLoadingFor = null;
-        if (state.currentView === 'realmDetail' && state.activeRealmId === realmId) renderCurrentView();
-      }
+      })();
+      publicArchive.chapterRequests[realmId] = request;
+      try { return await request; }
+      catch (_) { return cached || []; }
     }
 
     function saveState() {
@@ -1031,7 +1081,16 @@
     // ==========================================================================
     // NAVIGATION ROUTER
     // ==========================================================================
-    function navigateTo(view, params = {}) {
+    function navigateTo(view, params = {}, options = {}) {
+      const validViews = new Set([
+        'home', 'archives', 'discover', 'celestial', 'community',
+        'profile', 'realmDetail', 'reader', 'admin'
+      ]);
+      if (!validViews.has(view)) view = 'home';
+
+      const previousView = state.currentView;
+      const previousRealmId = state.activeRealmId;
+      const previousChapterId = state.activeChapterId;
       state.currentView = view;
       if (params.realmId) {
         state.activeRealmId = params.realmId;
@@ -1039,14 +1098,33 @@
       }
       if (params.chapterId) state.activeChapterId = params.chapterId;
 
+      const route = {
+        view,
+        realmId: state.activeRealmId || null,
+        chapterId: state.activeChapterId || null
+      };
+      if (!options.popstate) {
+        if (options.replaceHistory || !history.state?.etherionRoute) {
+          history.replaceState({ ...(history.state || {}), etherionRoute: route }, '', location.href);
+        } else if (
+          previousView !== view ||
+          previousRealmId !== state.activeRealmId ||
+          previousChapterId !== state.activeChapterId
+        ) {
+          history.pushState({ ...(history.state || {}), etherionRoute: route }, '', location.href);
+        }
+      }
+
       const header = document.getElementById('main-header');
       const bottomNav = document.getElementById('bottom-nav');
-      if (view === 'reader') {
-        header.classList.add('hidden');
-        bottomNav.classList.add('hidden');
-      } else {
-        header.classList.remove('hidden');
-        bottomNav.classList.remove('hidden');
+      if (header && bottomNav) {
+        if (view === 'reader') {
+          header.classList.add('hidden');
+          bottomNav.classList.add('hidden');
+        } else {
+          header.classList.remove('hidden');
+          bottomNav.classList.remove('hidden');
+        }
       }
 
       document.querySelectorAll('.nav-item').forEach(btn => {
@@ -1065,18 +1143,38 @@
         }
       });
 
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (previousView !== view || options.popstate) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
       renderCurrentView();
+
       if (view === 'archives') {
         loadPublicArchive();
-      } else if (view === 'realmDetail' && !publicArchive.loaded) {
-        loadPublicArchive().then(() => {
-          if (state.currentView === 'realmDetail' && publicArchive.realms.some(realm => realm.id === state.activeRealmId)) {
-            loadPublicRealmChapters(state.activeRealmId);
+      } else if (view === 'realmDetail') {
+        const ensureRealm = publicArchive.loaded
+          ? Promise.resolve(publicArchive.realms)
+          : loadPublicArchive();
+        ensureRealm.then(realms => {
+          if (
+            state.currentView === 'realmDetail' &&
+            state.activeRealmId === route.realmId &&
+            realms.some(realm => realm.id === route.realmId)
+          ) {
+            loadPublicRealmChapters(route.realmId);
           }
         });
       }
     }
+
+    window.addEventListener('popstate', event => {
+      const route = event.state?.etherionRoute;
+      if (route && route.view) {
+        navigateTo(route.view, {
+          realmId: route.realmId || undefined,
+          chapterId: route.chapterId || undefined
+        }, { popstate: true });
+      }
+    });
 
     function updateNotificationBadge() {
       const unread = state.notifications.filter(n => !n.read).length;
@@ -3220,7 +3318,13 @@
       applyTheme();
       updateNotificationBadge();
       initCinematicIntro(false);
-      navigateTo(state.currentView === 'reader' ? 'home' : state.currentView);
+      const savedRoute = history.state?.etherionRoute;
+      const initialView = savedRoute?.view || state.currentView || 'home';
+      const initialParams = {
+        realmId: savedRoute?.realmId || state.activeRealmId || undefined,
+        chapterId: savedRoute?.chapterId || state.activeChapterId || undefined
+      };
+      navigateTo(initialView, initialParams, { replaceHistory: true });
     });
   </script>
 </body>
