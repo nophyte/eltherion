@@ -10,11 +10,45 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest" defer></script>
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+<!-- Tailwind Configuration -->
+<script>
+  window.tailwind = window.tailwind || {};
+  window.tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          obsidian: '#090A0D',
+          crimson: {
+            deep: '#8F1727',
+            blood: '#B52335',
+            wine: '#3A1019',
+          },
+          gold: {
+            imperial: '#D6B15E',
+            champagne: '#E8CB8A',
+          },
+          glass: {
+            white: '#F4F4F6',
+            silver: '#9A9CA6',
+          }
+        },
+        fontFamily: {
+          display: ['Cinzel', 'serif'],
+          serif: ['Cormorant Garamond', 'serif'],
+          sans: ['Plus Jakarta Sans', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace'],
+        }
+      }
+    }
+  };
+</script>
+
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com" defer></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -188,7 +222,12 @@
       }
     }
 
-    .view-enter { animation: none; }
+.view-enter {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
     @keyframes viewFadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -216,7 +255,7 @@
   <!-- ==========================================================================
        1. PRE-HOMEPAGE CINEMATIC INTRO OVERLAY (3.5s)
        ========================================================================== -->
-  <div id="cinematic-intro" style="display:none" aria-hidden="true" class="fixed inset-0 z-[100] bg-[#090A0D] flex flex-col items-center justify-center px-6 overflow-hidden transition-opacity duration-700">
+  <div id="cinematic-intro" style="display:none" class="fixed inset-0 z-[100] bg-[#090A0D] flex flex-col items-center justify-center px-6 overflow-hidden transition-opacity duration-700">
     <canvas id="intro-particles" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
     <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at center, rgba(143,23,39,0.24) 0%, rgba(9,10,13,0.95) 72%);"></div>
 
@@ -820,26 +859,14 @@
     // This prevents Home, Discover, Reader, Community, Profile, and Admin
     // from being changed when public Realm data is loaded from Supabase.
     const ETHERION_API = 'https://etherion-api.jinarasky.workers.dev';
-    const PUBLIC_ARCHIVE_CACHE_KEY = 'etherion_public_archive_cache_v1';
     const publicArchive = {
       realms: [],
       chaptersByRealm: Object.create(null),
       loading: false,
       loaded: false,
-      lastFetchedAt: 0,
       error: '',
       chaptersLoadingFor: null
     };
-
-    // Render the last successful Archive response immediately after a refresh.
-    try {
-      const cachedArchive = JSON.parse(sessionStorage.getItem(PUBLIC_ARCHIVE_CACHE_KEY) || 'null');
-      if (cachedArchive && Array.isArray(cachedArchive.realms)) {
-        publicArchive.realms = cachedArchive.realms;
-        publicArchive.loaded = true;
-        publicArchive.lastFetchedAt = Number(cachedArchive.savedAt) || 0;
-      }
-    } catch (_) {}
 
     function escapeArchiveText(value) {
       return String(value ?? '').replace(/[&<>\"']/g, char => ({
@@ -868,22 +895,17 @@
 
     async function loadPublicArchive(force = false) {
       if (publicArchive.loading) return;
-      const cacheIsFresh = publicArchive.loaded && (Date.now() - publicArchive.lastFetchedAt < 120000);
-      if (!force && cacheIsFresh) return;
+      if (publicArchive.loaded && !force) return;
 
       publicArchive.loading = true;
       publicArchive.error = '';
-      // Do not replace cached content with a loading screen.
-      if (state.currentView === 'archives' && !publicArchive.realms.length) renderCurrentView();
+      if (state.currentView === 'archives') renderCurrentView();
 
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 9000);
       try {
         const response = await fetch(`${ETHERION_API}/api/realms`, {
           method: 'GET',
           headers: { 'Accept': 'application/json' },
-          signal: controller.signal,
-          cache: 'default'
+          cache: 'no-store'
         });
         const payload = await response.json();
         if (!response.ok || !payload || payload.ok !== true || !Array.isArray(payload.realms)) {
@@ -896,22 +918,9 @@
         if (state.archiveGenre !== 'Semua' && !availableGenres.has(state.archiveGenre)) state.archiveGenre = 'Semua';
         if (state.archiveSort === 'rating') state.archiveSort = 'trending';
         publicArchive.loaded = true;
-        publicArchive.lastFetchedAt = Date.now();
-        try {
-          sessionStorage.setItem(PUBLIC_ARCHIVE_CACHE_KEY, JSON.stringify({
-            realms: publicArchive.realms,
-            savedAt: publicArchive.lastFetchedAt
-          }));
-        } catch (_) {}
       } catch (error) {
-        // Keep the last successful cache visible if the network is temporarily slow.
-        if (!publicArchive.realms.length) {
-          publicArchive.error = error.name === 'AbortError'
-            ? 'Koneksi Archive terlalu lama. Periksa jaringan lalu coba lagi.'
-            : (error.message || 'Tidak dapat menghubungi Archive.');
-        }
+        publicArchive.error = error.message || 'Tidak dapat menghubungi Archive.';
       } finally {
-        clearTimeout(timeoutId);
         publicArchive.loading = false;
         if (state.currentView === 'archives') renderCurrentView();
       }
@@ -1058,105 +1067,229 @@
       if (state.currentView === 'reader') renderCurrentView();
     }
 
+ 
     // ==========================================================================
-    // NAVIGATION ROUTER
+    // NAVIGATION ROUTER — URL PERSISTENCE & BROWSER HISTORY
     // ==========================================================================
-    const ETHERION_VALID_VIEWS = new Set([
-      'home', 'archives', 'discover', 'celestial', 'community',
-      'profile', 'realmDetail', 'reader', 'admin'
-    ]);
 
     function getEtherionRouteHash(view, params = {}) {
       if (view === 'realmDetail' && params.realmId) {
         return `#realm/${encodeURIComponent(params.realmId)}`;
       }
+
       if (view === 'reader' && params.realmId && params.chapterId) {
         return `#reader/${encodeURIComponent(params.realmId)}/${encodeURIComponent(params.chapterId)}`;
       }
-      return `#${view}`;
+
+      return `#${view || 'home'}`;
     }
 
     function getEtherionRouteFromURL() {
-      const raw = (location.hash || '').replace(/^#/, '');
-      if (!raw) return null;
-      const parts = raw.split('/');
-      try {
-        if (parts[0] === 'realm' && parts[1]) {
-          return { view: 'realmDetail', params: { realmId: decodeURIComponent(parts[1]) } };
+      const hash = window.location.hash.replace(/^#\/?/, '');
+
+      if (!hash) return null;
+
+      const parts = hash.split('/').map(part => {
+        try {
+          return decodeURIComponent(part);
+        } catch {
+          return part;
         }
-        if (parts[0] === 'reader' && parts[1] && parts[2]) {
-          return { view: 'reader', params: {
-            realmId: decodeURIComponent(parts[1]),
-            chapterId: decodeURIComponent(parts[2])
-          } };
-        }
-        const view = parts[0];
-        if (ETHERION_VALID_VIEWS.has(view)) return { view, params: {} };
-      } catch (_) {}
-      return null;
+      });
+
+      const view = parts[0];
+
+      const allowedViews = [
+        'home',
+        'archives',
+        'discover',
+        'celestial',
+        'community',
+        'profile',
+        'realmDetail',
+        'reader',
+        'admin'
+      ];
+
+      if (view === 'realm' && parts[1]) {
+        return {
+          view: 'realmDetail',
+          params: { realmId: parts[1] }
+        };
+      }
+
+      if (view === 'reader' && parts[1] && parts[2]) {
+        return {
+          view: 'reader',
+          params: {
+            realmId: parts[1],
+            chapterId: parts[2]
+          }
+        };
+      }
+
+      if (!allowedViews.includes(view)) return null;
+
+      return {
+        view,
+        params: {}
+      };
     }
 
     function navigateTo(view, params = {}, options = {}) {
-      if (!ETHERION_VALID_VIEWS.has(view)) view = 'home';
+      const validViews = [
+        'home',
+        'archives',
+        'discover',
+        'celestial',
+        'community',
+        'profile',
+        'realmDetail',
+        'reader',
+        'admin'
+      ];
+
+      if (!validViews.includes(view)) {
+        view = 'home';
+        params = {};
+      }
+
       state.currentView = view;
+
       if (params.realmId) {
         state.activeRealmId = params.realmId;
         state.synopsisExpanded = false;
       }
-      if (params.chapterId) state.activeChapterId = params.chapterId;
 
-      const nextHash = getEtherionRouteHash(view, params);
-      if (location.hash !== nextHash) {
-        if (options.replace) history.replaceState({ view, params }, '', nextHash);
-        else history.pushState({ view, params }, '', nextHash);
+      if (params.chapterId) {
+        state.activeChapterId = params.chapterId;
       }
 
-      // Persist the current route without rewriting or resetting the rest of the app state.
-      try { localStorage.setItem('etherion_archive_v5', JSON.stringify(state)); } catch (_) {}
+      // Simpan halaman aktif ke URL browser.
+      const routeHash = getEtherionRouteHash(view, {
+        realmId: state.activeRealmId,
+        chapterId: state.activeChapterId
+      });
+
+      if (!options.fromHistory && window.location.hash !== routeHash) {
+        if (options.replace) {
+          window.history.replaceState(
+            { etherion: true, view },
+            '',
+            routeHash
+          );
+        } else {
+          window.history.pushState(
+            { etherion: true, view },
+            '',
+            routeHash
+          );
+        }
+      }
+
+      // Simpan halaman aktif agar tetap tersedia setelah refresh.
+      try {
+        localStorage.setItem(
+          'etherion_archive_v5',
+          JSON.stringify(state)
+        );
+      } catch (error) {
+        console.warn('Gagal menyimpan navigasi ETHERION:', error);
+      }
 
       const header = document.getElementById('main-header');
       const bottomNav = document.getElementById('bottom-nav');
-      if (view === 'reader') {
-        header.classList.add('hidden');
-        bottomNav.classList.add('hidden');
-      } else {
-        header.classList.remove('hidden');
-        bottomNav.classList.remove('hidden');
+
+      if (header && bottomNav) {
+        if (view === 'reader') {
+          header.classList.add('hidden');
+          bottomNav.classList.add('hidden');
+        } else {
+          header.classList.remove('hidden');
+          bottomNav.classList.remove('hidden');
+        }
       }
 
+      // Perbarui navigasi aktif.
       document.querySelectorAll('.nav-item').forEach(btn => {
         const target = btn.getAttribute('data-nav');
+
         if (
           target === view ||
           (view === 'realmDetail' && target === 'archives') ||
           (view === 'celestial' && target === 'discover') ||
           (view === 'admin' && target === 'profile')
         ) {
-          btn.classList.add('text-[#8F1727]', 'dark:text-[#E8CB8A]', 'bg-[#8F1727]/12');
-          btn.classList.remove('text-[#5A5F6D]', 'dark:text-[#9A9CA6]');
+          btn.classList.add(
+            'text-[#8F1727]',
+            'dark:text-[#E8CB8A]',
+            'bg-[#8F1727]/12'
+          );
+
+          btn.classList.remove(
+            'text-[#5A5F6D]',
+            'dark:text-[#9A9CA6]'
+          );
         } else {
-          btn.classList.remove('text-[#8F1727]', 'dark:text-[#E8CB8A]', 'bg-[#8F1727]/12');
-          btn.classList.add('text-[#5A5F6D]', 'dark:text-[#9A9CA6]');
+          btn.classList.remove(
+            'text-[#8F1727]',
+            'dark:text-[#E8CB8A]',
+            'bg-[#8F1727]/12'
+          );
+
+          btn.classList.add(
+            'text-[#5A5F6D]',
+            'dark:text-[#9A9CA6]'
+          );
         }
       });
 
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      if (!options.keepScroll) {
+        window.scrollTo({
+          top: 0,
+          behavior: options.fromHistory ? 'auto' : 'smooth'
+        });
+      }
+
       renderCurrentView();
+
+      // Integrasi Archive dengan Worker API tetap dipertahankan.
       if (view === 'archives') {
         loadPublicArchive();
       } else if (view === 'realmDetail') {
-        if (publicArchive.loaded) loadPublicRealmChapters(state.activeRealmId);
-        else loadPublicArchive().then(() => {
-          if (state.currentView === 'realmDetail' && publicArchive.realms.some(realm => realm.id === state.activeRealmId)) {
-            loadPublicRealmChapters(state.activeRealmId);
-          }
-        });
+        const realmId = state.activeRealmId;
+
+        if (!publicArchive.loaded) {
+          loadPublicArchive().then(() => {
+            if (
+              state.currentView === 'realmDetail' &&
+              state.activeRealmId === realmId &&
+              publicArchive.realms.some(realm => realm.id === realmId)
+            ) {
+              loadPublicRealmChapters(realmId);
+            }
+          });
+        } else if (
+          publicArchive.realms.some(realm => realm.id === realmId)
+        ) {
+          loadPublicRealmChapters(realmId);
+        }
       }
     }
 
+    // Tangani tombol Back dan Forward browser.
     window.addEventListener('popstate', () => {
       const route = getEtherionRouteFromURL();
-      if (route) navigateTo(route.view, route.params, { replace: true });
+
+      if (route) {
+        navigateTo(route.view, route.params, {
+          fromHistory: true
+        });
+      } else {
+        navigateTo('home', {}, {
+          fromHistory: true
+        });
+      }
     });
 
     function updateNotificationBadge() {
@@ -1480,7 +1613,7 @@
       };
 
       if (publicArchive.loading && !publicArchive.loaded) {
-        return `<div class="view-enter px-4 pt-4 space-y-4"><div><span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#A87E26] dark:text-[#D6B15E]">THE ARCHIVE</span><h1 class="font-display text-xl font-bold tracking-wider uppercase mt-0.5">ARCHIVES</h1></div><div class="ether-glass rounded-2xl p-8 text-center"><div class="text-sm text-[#A87E26] dark:text-[#D6B15E]">Menghubungkan ke Eternal Archive...</div></div></div>`;
+        return `<div class="view-enter px-4 pt-4 space-y-4"><div><span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#A87E26] dark:text-[#D6B15E]">THE ARCHIVE</span><h1 class="font-display text-xl font-bold tracking-wider uppercase mt-0.5">ARCHIVES</h1></div><div class="ether-glass rounded-2xl p-8 text-center"><div class="animate-pulse text-sm text-[#A87E26] dark:text-[#D6B15E]">Menghubungkan ke Eternal Archive...</div></div></div>`;
       }
 
       if (publicArchive.error && !publicArchive.loaded) {
@@ -3294,23 +3427,65 @@
       showToast('Laporan Tersegel', `Moderator telah menerima laporan mengenai: ${label}`);
     }
 
+ 
     // ==========================================================================
-    // BOOTSTRAP APPLICATION
+    // BOOTSTRAP APPLICATION — RESTORE LAST PAGE
     // ==========================================================================
+
     window.addEventListener('DOMContentLoaded', () => {
       applyTheme();
       updateNotificationBadge();
-      const urlRoute = getEtherionRouteFromURL();
-      const savedView = ETHERION_VALID_VIEWS.has(state.currentView) ? state.currentView : 'home';
-      const savedParams = {};
-      if (savedView === 'realmDetail' && state.activeRealmId) savedParams.realmId = state.activeRealmId;
-      if (savedView === 'reader' && state.activeRealmId && state.activeChapterId) {
-        savedParams.realmId = state.activeRealmId;
-        savedParams.chapterId = state.activeChapterId;
+
+      // Prioritaskan URL apabila halaman dibuka melalui tautan langsung.
+      let route = getEtherionRouteFromURL();
+
+      // Jika tidak ada URL route, pulihkan halaman tersimpan.
+      if (!route) {
+        const savedView = state.currentView || 'home';
+
+        if (
+          savedView === 'realmDetail' &&
+          state.activeRealmId
+        ) {
+          route = {
+            view: 'realmDetail',
+            params: {
+              realmId: state.activeRealmId
+            }
+          };
+        } else if (
+          savedView === 'reader' &&
+          state.activeRealmId &&
+          state.activeChapterId
+        ) {
+          route = {
+            view: 'reader',
+            params: {
+              realmId: state.activeRealmId,
+              chapterId: state.activeChapterId
+            }
+          };
+        } else {
+          route = {
+            view: [
+              'home',
+              'archives',
+              'discover',
+              'celestial',
+              'community',
+              'profile',
+              'admin'
+            ].includes(savedView) ? savedView : 'home',
+            params: {}
+          };
+        }
       }
-      const initialRoute = urlRoute || { view: savedView, params: savedParams };
-      navigateTo(initialRoute.view, initialRoute.params, { replace: true });
+
+      // Render halaman yang benar tanpa membuat riwayat tambahan.
+      navigateTo(route.view, route.params, {
+        replace: true
+      });
     });
   </script>
 </body>
-</html>
+</html>​
