@@ -1003,12 +1003,17 @@
     // ==========================================================================
     function initCinematicIntro(forceReplay = false) {
       const introEl = document.getElementById('cinematic-intro');
-      const seenInSession = sessionStorage.getItem('etherion_intro_seen');
+      const seenInSession = localStorage.getItem('etherion_intro_seen');
 
       if (seenInSession && !forceReplay) {
         introEl.style.display = 'none';
         return;
       }
+
+      // Persist the intro state immediately so page reloads or WebView
+      // reinitializations during navigation cannot replay the full-screen
+      // overlay. The Replay Intro button still bypasses this check.
+      localStorage.setItem('etherion_intro_seen', 'true');
 
       introEl.style.display = 'flex';
       introEl.classList.remove('opacity-0', 'pointer-events-none');
@@ -1046,7 +1051,7 @@
       renderParticles();
 
       window.dismissIntro = function() {
-        sessionStorage.setItem('etherion_intro_seen', 'true');
+        localStorage.setItem('etherion_intro_seen', 'true');
         cancelAnimationFrame(animId);
         introEl.classList.add('opacity-0', 'pointer-events-none');
         setTimeout(() => { introEl.style.display = 'none'; }, 650);
