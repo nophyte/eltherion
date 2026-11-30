@@ -10,11 +10,45 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest" defer></script>
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+<!-- Tailwind Configuration -->
+<script>
+  window.tailwind = window.tailwind || {};
+  window.tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          obsidian: '#090A0D',
+          crimson: {
+            deep: '#8F1727',
+            blood: '#B52335',
+            wine: '#3A1019',
+          },
+          gold: {
+            imperial: '#D6B15E',
+            champagne: '#E8CB8A',
+          },
+          glass: {
+            white: '#F4F4F6',
+            silver: '#9A9CA6',
+          }
+        },
+        fontFamily: {
+          display: ['Cinzel', 'serif'],
+          serif: ['Cormorant Garamond', 'serif'],
+          sans: ['Plus Jakarta Sans', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace'],
+        }
+      }
+    }
+  };
+</script>
+
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com" defer></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -188,7 +222,12 @@
       }
     }
 
-    .view-enter { animation: viewFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+.view-enter {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
     @keyframes viewFadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -216,7 +255,7 @@
   <!-- ==========================================================================
        1. PRE-HOMEPAGE CINEMATIC INTRO OVERLAY (3.5s)
        ========================================================================== -->
-  <div id="cinematic-intro" class="fixed inset-0 z-[100] bg-[#090A0D] flex flex-col items-center justify-center px-6 overflow-hidden transition-opacity duration-700">
+  <div id="cinematic-intro" style="display:none" class="fixed inset-0 z-[100] bg-[#090A0D] flex flex-col items-center justify-center px-6 overflow-hidden transition-opacity duration-700">
     <canvas id="intro-particles" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
     <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at center, rgba(143,23,39,0.24) 0%, rgba(9,10,13,0.95) 72%);"></div>
 
@@ -3396,7 +3435,6 @@
     window.addEventListener('DOMContentLoaded', () => {
       applyTheme();
       updateNotificationBadge();
-      initCinematicIntro(false);
 
       // Prioritaskan URL apabila halaman dibuka melalui tautan langsung.
       let route = getEtherionRouteFromURL();
