@@ -15,7 +15,8 @@
     .wrap{max-width:900px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}.brand{font:700 17px Cinzel,serif;letter-spacing:.16em}.tag{font-size:10px;color:var(--gold);letter-spacing:.2em;text-transform:uppercase;margin-top:5px}
     a,button{font:inherit}.btn{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--white);padding:10px 14px;border-radius:12px;text-decoration:none;font-size:12px;cursor:pointer}.hero{margin:24px 0 22px}.eyebrow{color:var(--gold);font-size:10px;letter-spacing:.22em;text-transform:uppercase;font-weight:700}.hero h1{font:700 clamp(24px,6vw,34px) Cinzel,serif;margin:8px 0}.hero p{color:var(--muted);font-size:13px;line-height:1.7;margin:0}
     .identity,.metric,.notice{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 36px -6px #0008}.identity{padding:15px 17px;margin:18px 0 14px;display:flex;justify-content:space-between;gap:12px;align-items:center}.identity strong{display:block;font-size:13px}.identity span{font-size:11px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.metric{padding:17px;min-height:112px}.metric .label{font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}.metric .value{font:700 30px 'Cormorant Garamond',serif;color:var(--gold);margin-top:8px}.metric .hint{font-size:10px;color:var(--muted);margin-top:2px}.section{font:700 12px Cinzel,serif;letter-spacing:.13em;margin:28px 0 12px}.notice{padding:14px 16px;color:var(--muted);font-size:12px;line-height:1.7}.status{font-size:11px;color:var(--muted);margin:12px 2px}.error{color:#ff9aa6}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.primary{background:linear-gradient(135deg,#8F1727,#B52335);border:1px solid rgba(214,177,94,.4)}
-    @media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.metric{min-height:130px;padding:20px}}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 14px 36px -6px #0008}.panel label{display:block;color:var(--gold);font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin:13px 0 7px}.panel input,.panel textarea,.panel select{display:block;width:100%;border:1px solid var(--line);border-radius:10px;background:#0d0f14;color:var(--white);padding:12px;font:13px 'Plus Jakarta Sans',sans-serif;outline:none}.panel input:focus,.panel textarea:focus,.panel select:focus{border-color:var(--gold)}.panel textarea{resize:vertical;line-height:1.6}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.formrow>div{min-width:0}.realm-list{display:grid;gap:10px}.realm-card{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}.realm-card h3{font:600 17px 'Cormorant Garamond',serif;margin:0 0 5px;overflow-wrap:anywhere}.realm-card p{font-size:11px;color:var(--muted);margin:0;line-height:1.5;overflow-wrap:anywhere}.realm-meta{font-size:10px;color:var(--gold);margin-top:7px;text-transform:uppercase;letter-spacing:.08em}.realm-actions{display:flex;flex-direction:column;gap:7px}.realm-actions .btn{padding:8px 10px}.btn:disabled{opacity:.5;cursor:wait}.empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px;font-size:12px}
+    @media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.metric{min-height:130px;padding:20px}.realm-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
   </style>
 </head>
 <body>
@@ -33,55 +34,102 @@
       <article class="metric"><div class="label">Discussions</div><div class="value" id="discussionsCount">—</div><div class="hint">Utas komunitas</div></article>
       <article class="metric"><div class="label">Reports</div><div class="value" id="reportsCount">—</div><div class="hint">Laporan yang tercatat</div></article>
     </section>
-    <h2 class="section">NEXT OPERATIONS</h2>
-    <section class="notice">Ini adalah tahap pertama dashboard: verifikasi admin dan statistik database. Pengelolaan Realm, Chapter, moderasi, dan notifikasi belum diaktifkan di halaman ini agar tidak ada perubahan data sebelum tiap operasi memiliki validasi dan pengujian tersendiri.</section>
-    <div class="actions"><a class="btn primary" href="/auth.html">Account &amp; Session</a><button class="btn" id="signOutButton" type="button">Sign out</button></div>
+    <h2 class="section">REALM MANAGEMENT</h2>
+    <section class="notice">Kelola katalog Realm langsung di Supabase. Simpan sebagai Draft terlebih dahulu atau terbitkan agar dapat ditampilkan ke pembaca. Sampul untuk tahap ini menggunakan URL gambar; unggah Storage akan ditambahkan setelah alur dasar teruji.</section>
+    <section class="panel" aria-label="Form Realm">
+      <form id="realmForm">
+        <input type="hidden" id="realmId">
+        <label for="realmTitle">Judul Realm</label><input id="realmTitle" maxlength="160" required placeholder="Judul novel">
+        <label for="realmSynopsis">Sinopsis</label><textarea id="realmSynopsis" maxlength="12000" rows="5" required placeholder="Tuliskan sinopsis Realm..."></textarea>
+        <label for="realmGenre">Genre</label><input id="realmGenre" maxlength="300" placeholder="Fantasy, Mystery, Romance (pisahkan dengan koma)">
+        <label for="realmCover">URL Sampul (opsional)</label><input id="realmCover" type="url" maxlength="2000" placeholder="https://...">
+        <div class="formrow"><div><label for="realmStatus">Status</label><select id="realmStatus"><option value="draft">Draft</option><option value="published">Published</option></select></div><div><label for="realmVisibility">Visibilitas</label><select id="realmVisibility"><option value="public">Public</option><option value="private">Private</option></select></div></div>
+        <div class="actions"><button class="btn primary" id="saveRealmButton" type="submit">Simpan Realm</button><button class="btn" id="cancelEditButton" type="button" hidden>Batal Edit</button><button class="btn" id="reloadRealmsButton" type="button">Refresh Realm</button></div>
+      </form>
+      <div class="status" id="realmStatusMessage" role="status">Memuat katalog Realm…</div>
+    </section>
+    <h2 class="section">CATALOGUE</h2><section id="realmList" class="realm-list" aria-live="polite"><div class="notice">Memuat Realm…</div></section>
+    <div class="actions"><a class="btn" href="/auth.html">Account &amp; Session</a><button class="btn" id="signOutButton" type="button">Sign out</button></div>
   </main>
 <script>
 (() => {
   'use strict';
   const API='https://etherion-api.jinarasky.workers.dev';
   const $=id=>document.getElementById(id);
-  let supabaseClient=null;
+  let supabaseClient=null, currentUser=null, isAdmin=false;
   const setStatus=(message,isError=false)=>{$('status').textContent=message;$('status').className='status'+(isError?' error':'');};
+  const setRealmStatus=(message,isError=false)=>{$('realmStatusMessage').textContent=message;$('realmStatusMessage').className='status'+(isError?' error':'');};
   const fmt=value=>Number(value||0).toLocaleString('id-ID');
-  async function countRows(table){
-    const {count,error}=await supabaseClient.from(table).select('*',{count:'exact',head:true});
-    if(error) throw new Error(table+': '+error.message);
-    return count||0;
-  }
+  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  async function countRows(table){const {count,error}=await supabaseClient.from(table).select('*',{count:'exact',head:true});if(error)throw new Error(table+': '+error.message);return count||0;}
   async function loadDashboard(){
     $('refreshButton').disabled=true;setStatus('Memuat statistik dari database…');
+    try{const [profiles,realms,chapters,comments,discussions,reports]=await Promise.all([countRows('profiles'),countRows('realms'),countRows('chapters'),countRows('sentence_comments'),countRows('discussions'),countRows('reports')]);
+      $('profilesCount').textContent=fmt(profiles);$('realmsCount').textContent=fmt(realms);$('chaptersCount').textContent=fmt(chapters);$('commentsCount').textContent=fmt(comments);$('discussionsCount').textContent=fmt(discussions);$('reportsCount').textContent=fmt(reports);setStatus('Data berhasil diperbarui dari Supabase.');
+    }catch(error){setStatus('Gagal memuat statistik: '+error.message,true);}finally{$('refreshButton').disabled=false;}
+  }
+  function resetRealmForm(){ $('realmForm').reset();$('realmId').value='';$('saveRealmButton').textContent='Simpan Realm';$('cancelEditButton').hidden=true; }
+  function renderRealms(rows){
+    const list=$('realmList');list.replaceChildren();
+    if(!rows.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Belum ada Realm. Tambahkan Realm pertama melalui formulir di atas.';list.append(empty);return;}
+    rows.forEach(realm=>{
+      const card=document.createElement('article');card.className='realm-card';
+      const info=document.createElement('div');
+      const title=document.createElement('h3');title.textContent=realm.title||'(Tanpa judul)';
+      const synopsis=document.createElement('p');synopsis.textContent=realm.synopsis||'Belum ada sinopsis.';
+      const meta=document.createElement('div');meta.className='realm-meta';meta.textContent=[realm.status||'draft',realm.visibility||'public',Array.isArray(realm.genre)?realm.genre.join(', '):''].filter(Boolean).join(' · ');
+      info.append(title,synopsis,meta);
+      const actions=document.createElement('div');actions.className='realm-actions';
+      const edit=document.createElement('button');edit.type='button';edit.className='btn';edit.textContent='Edit';edit.addEventListener('click',()=>beginEdit(realm));
+      const remove=document.createElement('button');remove.type='button';remove.className='btn';remove.textContent='Hapus';remove.addEventListener('click',()=>deleteRealm(realm));
+      actions.append(edit,remove);card.append(info,actions);list.append(card);
+    });
+  }
+  async function loadRealms(){
+    $('reloadRealmsButton').disabled=true;setRealmStatus('Memuat daftar Realm…');
+    try{const {data,error}=await supabaseClient.from('realms').select('id,author_id,title,slug,synopsis,cover_url,genre,status,visibility').order('title',{ascending:true});if(error)throw error;renderRealms(data||[]);setRealmStatus((data||[]).length+' Realm berhasil dimuat.');}
+    catch(error){setRealmStatus('Gagal memuat Realm: '+error.message,true);}
+    finally{$('reloadRealmsButton').disabled=false;}
+  }
+  function slugify(value){return String(value).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,110)||'realm';}
+  function beginEdit(realm){$('realmId').value=realm.id;$('realmTitle').value=realm.title||'';$('realmSynopsis').value=realm.synopsis||'';$('realmGenre').value=Array.isArray(realm.genre)?realm.genre.join(', '):'';$('realmCover').value=realm.cover_url||'';$('realmStatus').value=realm.status||'draft';$('realmVisibility').value=realm.visibility||'public';$('saveRealmButton').textContent='Simpan Perubahan';$('cancelEditButton').hidden=false;$('realmTitle').focus();setRealmStatus('Mode edit: '+realm.title);}
+  async function saveRealm(event){
+    event.preventDefault();if(!isAdmin||!currentUser)return;
+    const title=$('realmTitle').value.trim(),synopsis=$('realmSynopsis').value.trim();
+    if(!title||!synopsis){setRealmStatus('Judul dan sinopsis wajib diisi.',true);return;}
+    const id=$('realmId').value;const payload={title,slug:slugify(title),synopsis,cover_url:$('realmCover').value.trim()||null,genre:$('realmGenre').value.split(',').map(x=>x.trim()).filter(Boolean),status:$('realmStatus').value,visibility:$('realmVisibility').value};
+    if(!id)payload.author_id=currentUser.id;
+    $('saveRealmButton').disabled=true;setRealmStatus(id?'Menyimpan perubahan Realm…':'Menyimpan Realm baru…');
     try{
-      const [profiles,realms,chapters,comments,discussions,reports]=await Promise.all([
-        countRows('profiles'),countRows('realms'),countRows('chapters'),
-        countRows('sentence_comments'),countRows('discussions'),countRows('reports')
-      ]);
-      $('profilesCount').textContent=fmt(profiles);$('realmsCount').textContent=fmt(realms);
-      $('chaptersCount').textContent=fmt(chapters);$('commentsCount').textContent=fmt(comments);
-      $('discussionsCount').textContent=fmt(discussions);$('reportsCount').textContent=fmt(reports);
-      setStatus('Data berhasil diperbarui dari Supabase.');
-    }catch(error){setStatus('Gagal memuat statistik: '+error.message,true);}
-    finally{$('refreshButton').disabled=false;}
+      let result;
+      if(id)result=await supabaseClient.from('realms').update(payload).eq('id',id).select('id').single();
+      else result=await supabaseClient.from('realms').insert(payload).select('id').single();
+      if(result.error)throw result.error;
+      resetRealmForm();setRealmStatus(id?'Perubahan Realm berhasil disimpan.':'Realm berhasil ditambahkan.');
+      await Promise.all([loadRealms(),loadDashboard()]);
+    }catch(error){setRealmStatus('Gagal menyimpan Realm: '+error.message,true);}
+    finally{$('saveRealmButton').disabled=false;}
+  }
+  async function deleteRealm(realm){
+    if(!isAdmin)return;
+    if(!confirm('Hapus Realm “'+realm.title+'”? Tindakan ini tidak dapat dibatalkan.'))return;
+    setRealmStatus('Menghapus Realm…');
+    try{const {error}=await supabaseClient.from('realms').delete().eq('id',realm.id);if(error)throw error;setRealmStatus('Realm berhasil dihapus.');if($('realmId').value===String(realm.id))resetRealmForm();await Promise.all([loadRealms(),loadDashboard()]);}
+    catch(error){setRealmStatus('Gagal menghapus Realm: '+error.message,true);}
   }
   async function start(){
     try{
-      const configResponse=await fetch(API+'/api/config');const config=await configResponse.json();
-      if(!configResponse.ok||!config.ok)throw new Error(config.error||'Konfigurasi API tidak tersedia.');
+      const configResponse=await fetch(API+'/api/config');const config=await configResponse.json();if(!configResponse.ok||!config.ok)throw new Error(config.error||'Konfigurasi API tidak tersedia.');
       if(!window.supabase?.createClient)throw new Error('Library Supabase gagal dimuat.');
       supabaseClient=window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-      const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
-      if(sessionError)throw sessionError;if(!session){location.replace('/auth.html');return;}
-      const verifyResponse=await fetch(API+'/api/auth/me',{headers:{Authorization:'Bearer '+session.access_token}});
-      const identity=await verifyResponse.json();
-      if(!verifyResponse.ok||!identity.ok)throw new Error(identity.error||'Gagal memverifikasi identitas.');
-      if(identity.role!=='admin'){setStatus('Akses ditolak. Halaman ini hanya untuk ADMIN.',true);$('identityName').textContent=identity.profile?.display_name||identity.profile?.username||'Seeker';$('identityMeta').textContent='Role: '+String(identity.role||'seeker').toUpperCase();return;}
-      $('identityName').textContent=identity.profile?.display_name||identity.profile?.username||'Administrator';
-      $('identityMeta').textContent='@'+(identity.profile?.username||'admin')+' · ADMIN · Level '+(identity.profile?.level||1);
-      await loadDashboard();
-    }catch(error){setStatus(error.message||'Terjadi kesalahan saat membuka dashboard.',true);}
+      const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();if(sessionError)throw sessionError;if(!session){location.replace('/auth.html');return;}
+      const verifyResponse=await fetch(API+'/api/auth/me',{headers:{Authorization:'Bearer '+session.access_token}});const identity=await verifyResponse.json();if(!verifyResponse.ok||!identity.ok)throw new Error(identity.error||'Gagal memverifikasi identitas.');
+      if(identity.role!=='admin'){setStatus('Akses ditolak. Halaman ini hanya untuk ADMIN.',true);$('identityName').textContent=identity.profile?.display_name||identity.profile?.username||'Seeker';$('identityMeta').textContent='Role: '+String(identity.role||'seeker').toUpperCase();$('realmForm').querySelectorAll('input,textarea,select,button').forEach(el=>el.disabled=true);return;}
+      isAdmin=true;currentUser=identity.user;$('identityName').textContent=identity.profile?.display_name||identity.profile?.username||'Administrator';$('identityMeta').textContent='@'+(identity.profile?.username||'admin')+' · ADMIN · Level '+(identity.profile?.level||1);
+      await Promise.all([loadDashboard(),loadRealms()]);
+    }catch(error){setStatus(error.message||'Terjadi kesalahan saat membuka dashboard.',true);setRealmStatus('Realm Management belum dapat diinisialisasi.',true);}
   }
-  $('refreshButton').addEventListener('click',loadDashboard);
+  $('refreshButton').addEventListener('click',loadDashboard);$('realmForm').addEventListener('submit',saveRealm);$('cancelEditButton').addEventListener('click',resetRealmForm);$('reloadRealmsButton').addEventListener('click',loadRealms);
   $('signOutButton').addEventListener('click',async()=>{if(supabaseClient)await supabaseClient.auth.signOut();location.replace('/auth.html');});
   start();
 })();
