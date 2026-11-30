@@ -21,22 +21,14 @@
       --gold2: #ead5a4;
       --muted: #a6a0a0;
       --text: #f3eee5;
-      --red: #8e2636;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(
-        ellipse at 50% 0%,
-        #28202a 0%,
-        #101016 42%,
-        var(--bg) 78%
-      );
+      background: radial-gradient(ellipse at 50% 0%, #28202a 0%, #101016 42%, var(--bg) 78%);
       color: var(--text);
       font-family: 'Plus Jakarta Sans', sans-serif;
       display: grid;
@@ -44,9 +36,7 @@
       padding: 28px 16px;
     }
 
-    .shell {
-      width: min(100%, 470px);
-    }
+    .shell { width: min(100%, 470px); }
 
     .brand {
       text-align: center;
@@ -140,7 +130,6 @@
       letter-spacing: .04em;
     }
 
-    /* Perbaikan input untuk Chrome Android */
     input {
       display: block;
       position: relative;
@@ -150,14 +139,13 @@
       border: 1px solid #38323a;
       border-radius: 9px;
       background-color: #09090f;
-      color: #ffffff;
-      -webkit-text-fill-color: #ffffff;
+      color: #fff;
+      -webkit-text-fill-color: #fff;
       caret-color: #ead5a4;
       padding: 14px;
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 16px;
       line-height: 1.4;
-      font-weight: 400;
       outline: none;
       opacity: 1;
       pointer-events: auto;
@@ -177,14 +165,8 @@
     input:focus {
       border-color: var(--gold);
       background-color: #09090f;
-      color: #ffffff;
-      -webkit-text-fill-color: #ffffff;
-    }
-
-    input:disabled {
-      opacity: 1;
-      color: #ffffff;
-      -webkit-text-fill-color: #ffffff;
+      color: #fff;
+      -webkit-text-fill-color: #fff;
     }
 
     .primary {
@@ -234,6 +216,8 @@
       background: #c9a86a12;
       font-size: 12px;
       line-height: 1.6;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
     }
 
     .message.error {
@@ -242,17 +226,10 @@
       background: #8e263618;
     }
 
-    .message.show {
-      display: block;
-    }
+    .message.show { display: block; }
 
-    .account {
-      display: none;
-    }
-
-    .account.show {
-      display: block;
-    }
+    .account { display: none; }
+    .account.show { display: block; }
 
     .mutedline {
       height: 1px;
@@ -268,18 +245,11 @@
       margin: 19px 0 0;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
     @media(max-width: 420px) {
-      .card {
-        padding: 22px;
-      }
-
-      .brand h1 {
-        font-size: 22px;
-      }
+      .card { padding: 22px; }
+      .brand h1 { font-size: 22px; }
     }
   </style>
 </head>
@@ -294,7 +264,6 @@
 
     <section class="card" id="authCard">
       <div class="eyebrow">The Eternal Archive</div>
-
       <h2 id="heading">Enter the Archive</h2>
 
       <p class="sub" id="description">
@@ -302,13 +271,8 @@
       </p>
 
       <div class="tabs" id="tabs">
-        <button class="tab active" id="loginTab" type="button">
-          SIGN IN
-        </button>
-
-        <button class="tab" id="signupTab" type="button">
-          BECOME A SEEKER
-        </button>
+        <button class="tab active" id="loginTab" type="button">SIGN IN</button>
+        <button class="tab" id="signupTab" type="button">BECOME A SEEKER</button>
       </div>
 
       <form id="authForm">
@@ -370,7 +334,6 @@
         <button class="link" id="forgotButton" type="button">
           Forgot password?
         </button>
-
         <a class="link" href="/">Return to the Archive</a>
       </div>
 
@@ -381,7 +344,6 @@
         <div class="eyebrow">Your identity</div>
         <h2 id="accountName">Seeker</h2>
         <p class="sub" id="accountInfo"></p>
-
         <button class="primary" id="logoutButton" type="button">
           Sign out
         </button>
@@ -416,6 +378,18 @@
       const clearMessage = () => {
         $('message').className = 'message';
         $('message').textContent = '';
+      };
+
+      const describeError = (result) => {
+        const parts = [result.error || 'Request failed'];
+
+        if (result.diagnostic) {
+          parts.push(
+            'Diagnostic: ' + JSON.stringify(result.diagnostic)
+          );
+        }
+
+        return parts.join('\n');
       };
 
       const setMode = (next) => {
@@ -469,6 +443,9 @@
         $('password').value = '';
         $('confirmPassword').value = '';
         $('confirmPassword').required = signup || recovery;
+
+        // Jangan biarkan error sebelumnya mengunci tombol.
+        $('submitButton').disabled = false;
       };
 
       const setBusy = (busy) => {
@@ -509,8 +486,12 @@
         const result = await response.json();
 
         if (!response.ok || !result.ok) {
+          throw new Error(describeError(result));
+        }
+
+        if (!result.profile) {
           throw new Error(
-            result.error || 'Could not verify your account.'
+            'Login berhasil, tetapi profil belum ditemukan. Hubungi administrator.'
           );
         }
 
@@ -519,20 +500,19 @@
         $('minorLinks').classList.add('hidden');
 
         $('heading').textContent = 'Welcome back';
-
         $('description').textContent =
           'Your identity has been recognized by the Archive.';
 
         $('accountName').textContent =
-          result.profile?.display_name ||
-          result.profile?.username ||
+          result.profile.display_name ||
+          result.profile.username ||
           session.user.email;
 
         $('accountInfo').textContent =
-          '@' + (result.profile?.username || 'seeker') +
+          '@' + (result.profile.username || 'seeker') +
           ' · ' + (result.role || 'seeker').toUpperCase() +
-          ' · Level ' + (result.profile?.level || 1) +
-          ' · ' + (result.profile?.aether || 0) + ' Aether';
+          ' · Level ' + (result.profile.level || 1) +
+          ' · ' + (result.profile.aether || 0) + ' Aether';
 
         $('accountPanel').classList.add('show');
       }
@@ -543,9 +523,7 @@
           const config = await configResponse.json();
 
           if (!configResponse.ok || !config.ok) {
-            throw new Error(
-              config.error || 'API configuration unavailable.'
-            );
+            throw new Error(describeError(config));
           }
 
           if (!window.supabase?.createClient) {
@@ -576,7 +554,18 @@
           if (error) throw error;
 
           if (session) {
-            await loadIdentity();
+            try {
+              await loadIdentity();
+            } catch (profileError) {
+              // Profil gagal dibaca bukan alasan untuk mengunci login.
+              $('authForm').classList.remove('hidden');
+              $('tabs').classList.remove('hidden');
+              $('minorLinks').classList.remove('hidden');
+              $('accountPanel').classList.remove('show');
+              $('submitButton').disabled = false;
+
+              showMessage(profileError.message, true);
+            }
           } else if (mode === 'recovery') {
             showMessage('Enter and confirm your new password.');
           }
@@ -596,8 +585,14 @@
             if (event === 'SIGNED_IN' && session) {
               try {
                 await loadIdentity();
-              } catch (error) {
-                showMessage(error.message, true);
+              } catch (profileError) {
+                $('authForm').classList.remove('hidden');
+                $('tabs').classList.remove('hidden');
+                $('minorLinks').classList.remove('hidden');
+                $('accountPanel').classList.remove('show');
+                $('submitButton').disabled = false;
+
+                showMessage(profileError.message, true);
               }
             }
           });
@@ -608,7 +603,9 @@
             true
           );
 
-          $('submitButton').disabled = true;
+          // Hanya menonaktifkan tombol jika konfigurasi awal gagal.
+          // Profil gagal dibaca ditangani secara terpisah di atas.
+          $('submitButton').disabled = !client;
         }
       }
 
@@ -642,8 +639,7 @@
         try {
           const { error } =
             await client.auth.resetPasswordForEmail(email, {
-              redirectTo:
-                location.origin + '/auth.html?mode=recovery'
+              redirectTo: location.origin + '/auth.html?mode=recovery'
             });
 
           if (error) throw error;
@@ -660,7 +656,13 @@
       $('authForm').addEventListener('submit', async (event) => {
         event.preventDefault();
 
-        if (!client) return;
+        if (!client) {
+          showMessage(
+            'Authentication is not ready. Refresh this page.',
+            true
+          );
+          return;
+        }
 
         clearMessage();
         setBusy(true);
