@@ -816,6 +816,103 @@
 
     let state = JSON.parse(localStorage.getItem('etherion_archive_v5')) || DEFAULT_STATE;
 
+    // PUBLIC ARCHIVE DATA — kept separate from legacy local application state.
+    // This prevents Home, Discover, Reader, Community, Profile, and Admin
+    // from being changed when public Realm data is loaded from Supabase.
+    const ETHERION_API = 'https://etherion-api.jinarasky.workers.dev';
+    const publicArchive = {
+      realms: [],
+      chaptersByRealm: Object.create(null),
+      loading: false,
+      loaded: false,
+      error: '',
+      chaptersLoadingFor: null
+    };
+
+    function escapeArchiveText(value) {
+      return String(value ?? '').replace(/[&<>\"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    function archiveImageUrl(value) {
+      const url = String(value || '').trim();
+      return /^https?:\/\//i.test(url) ? escapeArchiveText(url) : '';
+    }
+
+    function archiveGenres(value) {
+      if (Array.isArray(value)) return value.map(item => String(item).trim()).filter(Boolean);
+      return String(value || '').split(/[,;]/).map(item => item.trim()).filter(Boolean);
+    }
+
+    function archiveStatusLabel(status) {
+      return ({ ongoing: 'Berlangsung', completed: 'Tamat', hiatus: 'Hiatus' })[status] || 'Status tidak diketahui';
+    }
+
+    function formatArchiveNumber(value) {
+      const number = Number(value);
+      return Number.isFinite(number) ? new Intl.NumberFormat('id-ID').format(number) : '0';
+    }
+
+    async function loadPublicArchive(force = false) {
+      if (publicArchive.loading) return;
+      if (publicArchive.loaded && !force) return;
+
+      publicArchive.loading = true;
+      publicArchive.error = '';
+      if (state.currentView === 'archives') renderCurrentView();
+
+      try {
+        const response = await fetch(`${ETHERION_API}/api/realms`, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          cache: 'no-store'
+        });
+        const payload = await response.json();
+        if (!response.ok || !payload || payload.ok !== true || !Array.isArray(payload.realms)) {
+          throw new Error(payload?.error || `Gagal memuat Archive (HTTP ${response.status})`);
+        }
+
+        // Worker already filters visibility=published; enforce it again client-side.
+        publicArchive.realms = payload.realms.filter(realm => realm && realm.visibility === 'published');
+        const availableGenres = new Set(publicArchive.realms.flatMap(realm => archiveGenres(realm.genre)));
+        if (state.archiveGenre !== 'Semua' && !availableGenres.has(state.archiveGenre)) state.archiveGenre = 'Semua';
+        if (state.archiveSort === 'rating') state.archiveSort = 'trending';
+        publicArchive.loaded = true;
+      } catch (error) {
+        publicArchive.error = error.message || 'Tidak dapat menghubungi Archive.';
+      } finally {
+        publicArchive.loading = false;
+        if (state.currentView === 'archives') renderCurrentView();
+      }
+    }
+
+    async function loadPublicRealmChapters(realmId) {
+      if (!realmId || publicArchive.chaptersByRealm[realmId]) return;
+      if (publicArchive.chaptersLoadingFor === realmId) return;
+      publicArchive.chaptersLoadingFor = realmId;
+      publicArchive.error = '';
+      if (state.currentView === 'realmDetail') renderCurrentView();
+
+      try {
+        const response = await fetch(`${ETHERION_API}/api/realms/${encodeURIComponent(realmId)}/chapters`, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          cache: 'no-store'
+        });
+        const payload = await response.json();
+        if (!response.ok || !payload || payload.ok !== true || !Array.isArray(payload.chapters)) {
+          throw new Error(payload?.error || `Gagal memuat chapter (HTTP ${response.status})`);
+        }
+        publicArchive.chaptersByRealm[realmId] = payload.chapters;
+      } catch (error) {
+        publicArchive.error = error.message || 'Daftar chapter tidak dapat dimuat.';
+      } finally {
+        publicArchive.chaptersLoadingFor = null;
+        if (state.currentView === 'realmDetail' && state.activeRealmId === realmId) renderCurrentView();
+      }
+    }
+
     function saveState() {
       const dirUser = state.seekersDirectory.find(s => s.id === state.seeker.id);
       if (dirUser) {
@@ -970,6 +1067,15 @@
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
       renderCurrentView();
+      if (view === 'archives') {
+        loadPublicArchive();
+      } else if (view === 'realmDetail' && !publicArchive.loaded) {
+        loadPublicArchive().then(() => {
+          if (state.currentView === 'realmDetail' && publicArchive.realms.some(realm => realm.id === state.activeRealmId)) {
+            loadPublicRealmChapters(state.activeRealmId);
+          }
+        });
+      }
     }
 
     function updateNotificationBadge() {
@@ -1258,140 +1364,69 @@
     // VIEW 2: ARCHIVES — PERPUSTAKAAN UTAMA
     // --------------------------------------------------------------------------
     function renderArchivesView() {
-      const genres = ['Semua', 'Cosmic Fantasy', 'Dark Academia', 'Celestial Sci-Fi', 'Gothic Mystery'];
-      const statuses = ['Semua', 'Berlangsung', 'Tamat'];
+      const allRealms = publicArchive.realms;
+      const genres = ['Semua', ...new Set(allRealms.flatMap(realm => archiveGenres(realm.genre)))];
+      const statuses = ['Semua', 'Berlangsung', 'Tamat', 'Hiatus'];
+      const query = state.archiveSearch.trim().toLowerCase();
 
-      let filtered = state.realms.filter(r => {
-        const matchQuery = r.title.toLowerCase().includes(state.archiveSearch.toLowerCase()) ||
-                           r.author.toLowerCase().includes(state.archiveSearch.toLowerCase());
-        const matchGenre = state.archiveGenre === 'Semua' || r.genre === state.archiveGenre;
-        const matchStatus = state.archiveStatus === 'Semua' || r.status === state.archiveStatus;
-        return matchQuery && matchGenre && matchStatus;
+      let filtered = allRealms.filter(realm => {
+        const title = String(realm.title || '').toLowerCase();
+        const author = String(realm.author_name || '').toLowerCase();
+        const genreList = archiveGenres(realm.genre);
+        const matchQuery = title.includes(query) || author.includes(query) || genreList.some(g => g.toLowerCase().includes(query));
+        const matchGenre = state.archiveGenre === 'Semua' || genreList.includes(state.archiveGenre);
+        const matchStatus = state.archiveStatus === 'Semua' || archiveStatusLabel(realm.status) === state.archiveStatus;
+        return matchQuery && matchGenre && matchStatus && realm.visibility === 'published';
       });
 
-      if (state.archiveSort === 'rating') filtered.sort((a, b) => b.rating - a.rating);
-      else if (state.archiveSort === 'recent') filtered.sort((a, b) => b.addedOrder - a.addedOrder);
-      else filtered.sort((a, b) => b.trendingScore - a.trendingScore);
+      if (state.archiveSort === 'recent') {
+        filtered.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+      } else {
+        // Popularity is based only on the real total_views field.
+        filtered.sort((a, b) => Number(b.total_views || 0) - Number(a.total_views || 0));
+      }
+
+      const statusPill = status => `<span class="px-2 py-1 rounded-full bg-[#D6B15E]/15 text-[#A87E26] dark:text-[#E8CB8A] text-[9px] font-semibold">${escapeArchiveText(archiveStatusLabel(status))}</span>`;
+      const cover = (realm, sizeClass) => {
+        const image = archiveImageUrl(realm.cover_url);
+        return `<div class="${sizeClass} rounded-xl bg-gradient-to-br from-[#3A1019] via-[#171923] to-[#090A0D] border border-[#D6B15E]/30 relative overflow-hidden shrink-0 flex items-center justify-center">
+          ${image ? `<img src="${image}" alt="Sampul ${escapeArchiveText(realm.title)}" loading="lazy" class="absolute inset-0 z-10 w-full h-full object-cover" onerror="this.nextElementSibling?.classList.remove('hidden'); this.remove()">` : ''}
+          <div class="relative z-0 flex flex-col items-center justify-center text-center p-2 ${image ? 'hidden' : ''}">
+            <svg viewBox="0 0 64 64" class="w-8 h-8 text-[#E8CB8A]" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="32" cy="32" r="25" stroke-dasharray="3 3"/><path d="M32 8L37 27L56 32L37 37L32 56L27 37L8 32L27 27Z"/><circle cx="32" cy="32" r="3" fill="currentColor"/></svg>
+            <span class="text-[8px] uppercase tracking-widest text-[#E8CB8A] mt-2">ETHERION</span>
+          </div>
+        </div>`;
+      };
+
+      if (publicArchive.loading && !publicArchive.loaded) {
+        return `<div class="view-enter px-4 pt-4 space-y-4"><div><span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#A87E26] dark:text-[#D6B15E]">THE ARCHIVE</span><h1 class="font-display text-xl font-bold tracking-wider uppercase mt-0.5">ARCHIVES</h1></div><div class="ether-glass rounded-2xl p-8 text-center"><div class="animate-pulse text-sm text-[#A87E26] dark:text-[#D6B15E]">Menghubungkan ke Eternal Archive...</div></div></div>`;
+      }
+
+      if (publicArchive.error && !publicArchive.loaded) {
+        return `<div class="view-enter px-4 pt-4 space-y-4"><div><span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#A87E26] dark:text-[#D6B15E]">THE ARCHIVE</span><h1 class="font-display text-xl font-bold tracking-wider uppercase mt-0.5">ARCHIVES</h1></div><div class="ether-glass rounded-2xl p-6 text-center"><p class="text-sm font-semibold">Archive belum dapat dimuat</p><p class="text-xs text-[#5A5F6D] dark:text-[#9A9CA6] mt-2">${escapeArchiveText(publicArchive.error)}</p><button onclick="loadPublicArchive(true)" class="mt-4 px-4 py-2 rounded-xl crimson-gradient text-xs text-white font-semibold">Coba Lagi</button></div></div>`;
+      }
 
       return `
         <div class="view-enter px-4 pt-4 space-y-4">
           <div class="flex items-center justify-between">
-            <div>
-              <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#A87E26] dark:text-[#D6B15E]">THE ARCHIVE</span>
-              <h1 class="font-display text-xl font-bold tracking-wider uppercase mt-0.5">ARCHIVES</h1>
-              <p class="text-xs text-[#5A5F6D] dark:text-[#9A9CA6] mt-0.5">Jelajahi seluruh koleksi Realm yang tersimpan abadi.</p>
-            </div>
+            <div><span class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#A87E26] dark:text-[#D6B15E]">THE ARCHIVE</span><h1 class="font-display text-xl font-bold tracking-wider uppercase mt-0.5">ARCHIVES</h1><p class="text-xs text-[#5A5F6D] dark:text-[#9A9CA6] mt-0.5">Jelajahi Realm yang telah diterbitkan.</p></div>
             <div class="flex gap-1 ether-glass p-1 rounded-xl">
-              <button onclick="state.archiveLayout='list'; renderCurrentView()" class="p-1.5 rounded-lg ${state.archiveLayout === 'list' ? 'crimson-gradient text-white' : 'text-[#5A5F6D] dark:text-[#9A9CA6]'}">
-                <i data-lucide="list" class="w-4 h-4"></i>
-              </button>
-              <button onclick="state.archiveLayout='grid'; renderCurrentView()" class="p-1.5 rounded-lg ${state.archiveLayout === 'grid' ? 'crimson-gradient text-white' : 'text-[#5A5F6D] dark:text-[#9A9CA6]'}">
-                <i data-lucide="layout-grid" class="w-4 h-4"></i>
-              </button>
+              <button onclick="state.archiveLayout='list'; renderCurrentView()" aria-label="Tampilan daftar" class="p-1.5 rounded-lg ${state.archiveLayout === 'list' ? 'crimson-gradient text-white' : 'text-[#5A5F6D] dark:text-[#9A9CA6]'}"><i data-lucide="list" class="w-4 h-4"></i></button>
+              <button onclick="state.archiveLayout='grid'; renderCurrentView()" aria-label="Tampilan grid" class="p-1.5 rounded-lg ${state.archiveLayout === 'grid' ? 'crimson-gradient text-white' : 'text-[#5A5F6D] dark:text-[#9A9CA6]'}"><i data-lucide="layout-grid" class="w-4 h-4"></i></button>
             </div>
           </div>
-
           <div class="flex gap-2">
-            <div class="relative flex-1">
-              <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5A5F6D] dark:text-[#9A9CA6]"></i>
-              <input
-                type="text"
-                value="${state.archiveSearch}"
-                oninput="state.archiveSearch = this.value; renderCurrentView()"
-                placeholder="Cari judul Realm atau penulis..."
-                class="w-full ether-glass rounded-xl pl-10 pr-3 py-2.5 text-xs focus:outline-none focus:border-[#D6B15E]"
-              />
-            </div>
-            <select onchange="state.archiveSort = this.value; renderCurrentView()" class="ether-glass rounded-xl px-3 py-2.5 text-xs font-medium focus:outline-none">
-              <option value="trending" ${state.archiveSort === 'trending' ? 'selected' : ''}>Terpopuler</option>
-              <option value="rating" ${state.archiveSort === 'rating' ? 'selected' : ''}>Rating Tertinggi</option>
-              <option value="recent" ${state.archiveSort === 'recent' ? 'selected' : ''}>Terbaru</option>
-            </select>
+            <div class="relative flex-1"><i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5A5F6D] dark:text-[#9A9CA6]"></i><input type="text" value="${escapeArchiveText(state.archiveSearch)}" oninput="state.archiveSearch=this.value; renderCurrentView()" placeholder="Cari judul Realm, genre, atau penulis..." class="w-full ether-glass rounded-xl pl-10 pr-3 py-2.5 text-xs focus:outline-none focus:border-[#D6B15E]" /></div>
+            <select onchange="state.archiveSort=this.value; renderCurrentView()" class="ether-glass rounded-xl px-3 py-2.5 text-xs font-medium focus:outline-none"><option value="trending" ${state.archiveSort === 'trending' ? 'selected' : ''}>Terpopuler</option><option value="recent" ${state.archiveSort === 'recent' ? 'selected' : ''}>Terbaru</option></select>
           </div>
-
-          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-            ${genres.map(g => `
-              <button
-                onclick="state.archiveGenre = '${g}'; renderCurrentView()"
-                class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap transition ${state.archiveGenre === g ? 'crimson-gradient text-[#F4F4F6] border border-[#D6B15E]/40' : 'ether-glass text-[#5A5F6D] dark:text-[#9A9CA6]'}"
-              >
-                ${g}
-              </button>
-            `).join('')}
-          </div>
-
-          <div class="flex items-center justify-between text-[11px]">
-            <div class="flex gap-1.5">
-              ${statuses.map(st => `
-                <button
-                  onclick="state.archiveStatus = '${st}'; renderCurrentView()"
-                  class="px-2.5 py-1 rounded-lg ${state.archiveStatus === st ? 'bg-[#D6B15E]/20 text-[#A87E26] dark:text-[#E8CB8A] font-semibold' : 'text-[#5A5F6D] dark:text-[#9A9CA6]'}"
-                >
-                  ${st}
-                </button>
-              `).join('')}
-            </div>
-            <span class="text-[#5A5F6D] dark:text-[#9A9CA6]">${filtered.length} Realm tersedia</span>
-          </div>
-
-          ${filtered.length === 0 ? `
-            <div class="ether-glass rounded-2xl p-8 text-center">
-              <p class="font-serif text-base text-[#5A5F6D] dark:text-[#9A9CA6]">Tidak ada Realm yang cocok dengan pencarian Anda.</p>
-              <button onclick="state.archiveSearch=''; state.archiveGenre='Semua'; state.archiveStatus='Semua'; renderCurrentView()" class="mt-3 px-4 py-2 rounded-xl crimson-gradient text-xs text-white font-semibold">
-                Atur Ulang Filter
-              </button>
-            </div>
-          ` : state.archiveLayout === 'grid' ? `
-            <div class="grid grid-cols-2 gap-3">
-              ${filtered.map(realm => {
-                const chCount = state.chapters.filter(c => c.realmId === realm.id).length;
-                return `
-                  <div onclick="openRealmDetail('${realm.id}')" class="ether-glass rounded-2xl p-3 cursor-pointer active:scale-[0.98] transition flex flex-col">
-                    <div class="h-40 rounded-xl bg-gradient-to-br ${realm.coverGradient} border border-[#D6B15E]/30 flex flex-col items-center justify-center p-3 relative">
-                      <span class="absolute top-2 right-2 text-[10px] font-bold text-[#E8CB8A] bg-black/55 px-1.5 py-0.5 rounded">★ ${realm.rating}</span>
-                      <i data-lucide="${realm.coverSymbol}" class="w-7 h-7 text-[#E8CB8A]"></i>
-                      <span class="text-[9px] uppercase tracking-widest text-[#F4F4F6]/80 mt-2">${realm.status}</span>
-                    </div>
-                    <span class="text-[9px] font-bold uppercase tracking-wider text-[#8F1727] dark:text-[#D6B15E] mt-2">${realm.genre}</span>
-                    <h3 class="font-serif font-bold text-sm line-clamp-1">${realm.title}</h3>
-                    <p class="text-[11px] text-[#5A5F6D] dark:text-[#9A9CA6] truncate">${realm.author}</p>
-                    <span class="text-[10px] text-[#5A5F6D] dark:text-[#9A9CA6] mt-2 pt-2 border-t border-black/5 dark:border-white/5">${chCount} Bab • ${(realm.readers / 1000).toFixed(1)}k Seekers</span>
-                  </div>
-                `;
-              }).join('')}
-            </div>
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">${genres.map(g => `<button onclick="state.archiveGenre='${escapeArchiveText(g)}'; renderCurrentView()" class="px-3 py-1.5 rounded-full text-[11px] font-medium whitespace-nowrap transition ${state.archiveGenre === g ? 'crimson-gradient text-[#F4F4F6] border border-[#D6B15E]/40' : 'ether-glass text-[#5A5F6D] dark:text-[#9A9CA6]'}">${escapeArchiveText(g)}</button>`).join('')}</div>
+          <div class="flex items-center justify-between text-[11px]"><div class="flex gap-1.5">${statuses.map(st => `<button onclick="state.archiveStatus='${st}'; renderCurrentView()" class="px-2.5 py-1 rounded-lg ${state.archiveStatus === st ? 'bg-[#D6B15E]/20 text-[#A87E26] dark:text-[#E8CB8A] font-semibold' : 'text-[#5A5F6D] dark:text-[#9A9CA6]'}">${st}</button>`).join('')}</div><span class="text-[#5A5F6D] dark:text-[#9A9CA6]">${filtered.length} Realm tersedia</span></div>
+          ${filtered.length === 0 ? `<div class="ether-glass rounded-2xl p-8 text-center"><p class="font-serif text-base text-[#5A5F6D] dark:text-[#9A9CA6]">${allRealms.length ? 'Tidak ada Realm yang cocok dengan pencarian Anda.' : 'Belum ada Realm yang diterbitkan.'}</p><button onclick="state.archiveSearch=''; state.archiveGenre='Semua'; state.archiveStatus='Semua'; renderCurrentView()" class="mt-3 px-4 py-2 rounded-xl crimson-gradient text-xs text-white font-semibold">Atur Ulang Filter</button></div>` : state.archiveLayout === 'grid' ? `
+            <div class="grid grid-cols-2 gap-3">${filtered.map(realm => `<div onclick="openRealmDetail('${escapeArchiveText(realm.id)}')" class="ether-glass rounded-2xl p-3 cursor-pointer active:scale-[0.98] transition flex flex-col">${cover(realm, 'h-40 w-full')}<div class="flex items-center justify-between gap-1 mt-2"> <span class="text-[9px] font-bold uppercase tracking-wider text-[#8F1727] dark:text-[#D6B15E]">${escapeArchiveText(archiveGenres(realm.genre).join(', ') || 'Tanpa genre')}</span>${statusPill(realm.status)}</div><h3 class="font-serif font-bold text-sm line-clamp-1 mt-1">${escapeArchiveText(realm.title)}</h3><p class="text-[11px] text-[#5A5F6D] dark:text-[#9A9CA6] truncate">${escapeArchiveText(realm.author_name || 'Penulis ETHERION')}</p><span class="text-[10px] text-[#5A5F6D] dark:text-[#9A9CA6] mt-2 pt-2 border-t border-black/5 dark:border-white/5">${formatArchiveNumber(realm.total_views)} views</span></div>`).join('')}</div>
           ` : `
-            <div class="space-y-3">
-              ${filtered.map(realm => {
-                const chCount = state.chapters.filter(c => c.realmId === realm.id).length;
-                return `
-                  <div onclick="openRealmDetail('${realm.id}')" class="ether-glass rounded-2xl p-3.5 flex gap-3.5 cursor-pointer active:scale-[0.99] transition">
-                    <div class="w-20 h-28 rounded-xl bg-gradient-to-br ${realm.coverGradient} border border-[#D6B15E]/30 flex flex-col items-center justify-center shrink-0 p-2">
-                      <i data-lucide="${realm.coverSymbol}" class="w-7 h-7 text-[#E8CB8A]"></i>
-                      <span class="text-[8px] uppercase tracking-widest text-[#F4F4F6]/80 mt-2 text-center">${realm.status}</span>
-                    </div>
-                    <div class="flex-1 min-w-0 flex flex-col justify-between">
-                      <div>
-                        <div class="flex items-center justify-between gap-2">
-                          <span class="text-[10px] font-semibold uppercase tracking-wider text-[#8F1727] dark:text-[#D6B15E]">${realm.genre}</span>
-                          <span class="text-[11px] font-bold text-[#A87E26] dark:text-[#D6B15E]">★ ${realm.rating}</span>
-                        </div>
-                        <h3 class="font-serif font-bold text-base leading-snug line-clamp-1 mt-0.5">${realm.title}</h3>
-                        <p class="text-[11px] text-[#5A5F6D] dark:text-[#9A9CA6] truncate mt-0.5">Karya ${realm.author}</p>
-                        <p class="text-[11px] text-[#5A5F6D]/90 dark:text-[#9A9CA6]/90 line-clamp-2 mt-1.5 leading-relaxed">${realm.synopsis}</p>
-                      </div>
-                      <div class="flex items-center justify-between pt-2 mt-2 border-t border-black/5 dark:border-white/5 text-[10px] text-[#5A5F6D] dark:text-[#9A9CA6]">
-                        <span>${chCount} Bab • ${(realm.readers / 1000).toFixed(1)}k Seekers</span>
-                        <span class="text-[#8F1727] dark:text-[#E8CB8A] font-semibold">Buka Realm →</span>
-                      </div>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
+            <div class="space-y-3">${filtered.map(realm => `<div onclick="openRealmDetail('${escapeArchiveText(realm.id)}')" class="ether-glass rounded-2xl p-3.5 flex gap-3.5 cursor-pointer active:scale-[0.99] transition">${cover(realm, 'w-20 h-28')}<div class="flex-1 min-w-0 flex flex-col justify-between"><div><div class="flex items-center justify-between gap-2"><span class="text-[10px] font-semibold uppercase tracking-wider text-[#8F1727] dark:text-[#D6B15E] truncate">${escapeArchiveText(archiveGenres(realm.genre).join(', ') || 'Tanpa genre')}</span>${statusPill(realm.status)}</div><h3 class="font-serif font-bold text-base leading-snug line-clamp-1 mt-1">${escapeArchiveText(realm.title)}</h3><p class="text-[11px] text-[#5A5F6D] dark:text-[#9A9CA6] truncate mt-0.5">Karya ${escapeArchiveText(realm.author_name || 'Penulis ETHERION')}</p><p class="text-[11px] text-[#5A5F6D]/90 dark:text-[#9A9CA6]/90 line-clamp-2 mt-1.5 leading-relaxed">${escapeArchiveText(realm.synopsis || 'Belum ada sinopsis.')}</p></div><div class="flex items-center justify-between pt-2 mt-2 border-t border-black/5 dark:border-white/5 text-[10px] text-[#5A5F6D] dark:text-[#9A9CA6]"><span>${formatArchiveNumber(realm.total_views)} views</span><span class="text-[#8F1727] dark:text-[#E8CB8A] font-semibold">Buka Realm →</span></div></div></div>`).join('')}</div>
           `}
-        </div>
-      `;
+        </div>`;
     }
 
     // --------------------------------------------------------------------------
@@ -1459,10 +1494,40 @@
     // VIEW 4: REALM DETAIL (TANPA TRANSLATOR + SINOPSIS CIUT + 2-COL CHAPTERS | REVIEWS)
     // --------------------------------------------------------------------------
     function openRealmDetail(realmId) {
+      const publicRealm = publicArchive.realms.find(realm => realm.id === realmId);
+      if (publicRealm) {
+        navigateTo('realmDetail', { realmId });
+        loadPublicRealmChapters(realmId);
+        return;
+      }
       navigateTo('realmDetail', { realmId });
     }
 
+    function renderPublicRealmDetailView(realm) {
+      const chapters = publicArchive.chaptersByRealm[realm.id] || [];
+      const isBookmarked = state.seeker.bookmarks.includes(realm.id);
+      const coverUrl = archiveImageUrl(realm.cover_url);
+      const chapterRows = chapters.length ? chapters.map(chapter => `
+        <div class="p-3 rounded-xl bg-black/[0.025] dark:bg-white/[0.03] border border-black/5 dark:border-white/5 flex items-center justify-between gap-3">
+          <div class="min-w-0"><h4 class="font-serif font-bold text-sm truncate">${escapeArchiveText(chapter.title || `Chapter ${chapter.chapter_number}`)}</h4><span class="text-[10px] text-[#5A5F6D] dark:text-[#9A9CA6]">Chapter ${escapeArchiveText(chapter.chapter_number)}${chapter.published_at ? ` • ${escapeArchiveText(new Date(chapter.published_at).toLocaleDateString('id-ID'))}` : ''}</span></div>
+          <span class="text-[9px] uppercase tracking-wider text-[#A87E26] dark:text-[#D6B15E] shrink-0">Terbit</span>
+        </div>`).join('') : `<p class="text-xs text-[#5A5F6D] dark:text-[#9A9CA6] py-6 text-center">Belum ada chapter yang diterbitkan pada Realm ini.</p>`;
+
+      return `<div class="view-enter px-4 pt-4 space-y-5">
+        <div class="flex items-center justify-between"><button onclick="navigateTo('archives')" class="flex items-center gap-1.5 text-xs font-medium text-[#5A5F6D] dark:text-[#9A9CA6]"><i data-lucide="arrow-left" class="w-4 h-4"></i>Kembali ke Archives</button><button onclick="toggleBookmark('${escapeArchiveText(realm.id)}')" class="px-3 py-1.5 rounded-full ether-glass text-xs font-semibold flex items-center gap-1.5 ${isBookmarked ? 'text-[#A87E26] dark:text-[#D6B15E] border-[#D6B15E]/40' : ''}"><i data-lucide="bookmark" class="w-3.5 h-3.5 ${isBookmarked ? 'fill-current' : ''}"></i>${isBookmarked ? 'Tersimpan' : 'Bookmark'}</button></div>
+        <div class="ether-glass crimson-gold-border rounded-3xl p-5"><div class="flex gap-4">
+          <div class="w-24 h-36 rounded-2xl bg-gradient-to-br from-[#3A1019] via-[#171923] to-[#090A0D] border border-[#D6B15E]/40 relative overflow-hidden shrink-0 flex items-center justify-center">${coverUrl ? `<img src="${coverUrl}" alt="Sampul ${escapeArchiveText(realm.title)}" class="absolute inset-0 z-10 w-full h-full object-cover" onerror="this.remove()">` : ''}<span class="relative z-0 font-display text-xs text-[#E8CB8A]">ETHERION</span></div>
+          <div class="flex-1 min-w-0"><span class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#8F1727] dark:text-[#D6B15E]">${escapeArchiveText(archiveGenres(realm.genre).join(', ') || 'Tanpa genre')}</span><h1 class="font-serif font-bold text-xl leading-snug mt-1">${escapeArchiveText(realm.title)}</h1><p class="text-xs text-[#5A5F6D] dark:text-[#9A9CA6] mt-1">Karya <span class="font-semibold text-[#14161D] dark:text-[#F4F4F6]">${escapeArchiveText(realm.author_name || 'Penulis ETHERION')}</span></p><div class="mt-3">${`<span class="px-2.5 py-1 rounded-full bg-[#D6B15E]/15 text-[#A87E26] dark:text-[#E8CB8A] text-[10px] font-semibold">${escapeArchiveText(archiveStatusLabel(realm.status))}</span>`}</div><div class="mt-3 pt-3 border-t border-black/10 dark:border-white/10"><span class="text-xs font-bold block">${formatArchiveNumber(realm.total_views)} views</span><span class="text-[9px] uppercase text-[#5A5F6D] dark:text-[#9A9CA6]">Total dilihat</span></div></div>
+        </div><div class="mt-4 pt-3 border-t border-black/5 dark:border-white/5"><p class="text-xs text-[#5A5F6D] dark:text-[#9A9CA6] leading-relaxed">${escapeArchiveText(realm.synopsis || 'Belum ada sinopsis.')}</p></div></div>
+        <section class="ether-glass rounded-2xl p-3.5 space-y-3"><div class="flex items-center justify-between pb-2 border-b border-black/10 dark:border-white/10"><h2 class="font-display text-xs font-bold uppercase tracking-[0.15em] text-[#A87E26] dark:text-[#D6B15E]">CHAPTERS (${chapters.length})</h2><span class="text-[10px] text-[#5A5F6D] dark:text-[#9A9CA6]">Indeks Bab</span></div>
+          ${publicArchive.chaptersLoadingFor === realm.id ? '<p class="text-xs text-center py-5 text-[#A87E26] dark:text-[#D6B15E]">Memuat daftar chapter...</p>' : publicArchive.error && !publicArchive.chaptersByRealm[realm.id] ? `<div class="text-center py-5"><p class="text-xs text-[#5A5F6D] dark:text-[#9A9CA6]">${escapeArchiveText(publicArchive.error)}</p><button onclick="loadPublicRealmChapters('${escapeArchiveText(realm.id)}')" class="mt-3 px-3 py-1.5 rounded-lg crimson-gradient text-[11px] font-semibold text-white">Coba Lagi</button></div>` : `<div class="space-y-2">${chapterRows}</div>`}
+        </section>
+      </div>`;
+    }
+
     function renderRealmDetailView() {
+      const publicRealm = publicArchive.realms.find(realm => realm.id === state.activeRealmId);
+      if (publicRealm) return renderPublicRealmDetailView(publicRealm);
       const realm = state.realms.find(r => r.id === state.activeRealmId) || state.realms[0];
       const realmChapters = state.chapters.filter(c => c.realmId === realm.id).sort((a, b) => a.number - b.number);
       const isBookmarked = state.seeker.bookmarks.includes(realm.id);
