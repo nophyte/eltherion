@@ -21,6 +21,12 @@
     .chapter-panel{margin-top:16px}.chapter-search-row{display:grid;grid-template-columns:1fr;gap:9px}.chapter-search-row input,.chapter-search-row select{min-width:0}.chapter-editor-shell{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#0d0f14}.chapter-editor{min-height:340px;max-height:62vh;overflow:auto;padding:16px;color:#f1f0ed;font:16px/1.9 'Cormorant Garamond',serif;outline:none;overflow-wrap:anywhere;white-space:normal;caret-color:var(--gold)}.chapter-editor:focus{box-shadow:inset 0 0 0 1px var(--gold)}.chapter-editor:empty:before{content:attr(data-placeholder);color:#777b86;pointer-events:none}.chapter-editor p{margin:0 0 1.15em;min-height:1em}.chapter-editor p:last-child{margin-bottom:0}.chapter-editor h2,.chapter-editor h3{font-family:Cinzel,serif;line-height:1.45}.chapter-editor img.chapter-image{height:auto;max-width:100%;border-radius:8px;margin:12px 0}.chapter-editor .chapter-callout{padding:13px 15px;margin:16px 0;border:1px solid rgba(214,177,94,.38);border-radius:10px;background:rgba(255,255,255,.045);min-height:48px}.chapter-editor .chapter-callout-normal{border-left:3px solid #aeb4c2}.chapter-editor .chapter-callout-system{border-left:3px solid var(--gold);background:rgba(214,177,94,.08)}.chapter-editor .chapter-callout p{margin:0;min-height:1em}.chapter-editor .footnote-ref{font:600 11px 'Plus Jakarta Sans',sans-serif;vertical-align:super}.chapter-editor .footnote-ref a{color:var(--gold);text-decoration:none;padding:0 2px}.chapter-editor details.footnote-note{font:12px/1.65 'Plus Jakarta Sans',sans-serif;border-top:1px solid var(--line);margin-top:10px;padding:8px 0;color:#c8c8ce}.chapter-editor details.footnote-note summary{color:var(--gold);cursor:pointer;font-weight:700;list-style:inside}.chapter-editor details.footnote-note>div{padding:8px 0 4px 20px;white-space:pre-wrap}.chapter-toolbar{position:sticky;bottom:0;z-index:8;display:flex;flex-wrap:wrap;gap:6px;padding:9px;background:rgba(12,14,19,.98);border-top:1px solid var(--line);box-shadow:0 -8px 22px #0008;max-height:34vh;overflow-y:auto}.chapter-toolbar .tool-btn{min-width:38px;min-height:38px;padding:7px 9px}.chapter-toolbar .tool-sep{width:1px;background:var(--line);margin:2px 3px}.chapter-toolbar select{width:auto;min-width:90px;max-width:135px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#191b23;color:var(--white);font-size:11px}.chapter-image-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}.chapter-image-controls select{width:100%}.chapter-list{display:grid;gap:9px;margin-top:12px}.chapter-card{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:13px;background:var(--panel);border:1px solid var(--line);border-radius:13px}.chapter-card h3{font:600 16px 'Cormorant Garamond',serif;margin:0 0 4px}.chapter-card p{font-size:10px;color:var(--muted);margin:0;line-height:1.5}.chapter-card-actions{display:flex;flex-direction:column;gap:6px}.chapter-card-actions .btn{padding:7px 9px}.chapter-form-actions{display:flex;gap:8px;flex-wrap:wrap}.chapter-count-hint{font-size:10px;color:var(--muted);margin-top:7px;line-height:1.5}.chapter-tool-label{font-size:9px;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;align-self:center;padding:0 3px}
     @media(min-width:650px){.chapter-search-row{grid-template-columns:1fr 1fr}.chapter-list{grid-template-columns:repeat(2,minmax(0,1fr))}.chapter-editor{min-height:440px}}
 
+
+    .admin-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}.admin-nav button{min-height:44px;border:1px solid var(--line);border-radius:12px;background:#151720;color:var(--white);font-weight:700}.admin-nav button[aria-selected="true"]{background:linear-gradient(135deg,#5d1420,#8f1727);border-color:var(--gold);color:#fff}.admin-view[hidden]{display:none!important}.realm-list,.chapter-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.realm-card,.chapter-card{grid-template-columns:1fr;align-content:start;min-width:0}.realm-actions,.chapter-card-actions{flex-direction:row;flex-wrap:wrap}.realm-cover-thumb{width:100%;height:150px;object-fit:contain;grid-row:auto}.realm-card h3,.chapter-card h3{overflow-wrap:anywhere}.editor-tools,.chapter-toolbar{position:fixed!important;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9999;display:none;max-height:34dvh;overflow:auto;border:1px solid var(--line);border-radius:15px;background:rgba(12,14,19,.98);box-shadow:0 -8px 28px #000a;padding:9px}.editor-tools.toolbar-visible,.chapter-toolbar.toolbar-visible{display:flex}.editor-shell,.chapter-editor-shell{overflow:visible}.editor-shell{border-radius:12px}.chapter-editor-shell{border-radius:13px}.toolbar-spacer{height:6px}.chapter-editor .footnote-ref{display:inline-block;position:relative;font:600 11px 'Plus Jakarta Sans',sans-serif;vertical-align:super;color:var(--gold);border:0;background:none;padding:0 2px;cursor:pointer}.footnote-popover{position:fixed;z-index:10001;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));padding:14px 16px;background:#1b1d26;border:1px solid var(--gold);border-radius:13px;box-shadow:0 10px 35px #000b;color:var(--white);font-size:13px;line-height:1.65;white-space:pre-wrap;display:none}.footnote-popover.open{display:block}.chapter-editor img.chapter-image{display:block;height:auto;max-width:100%;transition:width .12s ease}.realm-author-meta{font-size:11px;color:var(--gold);margin:4px 0 8px}.realm-synopsis{white-space:normal}.realm-synopsis p{margin:0 0 .8em}.realm-synopsis p:last-child{margin-bottom:0}.mobile-editor-hint{font-size:10px;color:var(--muted);margin:7px 0 10px;line-height:1.5}
+    @media(max-width:420px){.realm-list,.chapter-list{grid-template-columns:1fr}.admin-nav{position:sticky;top:0;z-index:20;background:#090a0d;padding:7px 0}.realm-card{grid-template-columns:1fr auto}.realm-cover-thumb{width:58px;height:78px;grid-column:2;grid-row:1}.realm-actions,.chapter-card-actions{grid-column:1/-1}}
+
+    .admin-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}.admin-nav button{min-height:44px;border:1px solid var(--line);border-radius:12px;background:#151720;color:var(--white);font-weight:700}.admin-nav button[aria-selected="true"]{background:linear-gradient(135deg,#5d1420,#8f1727);border-color:var(--gold);color:#fff}.admin-view[hidden]{display:none!important}.realm-list,.chapter-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.realm-card,.chapter-card{grid-template-columns:1fr;align-content:start;min-width:0}.realm-actions,.chapter-card-actions{flex-direction:row;flex-wrap:wrap}.realm-cover-thumb{width:100%;height:150px;object-fit:contain;grid-row:auto}.realm-card h3,.chapter-card h3{overflow-wrap:anywhere}.editor-tools,.chapter-toolbar{position:fixed!important;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9999;display:none;max-height:34dvh;overflow:auto;border:1px solid var(--line);border-radius:15px;background:rgba(12,14,19,.98);box-shadow:0 -8px 28px #000a;padding:9px}.editor-tools.toolbar-visible,.chapter-toolbar.toolbar-visible{display:flex}.editor-shell,.chapter-editor-shell{overflow:visible}.editor-shell{border-radius:12px}.chapter-editor-shell{border-radius:13px}.toolbar-spacer{height:6px}.chapter-editor .footnote-ref{display:inline-block;position:relative;font:600 11px 'Plus Jakarta Sans',sans-serif;vertical-align:super;color:var(--gold);border:0;background:none;padding:0 2px;cursor:pointer}.footnote-popover{position:fixed;z-index:10001;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));padding:14px 16px;background:#1b1d26;border:1px solid var(--gold);border-radius:13px;box-shadow:0 10px 35px #000b;color:var(--white);font-size:13px;line-height:1.65;white-space:pre-wrap;display:none}.footnote-popover.open{display:block}.chapter-editor img.chapter-image{display:block;height:auto;max-width:100%;transition:width .12s ease}.realm-author-meta{font-size:11px;color:var(--gold);margin:4px 0 8px}.realm-synopsis{white-space:normal}.realm-synopsis p{margin:0 0 .8em}.realm-synopsis p:last-child{margin-bottom:0}.mobile-editor-hint{font-size:10px;color:var(--muted);margin:7px 0 10px;line-height:1.5}
+    @media(max-width:420px){.realm-list,.chapter-list{grid-template-columns:1fr}.admin-nav{position:sticky;top:0;z-index:20;background:#090a0d;padding:7px 0}.realm-card{grid-template-columns:1fr auto}.realm-cover-thumb{width:58px;height:78px;grid-column:2;grid-row:1}.realm-actions,.chapter-card-actions{grid-column:1/-1}}
   </style>
 </head>
 <body>
@@ -29,6 +35,10 @@
     <section class="hero"><div class="eyebrow">Otoritas Administrator</div><h1>THE ARCHIVE KEEPER</h1><p>Ringkasan data arsip yang dibaca langsung dari Supabase. Angka contoh dari penyimpanan lokal tidak digunakan di halaman ini.</p></section>
     <section class="identity"><div><strong id="identityName">Memverifikasi identitas…</strong><span id="identityMeta">Mohon tunggu</span></div><button class="btn" id="refreshButton" type="button">Refresh Data</button></section>
     <div class="status" id="status" role="status">Menghubungkan ke ETHERION API…</div>
+    <nav class="admin-nav" aria-label="Navigasi Admin"><button type="button" data-view="overview" aria-selected="true">Overview</button><button type="button" data-view="novels" aria-selected="false">Novel</button><button type="button" data-view="chapters" aria-selected="false">Chapter</button></nav>
+    <section class="admin-view" id="view-overview">
+    <nav class="admin-nav" aria-label="Navigasi Admin"><button type="button" data-view="overview" aria-selected="true">Overview</button><button type="button" data-view="novels" aria-selected="false">Novel</button><button type="button" data-view="chapters" aria-selected="false">Chapter</button></nav>
+    <section class="admin-view" id="view-overview">
     <h2 class="section">ARCHIVE OVERVIEW</h2>
     <section class="grid" aria-live="polite">
       <article class="metric"><div class="label">Total Seekers</div><div class="value" id="profilesCount">—</div><div class="hint">Profil terdaftar</div></article>
@@ -38,13 +48,15 @@
       <article class="metric"><div class="label">Discussions</div><div class="value" id="discussionsCount">—</div><div class="hint">Utas komunitas</div></article>
       <article class="metric"><div class="label">Reports</div><div class="value" id="reportsCount">—</div><div class="hint">Laporan yang tercatat</div></article>
     </section>
-    <h2 class="section">REALM MANAGEMENT</h2>
+    </section>
+    <section class="admin-view" id="view-novels" hidden>
+    <h2 class="section">NOVEL MANAGEMENT</h2>
     <section class="notice">Kelola katalog Realm langsung di Supabase. Sinopsis mendukung paragraf, baris kosong, bold, italic, dan perataan teks. Sampul dapat diunggah langsung dari perangkat ke Storage ETHERION.</section>
     <section class="panel" aria-label="Form Realm">
       <form id="realmForm">
         <input type="hidden" id="realmId">
         <label for="realmTitle">Judul Realm</label><input id="realmTitle" maxlength="160" required placeholder="Judul novel">
-        <label for="realmAuthor">Author</label><select id="realmAuthor" required><option value="">Memuat daftar author…</option></select>
+        <label for="realmAuthorName">Nama Author Asli</label><input id="realmAuthorName" maxlength="160" required placeholder="Nama penulis asli novel">
         <label for="realmSynopsisEditor">Sinopsis</label>
         <div class="editor-shell">
           <div id="realmSynopsisEditor" class="rich-editor" contenteditable="true" role="textbox" aria-label="Editor sinopsis Realm" aria-multiline="true" data-placeholder="Tuliskan sinopsis. Tekan Enter dua kali untuk membuat jarak paragraf…"></div>
@@ -61,13 +73,16 @@
         <label for="realmGenre">Genre</label><input id="realmGenre" maxlength="300" placeholder="Fantasy, Mystery, Romance (pisahkan dengan koma)">
         <label for="realmCoverFile">Upload Sampul dari Perangkat</label>
         <div class="cover-tools"><div class="upload-row"><input id="realmCoverFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="realmCoverPreview" class="cover-preview" alt="Pratinjau sampul Realm"></div><div class="editor-hint">Format JPG, PNG, atau WebP. Maksimal 10 MB. File disimpan ke bucket realm-covers.</div></div>
-        <label for="realmCover">URL Sampul (opsional, alternatif upload)</label><input id="realmCover" type="url" maxlength="2000" placeholder="https://...">
         <div class="formrow"><div><label for="realmStatus">Status</label><select id="realmStatus"><option value="ongoing">Ongoing</option><option value="completed">Completed</option><option value="hiatus">Hiatus</option></select></div><div><label for="realmVisibility">Visibilitas</label><select id="realmVisibility"><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></div></div>
         <div class="actions"><button class="btn primary" id="saveRealmButton" type="submit">Simpan Realm</button><button class="btn" id="cancelEditButton" type="button" hidden>Batal Edit</button><button class="btn" id="reloadRealmsButton" type="button">Refresh Realm</button></div>
       </form>
       <div class="status" id="realmStatusMessage" role="status">Memuat katalog Realm…</div>
     </section>
     <h2 class="section">CATALOGUE</h2><section id="realmList" class="realm-list" aria-live="polite"><div class="notice">Memuat Realm…</div></section>
+    </section>
+    <section class="admin-view" id="view-chapters" hidden>
+    </section>
+    <section class="admin-view" id="view-chapters" hidden>
     <h2 class="section">CHAPTER MANAGEMENT</h2>
     <section class="notice">Pilih Realm/proyek terlebih dahulu, lalu buat dan kelola bab. Editor menyimpan format naskah sebagai HTML terstruktur agar paragraf, kotak, catatan kaki, warna, stabilo, dan ilustrasi tetap terbaca. Simpan bab sebagai Draft sebelum siap diterbitkan.</section>
     <section class="panel chapter-panel" aria-label="Pengelolaan Chapter">
@@ -78,7 +93,7 @@
       <form id="chapterForm">
         <input type="hidden" id="chapterId">
         <div class="formrow"><div><label for="chapterNumber">Nomor bab</label><input id="chapterNumber" type="number" min="0" step="1" inputmode="numeric" required placeholder="1"></div><div><label for="chapterVisibility">Status bab</label><select id="chapterVisibility"><option value="draft">Draft</option><option value="published">Published</option></select></div></div>
-        <label for="chapterTitle">Judul bab</label><input id="chapterTitle" maxlength="180" required placeholder="Contoh: Bab 1 — Awal Perjalanan">
+        <label for="chapterTitle">Judul bab (opsional)</label><input id="chapterTitle" maxlength="180" placeholder="Boleh dikosongkan">
         <label for="chapterEditor">Isi naskah</label>
         <div class="chapter-editor-shell">
           <div id="chapterEditor" class="chapter-editor" contenteditable="true" role="textbox" aria-label="Editor naskah bab" aria-multiline="true" data-placeholder="Mulai tulis naskah di sini… Tekan Enter untuk paragraf baru."></div>
@@ -107,22 +122,23 @@
             <button class="tool-btn" type="button" id="insertSystemBox" title="Sisipkan kotak sistem">▣ Sistem</button>
             <button class="tool-btn" type="button" id="insertFootnote" title="Tambahkan catatan kaki">¹ Catatan kaki</button>
             <button class="tool-btn" type="button" id="insertChapterImage" title="Upload ilustrasi">▧ Gambar</button>
+            <span class="chapter-tool-label">Ukuran</span><select id="chapterImageSize"><option value="25%">25%</option><option value="50%">50%</option><option value="75%" selected>75%</option><option value="100%">100%</option></select>
+            <span class="chapter-tool-label">Posisi</span><select id="chapterImageAlign"><option value="left">Kiri</option><option value="center" selected>Tengah</option><option value="right">Kanan</option></select>
           </div>
         </div>
         <input id="chapterImageFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-        <div class="chapter-image-controls">
-          <div><label for="chapterImageSize">Ukuran gambar</label><select id="chapterImageSize"><option value="25%">Kecil · 25%</option><option value="50%">Sedang · 50%</option><option value="75%" selected>Besar · 75%</option><option value="100%">Lebar penuh · 100%</option></select></div>
-          <div><label for="chapterImageAlign">Posisi gambar</label><select id="chapterImageAlign"><option value="left">Kiri</option><option value="center" selected>Tengah</option><option value="right">Kanan</option></select></div>
-        </div>
-        <div class="chapter-count-hint">Upload ilustrasi JPG/PNG/WebP maksimal 5 MB. Ukuran dan posisi mengikuti pilihan di atas. File menggunakan bucket Storage realm-covers dan folder akun admin.</div>
+        <div class="chapter-count-hint">Upload ilustrasi JPG/PNG/WebP maksimal 5 MB. Setelah gambar dipilih, ukuran dan posisi bisa diubah langsung dan pratinjau akan mengikuti perubahan. File disimpan di Storage ETHERION.</div>
         <div class="chapter-form-actions"><button class="btn primary" id="saveChapterButton" type="submit">Simpan Chapter</button><button class="btn" id="cancelChapterEdit" type="button" hidden>Batal Edit</button><button class="btn" id="reloadChaptersButton" type="button">Refresh Chapter</button></div>
       </form>
       <div class="status" id="chapterStatusMessage" role="status">Pilih Realm untuk memuat bab.</div>
     </section>
     <h2 class="section">CHAPTER CATALOGUE</h2><section id="chapterList" class="chapter-list" aria-live="polite"><div class="empty">Pilih Realm untuk melihat daftar bab.</div></section>
 
+    </section>
+    </section>
     <div class="actions"><a class="btn" href="/auth.html">Account &amp; Session</a><button class="btn" id="signOutButton" type="button">Sign out</button></div>
   </main>
+  <div id="footnotePopover" class="footnote-popover" role="dialog" aria-live="polite"></div>
 <script>
 (() => {
   'use strict';
@@ -140,7 +156,7 @@
       $('profilesCount').textContent=fmt(profiles);$('realmsCount').textContent=fmt(realms);$('chaptersCount').textContent=fmt(chapters);$('commentsCount').textContent=fmt(comments);$('discussionsCount').textContent=fmt(discussions);$('reportsCount').textContent=fmt(reports);setStatus('Data berhasil diperbarui dari Supabase.');
     }catch(error){setStatus('Gagal memuat statistik: '+error.message,true);}finally{$('refreshButton').disabled=false;}
   }
-  function resetRealmForm(){ $('realmForm').reset();$('realmId').value='';$('realmSynopsisEditor').innerHTML='';$('realmCoverPreview').removeAttribute('src');$('realmCoverPreview').classList.remove('visible');$('saveRealmButton').textContent='Simpan Realm';$('cancelEditButton').hidden=true;if(currentUser&&$('realmAuthor').options.length)$('realmAuthor').value=currentUser.id; }
+  function resetRealmForm(){ $('realmForm').reset();$('realmId').value='';$('realmSynopsisEditor').innerHTML='';$('realmCoverPreview').removeAttribute('src');$('realmCoverPreview').classList.remove('visible');$('realmCoverFile').dataset.existingUrl='';$('realmCoverFile').value='';$('saveRealmButton').textContent='Simpan Realm';$('cancelEditButton').hidden=true;$('realmAuthorName').value=''; }
   function renderRealms(rows){
     const list=$('realmList');list.replaceChildren();
     if(!rows.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Belum ada Realm. Tambahkan Realm pertama melalui formulir di atas.';list.append(empty);return;}
@@ -149,8 +165,9 @@
       const info=document.createElement('div');
       const title=document.createElement('h3');title.textContent=realm.title||'(Tanpa judul)';
       const synopsis=document.createElement('div');synopsis.className='realm-synopsis';synopsis.innerHTML=cleanSynopsis(realm.synopsis||'Belum ada sinopsis.');
+      const author=document.createElement('div');author.className='realm-author-meta';author.textContent='Author: '+(realm.author_name||'Belum diisi');
       const meta=document.createElement('div');meta.className='realm-meta';meta.textContent=[realm.status||'ongoing',realm.visibility||'draft',Array.isArray(realm.genre)?realm.genre.join(', '):''].filter(Boolean).join(' · ');
-      info.append(title,synopsis,meta);
+      info.append(title,author,synopsis,meta);
       const actions=document.createElement('div');actions.className='realm-actions';
       const edit=document.createElement('button');edit.type='button';edit.className='btn';edit.textContent='Edit';edit.addEventListener('click',()=>beginEdit(realm));
       const remove=document.createElement('button');remove.type='button';remove.className='btn';remove.textContent='Hapus';remove.addEventListener('click',()=>deleteRealm(realm));
@@ -159,7 +176,7 @@
   }
   async function loadRealms(){
     $('reloadRealmsButton').disabled=true;setRealmStatus('Memuat daftar Realm…');
-    try{const {data,error}=await supabaseClient.from('realms').select('id,author_id,title,slug,synopsis,cover_url,genre,status,visibility').order('title',{ascending:true});if(error)throw error;renderRealms(data||[]);setRealmStatus((data||[]).length+' Realm berhasil dimuat.');}
+    try{const {data,error}=await supabaseClient.from('realms').select('id,author_id,author_name,title,slug,synopsis,cover_url,genre,status,visibility').order('title',{ascending:true});if(error)throw error;renderRealms(data||[]);setRealmStatus((data||[]).length+' Realm berhasil dimuat.');}
     catch(error){setRealmStatus('Gagal memuat Realm: '+error.message,true);}
     finally{$('reloadRealmsButton').disabled=false;}
   }
@@ -189,20 +206,11 @@
     const output=document.createElement('div');[...parsed.body.childNodes].forEach(n=>output.append(cleanNode(n)));
     return output.innerHTML||'<p></p>';
   }
-  async function loadAuthors(selectedId){
-    const select=$('realmAuthor');select.innerHTML='<option value="">Memuat daftar akun…</option>';
-    const {data,error}=await supabaseClient.from('profiles').select('id,username,display_name').order('username',{ascending:true});
-    if(error)throw new Error('Gagal memuat daftar author: '+error.message);
-    select.replaceChildren();
-    (data||[]).forEach(profile=>{const option=document.createElement('option');option.value=profile.id;option.textContent=(profile.display_name||profile.username||'Seeker')+' (@'+(profile.username||'user')+')';select.append(option);});
-    if(selectedId)select.value=selectedId;else if(currentUser)select.value=currentUser.id;
-    if(!select.value&&select.options.length)select.selectedIndex=0;
-  }
   function synopsisHTML(){return cleanSynopsis($('realmSynopsisEditor').innerHTML).trim();}
   function synopsisText(){return $('realmSynopsisEditor').innerText.replace(/\u00a0/g,' ').trim();}
   function previewCover(url){const img=$('realmCoverPreview');if(url){img.src=url;img.classList.add('visible');}else{img.removeAttribute('src');img.classList.remove('visible');}}
   async function uploadCoverIfSelected(){
-    const file=$('realmCoverFile').files?.[0];if(!file)return $('realmCover').value.trim()||null;
+    const file=$('realmCoverFile').files?.[0];if(!file)return null;
     const allowed=['image/jpeg','image/png','image/webp'];if(!allowed.includes(file.type))throw new Error('Format sampul harus JPG, PNG, atau WebP.');
     if(file.size>10*1024*1024)throw new Error('Ukuran sampul melebihi 10 MB.');
     const ext=({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[file.type];
@@ -214,18 +222,19 @@
     if(!data?.publicUrl)throw new Error('Upload selesai tetapi URL publik sampul tidak tersedia.');
     return data.publicUrl;
   }
-  function beginEdit(realm){$('realmId').value=realm.id;$('realmTitle').value=realm.title||'';$('realmSynopsisEditor').innerHTML=cleanSynopsis(realm.synopsis||'');$('realmGenre').value=Array.isArray(realm.genre)?realm.genre.join(', '):'';$('realmCover').value=realm.cover_url||'';$('realmCoverFile').value='';previewCover(realm.cover_url||'');$('realmAuthor').value=realm.author_id||currentUser.id;$('realmStatus').value=realm.status||'ongoing';$('realmVisibility').value=realm.visibility||'draft';$('saveRealmButton').textContent='Simpan Perubahan';$('cancelEditButton').hidden=false;$('realmTitle').focus();setRealmStatus('Mode edit: '+realm.title);}
+  function beginEdit(realm){$('realmId').value=realm.id;$('realmTitle').value=realm.title||'';$('realmSynopsisEditor').innerHTML=cleanSynopsis(realm.synopsis||'');$('realmGenre').value=Array.isArray(realm.genre)?realm.genre.join(', '):'';$('realmCoverFile').value='';$('realmCoverFile').dataset.existingUrl=realm.cover_url||'';previewCover(realm.cover_url||'');$('realmAuthorName').value=realm.author_name||'';$('realmStatus').value=realm.status||'ongoing';$('realmVisibility').value=realm.visibility||'draft';$('saveRealmButton').textContent='Simpan Perubahan';$('cancelEditButton').hidden=false;$('realmTitle').focus();setRealmStatus('Mode edit: '+realm.title);}
   async function saveRealm(event){
     event.preventDefault();if(!isAdmin||!currentUser)return;
-    const title=$('realmTitle').value.trim(),synopsisTextValue=synopsisText(),synopsis=synopsisHTML(),authorId=$('realmAuthor').value;
+    const title=$('realmTitle').value.trim(),synopsisTextValue=synopsisText(),synopsis=synopsisHTML(),authorName=$('realmAuthorName').value.trim();
     if(!title||!synopsisTextValue){setRealmStatus('Judul dan sinopsis wajib diisi.',true);return;}
     if(synopsisTextValue.length>12000){setRealmStatus('Sinopsis maksimal 12.000 karakter.',true);return;}
-    if(!authorId){setRealmStatus('Pilih author untuk Realm ini.',true);return;}
+    if(!authorName){setRealmStatus('Nama author asli wajib diisi.',true);return;}
     const id=$('realmId').value;
     $('saveRealmButton').disabled=true;
     try{
-      const coverUrl=await uploadCoverIfSelected();
-      const payload={author_id:authorId,title,slug:slugify(title),synopsis,cover_url:coverUrl,genre:$('realmGenre').value.split(',').map(x=>x.trim()).filter(Boolean),status:$('realmStatus').value,visibility:$('realmVisibility').value};
+      const uploadedCover=await uploadCoverIfSelected();
+      const coverUrl=uploadedCover||$('realmCoverFile').dataset.existingUrl||null;
+      const payload={author_id:currentUser.id,author_name:authorName,title,slug:slugify(title),synopsis,cover_url:coverUrl,genre:$('realmGenre').value.split(',').map(x=>x.trim()).filter(Boolean),status:$('realmStatus').value,visibility:$('realmVisibility').value};
       setRealmStatus(id?'Menyimpan perubahan Realm…':'Menyimpan Realm baru…');
       let result;
       if(id)result=await supabaseClient.from('realms').update(payload).eq('id',id).select('id').single();
@@ -245,7 +254,7 @@
   }
 
   // Chapter Management — HTML is sanitized before saving and when loading.
-  let chapterRows=[], chapterRealms=[], savedChapterRange=null, footnoteCounter=0;
+  let chapterRows=[], chapterRealms=[], savedChapterRange=null, selectedChapterImage=null;
   const chapterStatus=(message,isError=false)=>{$('chapterStatusMessage').textContent=message;$('chapterStatusMessage').className='status'+(isError?' error':'');};
   const allowedChapterTags=new Set(['P','DIV','BR','STRONG','B','EM','I','U','S','STRIKE','DEL','SPAN','BLOCKQUOTE','DETAILS','SUMMARY','SUP','SUB','A','IMG','UL','OL','LI','H2','H3','HR']);
   function cleanChapterHTML(raw){
@@ -260,8 +269,7 @@
       if(!allowedChapterTags.has(tag))return children;
       const el=document.createElement(tag.toLowerCase());
       if(tag==='DIV'&&(node.dataset.callout==='normal'||node.dataset.callout==='system')){el.dataset.callout=node.dataset.callout;el.className='chapter-callout chapter-callout-'+node.dataset.callout;}
-      if(tag==='DETAILS'){el.className='footnote-note';if(/^fn-[a-z0-9-]+$/i.test(node.id||''))el.id=node.id;}
-      if(tag==='A'&&/^#fn-[a-z0-9-]+$/i.test(node.getAttribute('href')||'')){el.setAttribute('href',node.getAttribute('href'));el.className='footnote-ref';}
+      if(tag==='SUP'&&node.classList.contains('footnote-ref')){el.className='footnote-ref';const note=node.getAttribute('data-note')||'';if(note.length<=4000)el.setAttribute('data-note',note);}
       if(tag==='IMG'){
         const src=node.getAttribute('src')||'';let valid=false;try{valid=new URL(src,location.href).protocol==='https:';}catch{}
         if(!valid)return document.createDocumentFragment();
@@ -286,25 +294,30 @@
   function saveChapterSelection(){const editor=$('chapterEditor'),sel=window.getSelection();if(!sel||!sel.rangeCount||!editor.contains(sel.anchorNode))return;savedChapterRange=sel.getRangeAt(0).cloneRange();}
   function restoreChapterSelection(){const editor=$('chapterEditor');editor.focus();const sel=window.getSelection();if(!sel)return;if(savedChapterRange){sel.removeAllRanges();sel.addRange(savedChapterRange);}else{const r=document.createRange();r.selectNodeContents(editor);r.collapse(false);sel.removeAllRanges();sel.addRange(r);}}
   function insertAtChapterCaret(node){restoreChapterSelection();const sel=window.getSelection();if(!sel||!sel.rangeCount)return;const range=sel.getRangeAt(0);range.deleteContents();range.insertNode(node);range.setStartAfter(node);range.collapse(true);sel.removeAllRanges();sel.addRange(range);savedChapterRange=range.cloneRange();}
-  function insertChapterBox(kind){const box=document.createElement('div');box.className='chapter-callout chapter-callout-'+kind;box.dataset.callout=kind;const p=document.createElement('p');p.append(document.createElement('br'));box.append(p);insertAtChapterCaret(box);const r=document.createRange();r.selectNodeContents(p);r.collapse(true);const s=window.getSelection();s.removeAllRanges();s.addRange(r);savedChapterRange=r.cloneRange();}
+  function insertChapterBox(kind){
+    const editor=$('chapterEditor');restoreChapterSelection();const sel=window.getSelection();if(!sel||!sel.rangeCount)return;
+    const range=sel.getRangeAt(0).cloneRange();const box=document.createElement('div');box.className='chapter-callout chapter-callout-'+kind;box.dataset.callout=kind;
+    const p=document.createElement('p');
+    if(!range.collapsed){p.append(range.extractContents());}else{p.append(document.createElement('br'));}
+    box.append(p);range.insertNode(box);
+    const caret=document.createRange();caret.selectNodeContents(p);caret.collapse(false);sel.removeAllRanges();sel.addRange(caret);savedChapterRange=caret.cloneRange();editor.focus();
+  }
   function insertChapterFootnote(){
     restoreChapterSelection();const sel=window.getSelection();if(!sel||!sel.rangeCount)return;
     const note=prompt('Tulis isi catatan kaki:');if(note===null||!note.trim())return;
-    const editor=$('chapterEditor');const number=editor.querySelectorAll('details.footnote-note').length+1;const id='fn-'+Date.now().toString(36)+'-'+(++footnoteCounter);
-    const range=sel.getRangeAt(0).cloneRange();range.collapse(false);
-    const marker=document.createElement('sup');marker.className='footnote-ref';const link=document.createElement('a');link.href='#'+id;link.textContent='['+number+']';marker.append(link);range.insertNode(marker);
-    const details=document.createElement('details');details.className='footnote-note';details.id=id;const summary=document.createElement('summary');summary.textContent='Catatan kaki '+number;const body=document.createElement('div');body.textContent=note;details.append(summary,body);editor.append(details);
+    const editor=$('chapterEditor');const number=editor.querySelectorAll('sup.footnote-ref').length+1;
+    const marker=document.createElement('sup');marker.className='footnote-ref';marker.setAttribute('data-note',note.trim());marker.textContent='['+number+']';
+    const range=sel.getRangeAt(0).cloneRange();range.collapse(false);range.insertNode(marker);
     const after=document.createRange();after.setStartAfter(marker);after.collapse(true);sel.removeAllRanges();sel.addRange(after);savedChapterRange=after.cloneRange();
   }
+  function applyChapterImageControls(){if(!selectedChapterImage||!$('chapterEditor').contains(selectedChapterImage))return;const size=$('chapterImageSize').value,align=$('chapterImageAlign').value;selectedChapterImage.style.width=size;selectedChapterImage.style.maxWidth='100%';selectedChapterImage.style.height='auto';selectedChapterImage.style.display='block';selectedChapterImage.style.marginLeft=align==='right'?'auto':'0';selectedChapterImage.style.marginRight=align==='left'?'auto':'0';if(align==='center'){selectedChapterImage.style.marginLeft='auto';selectedChapterImage.style.marginRight='auto';}}
   async function uploadChapterImage(file){
     if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Format gambar harus JPG, PNG, atau WebP.');
     if(file.size>5*1024*1024)throw new Error('Ukuran gambar maksimal 5 MB.');
     const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[file.type];const path=currentUser.id+'/chapters/'+Date.now()+'-'+Math.random().toString(36).slice(2,9)+'.'+ext;
     chapterStatus('Mengunggah ilustrasi…');const {error}=await supabaseClient.storage.from('realm-covers').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(error)throw new Error('Gagal upload ilustrasi: '+error.message);
     const {data}=supabaseClient.storage.from('realm-covers').getPublicUrl(path);if(!data?.publicUrl)throw new Error('Upload selesai tetapi URL publik tidak tersedia.');
-    const img=document.createElement('img');img.className='chapter-image';img.src=data.publicUrl;img.alt='Ilustrasi bab';const size=$('chapterImageSize').value,align=$('chapterImageAlign').value;img.style.width=size;img.style.display='block';img.style.marginLeft=align==='right'?'auto':align==='center'?'auto':'0';img.style.marginRight=align==='left'?'auto':align==='center'?'auto':'0';
-    if(align==='left'){img.style.marginLeft='0';img.style.marginRight='auto';}if(align==='right'){img.style.marginLeft='auto';img.style.marginRight='0';}
-    insertAtChapterCaret(img);chapterStatus('Ilustrasi berhasil diunggah dan dimasukkan ke naskah.');
+    const img=document.createElement('img');img.className='chapter-image';img.src=data.publicUrl;img.alt='Ilustrasi bab';insertAtChapterCaret(img);selectedChapterImage=img;applyChapterImageControls();chapterStatus('Ilustrasi berhasil diunggah dan dimasukkan ke naskah.');
   }
   async function loadChapterRealms(){
     const {data,error}=await supabaseClient.from('realms').select('id,title,slug').order('title',{ascending:true});if(error)throw error;chapterRealms=data||[];
@@ -331,11 +344,11 @@
     finally{$('reloadChaptersButton').disabled=false;}
   }
   function nextChapterNumber(){const realmId=$('chapterRealmSelect').value;const max=chapterRows.filter(c=>String(c.realm_id)===String(realmId)).reduce((n,c)=>Math.max(n,Number(c.chapter_number)||0),0);return max+1;}
-  function resetChapterForm(clearStatus=true){$('chapterForm').reset();$('chapterId').value='';$('chapterEditor').innerHTML='';$('chapterVisibility').value='draft';$('chapterNumber').value=nextChapterNumber();$('saveChapterButton').textContent='Simpan Chapter';$('cancelChapterEdit').hidden=true;savedChapterRange=null;if(clearStatus)chapterStatus('Form Chapter siap digunakan.');}
+  function resetChapterForm(clearStatus=true){$('chapterForm').reset();$('chapterId').value='';$('chapterEditor').innerHTML='';selectedChapterImage=null;$('chapterVisibility').value='draft';$('chapterNumber').value=nextChapterNumber();$('saveChapterButton').textContent='Simpan Chapter';$('cancelChapterEdit').hidden=true;savedChapterRange=null;if(clearStatus)chapterStatus('Form Chapter siap digunakan.');}
   function beginEditChapter(ch){$('chapterId').value=ch.id;$('chapterRealmSelect').value=ch.realm_id;$('chapterTitle').value=ch.title||'';$('chapterNumber').value=ch.chapter_number;$('chapterVisibility').value=ch.visibility||'draft';$('chapterEditor').innerHTML=cleanChapterHTML(ch.content||'');$('saveChapterButton').textContent='Simpan Perubahan';$('cancelChapterEdit').hidden=false;$('chapterTitle').focus();chapterStatus('Mode edit: Bab '+ch.chapter_number+' · '+ch.title);}
   async function saveChapter(event){
     event.preventDefault();if(!isAdmin||!currentUser)return;const realmId=$('chapterRealmSelect').value,title=$('chapterTitle').value.trim(),number=Number($('chapterNumber').value),content=cleanChapterHTML($('chapterEditor').innerHTML).trim(),textContent=$('chapterEditor').innerText.trim();
-    if(!realmId){chapterStatus('Pilih Realm terlebih dahulu.',true);return;}if(!title){chapterStatus('Judul bab wajib diisi.',true);return;}if(!Number.isInteger(number)||number<0){chapterStatus('Nomor bab harus berupa bilangan bulat 0 atau lebih.',true);return;}if(!textContent){chapterStatus('Isi naskah tidak boleh kosong.',true);return;}if(content.length>2000000){chapterStatus('Naskah terlalu besar (maksimal 2 MB HTML).',true);return;}
+    if(!realmId){chapterStatus('Pilih Realm terlebih dahulu.',true);return;}if(!Number.isInteger(number)||number<0){chapterStatus('Nomor bab harus berupa bilangan bulat 0 atau lebih.',true);return;}if(!textContent){chapterStatus('Isi naskah tidak boleh kosong.',true);return;}if(content.length>2000000){chapterStatus('Naskah terlalu besar (maksimal 2 MB HTML).',true);return;}
     const id=$('chapterId').value,visibility=$('chapterVisibility').value;const existing=chapterRows.find(c=>String(c.id)===String(id));const payload={realm_id:realmId,title,chapter_number:number,content,visibility,published_at:visibility==='published'?(existing?.published_at||new Date().toISOString()):null};
     $('saveChapterButton').disabled=true;
     try{chapterStatus(id?'Menyimpan perubahan Chapter…':'Menyimpan Chapter baru…');let result;if(id)result=await supabaseClient.from('chapters').update(payload).eq('id',id).select('id').single();else result=await supabaseClient.from('chapters').insert(payload).select('id').single();if(result.error)throw result.error;resetChapterForm(false);chapterStatus(id?'Chapter berhasil diperbarui.':'Chapter berhasil ditambahkan.');await Promise.all([loadChapters(),loadDashboard()]);}
@@ -344,17 +357,18 @@
   }
   async function deleteChapter(ch){if(!isAdmin)return;if(!confirm('Hapus Bab '+ch.chapter_number+' · '+ch.title+'? Tindakan ini tidak dapat dibatalkan.'))return;chapterStatus('Menghapus Chapter…');try{const {error}=await supabaseClient.from('chapters').delete().eq('id',ch.id);if(error)throw error;if(String($('chapterId').value)===String(ch.id))resetChapterForm(false);chapterStatus('Chapter berhasil dihapus.');await Promise.all([loadChapters(),loadDashboard()]);}catch(error){chapterStatus('Gagal menghapus Chapter: '+error.message,true);}}
   function wireChapterEditor(){
-    const editor=$('chapterEditor');editor.addEventListener('keyup',saveChapterSelection);editor.addEventListener('mouseup',saveChapterSelection);editor.addEventListener('touchend',()=>setTimeout(saveChapterSelection,0));editor.addEventListener('focus',saveChapterSelection);
+    const editor=$('chapterEditor');editor.addEventListener('keyup',saveChapterSelection);editor.addEventListener('mouseup',saveChapterSelection);editor.addEventListener('touchend',()=>setTimeout(saveChapterSelection,0));editor.addEventListener('focus',()=>{saveChapterSelection();$('chapterToolbar').classList.add('toolbar-visible');});editor.addEventListener('blur',()=>setTimeout(()=>{if(!document.activeElement.closest?.('#chapterToolbar'))$('chapterToolbar').classList.remove('toolbar-visible');},180));
     $('chapterToolbar').querySelectorAll('button[data-cmd]').forEach(button=>{button.addEventListener('pointerdown',event=>{saveChapterSelection();event.preventDefault();});button.addEventListener('click',()=>{restoreChapterSelection();document.execCommand(button.dataset.cmd,false,button.dataset.value||null);saveChapterSelection();});});
     $('insertNormalBox').addEventListener('pointerdown',event=>{saveChapterSelection();event.preventDefault();});$('insertNormalBox').addEventListener('click',()=>insertChapterBox('normal'));
     $('insertSystemBox').addEventListener('pointerdown',event=>{saveChapterSelection();event.preventDefault();});$('insertSystemBox').addEventListener('click',()=>insertChapterBox('system'));
     $('insertFootnote').addEventListener('pointerdown',event=>{saveChapterSelection();event.preventDefault();});$('insertFootnote').addEventListener('click',insertChapterFootnote);
     $('insertChapterImage').addEventListener('pointerdown',event=>{saveChapterSelection();});$('insertChapterImage').addEventListener('click',()=>$('chapterImageFile').click());
+    $('chapterImageSize').addEventListener('change',applyChapterImageControls);$('chapterImageAlign').addEventListener('change',applyChapterImageControls);
     $('chapterImageFile').addEventListener('change',async()=>{const file=$('chapterImageFile').files?.[0];try{await uploadChapterImage(file);}catch(error){chapterStatus(error.message,true);}finally{$('chapterImageFile').value='';}});
     editor.addEventListener('keydown',event=>{
       if(event.key==='Enter'&&!event.shiftKey){const node=window.getSelection()?.anchorNode;const parent=node?.nodeType===Node.ELEMENT_NODE?node:node?.parentElement;const box=parent?.closest?.('.chapter-callout');if(box){event.preventDefault();const br=document.createElement('br');const sel=window.getSelection();if(sel?.rangeCount){const range=sel.getRangeAt(0);range.deleteContents();range.insertNode(br);range.setStartAfter(br);range.collapse(true);sel.removeAllRanges();sel.addRange(range);savedChapterRange=range.cloneRange();}}}
     });
-    editor.addEventListener('click',event=>{const link=event.target.closest?.('a.footnote-ref');if(!link)return;event.preventDefault();const id=(link.getAttribute('href')||'').slice(1);const details=editor.querySelector('#'+CSS.escape(id));if(details){details.open=!details.open;details.scrollIntoView({block:'nearest',behavior:'smooth'});}});
+    editor.addEventListener('click',event=>{const image=event.target.closest?.('img.chapter-image');if(image){selectedChapterImage=image;$('chapterImageSize').value=image.style.width||'75%';$('chapterImageAlign').value=image.style.marginLeft==='auto'?(image.style.marginRight==='auto'?'center':'right'):'left';return;}const marker=event.target.closest?.('sup.footnote-ref');if(marker){event.preventDefault();const pop=$('footnotePopover');pop.textContent=marker.dataset.note||'Catatan kaki kosong.';pop.classList.toggle('open');}});
   }
 
   async function start(){
@@ -364,9 +378,9 @@
       supabaseClient=window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
       const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();if(sessionError)throw sessionError;if(!session){location.replace('/auth.html');return;}
       const verifyResponse=await fetch(API+'/api/auth/me',{headers:{Authorization:'Bearer '+session.access_token}});const identity=await verifyResponse.json();if(!verifyResponse.ok||!identity.ok)throw new Error(identity.error||'Gagal memverifikasi identitas.');
-      if(identity.role!=='admin'){setStatus('Akses ditolak. Halaman ini hanya untuk ADMIN.',true);$('identityName').textContent=identity.profile?.display_name||identity.profile?.username||'Seeker';$('identityMeta').textContent='Role: '+String(identity.role||'seeker').toUpperCase();$('realmForm').querySelectorAll('input,textarea,select,button').forEach(el=>el.disabled=true);$('chapterForm').querySelectorAll('input,textarea,select,button').forEach(el=>el.disabled=true);$('chapterToolbar').querySelectorAll('button').forEach(el=>el.disabled=true);$('chapterEditor').contentEditable='false';$('realmSynopsisEditor').contentEditable='false';return;}
+      if(identity.role!=='admin'){setStatus('Akses ditolak. Halaman ini hanya untuk ADMIN.',true);$('identityName').textContent=identity.profile?.display_name||identity.profile?.username||'Seeker';$('identityMeta').textContent='Role: '+String(identity.role||'seeker').toUpperCase();document.querySelectorAll('input,textarea,select,button').forEach(el=>el.disabled=true);$('chapterEditor').contentEditable='false';$('realmSynopsisEditor').contentEditable='false';return;}
       isAdmin=true;currentUser=identity.user;$('identityName').textContent=identity.profile?.display_name||identity.profile?.username||'Administrator';$('identityMeta').textContent='@'+(identity.profile?.username||'admin')+' · ADMIN · Level '+(identity.profile?.level||1);
-      await loadAuthors(currentUser.id);wireChapterEditor();await Promise.all([loadDashboard(),loadRealms()]);await loadChapterRealms();
+      wireChapterEditor();await Promise.all([loadDashboard(),loadRealms()]);await loadChapterRealms();
     }catch(error){setStatus(error.message||'Terjadi kesalahan saat membuka dashboard.',true);setRealmStatus('Realm Management belum dapat diinisialisasi.',true);}
   }
   $('refreshButton').addEventListener('click',loadDashboard);$('realmForm').addEventListener('submit',saveRealm);$('cancelEditButton').addEventListener('click',resetRealmForm);$('reloadRealmsButton').addEventListener('click',loadRealms);$('chapterForm').addEventListener('submit',saveChapter);$('chapterRealmSelect').addEventListener('change',()=>{resetChapterForm(false);loadChapters();});$('chapterRealmSearch').addEventListener('input',()=>{const before=$('chapterRealmSelect').value;filterChapterRealmOptions();if($('chapterRealmSelect').value!==before){resetChapterForm(false);loadChapters();}});$('cancelChapterEdit').addEventListener('click',()=>resetChapterForm());$('reloadChaptersButton').addEventListener('click',loadChapters);
@@ -374,8 +388,14 @@
     button.addEventListener('pointerdown',event=>event.preventDefault());
     button.addEventListener('click',()=>{const editor=$('realmSynopsisEditor');editor.focus();document.execCommand(button.dataset.command,false,null);});
   });
-  $('realmCoverFile').addEventListener('change',()=>{const file=$('realmCoverFile').files?.[0];if(!file){previewCover($('realmCover').value.trim());return;}if(!['image/jpeg','image/png','image/webp'].includes(file.type)){setRealmStatus('Format sampul harus JPG, PNG, atau WebP.',true);$('realmCoverFile').value='';return;}if(file.size>10*1024*1024){setRealmStatus('Ukuran sampul melebihi 10 MB.',true);$('realmCoverFile').value='';return;}previewCover(URL.createObjectURL(file));});
-  $('realmCover').addEventListener('input',()=>{if(!$('realmCoverFile').files?.length)previewCover($('realmCover').value.trim());});
+  $('realmCoverFile').addEventListener('change',()=>{const file=$('realmCoverFile').files?.[0];if(!file){previewCover($('realmCoverFile').dataset.existingUrl||'');return;}if(!['image/jpeg','image/png','image/webp'].includes(file.type)){setRealmStatus('Format sampul harus JPG, PNG, atau WebP.',true);$('realmCoverFile').value='';return;}if(file.size>10*1024*1024){setRealmStatus('Ukuran sampul melebihi 10 MB.',true);$('realmCoverFile').value='';return;}previewCover(URL.createObjectURL(file));});
+  const synopsisEditor=$('realmSynopsisEditor'),synopsisToolbar=document.querySelector('.editor-tools');
+  synopsisEditor.addEventListener('focus',()=>synopsisToolbar.classList.add('toolbar-visible'));
+  synopsisEditor.addEventListener('blur',()=>setTimeout(()=>{if(!document.activeElement.closest?.('.editor-tools'))synopsisToolbar.classList.remove('toolbar-visible');},180));
+  document.querySelectorAll('.admin-nav button').forEach(button=>button.addEventListener('click',()=>{const target=button.dataset.view;document.querySelectorAll('.admin-nav button').forEach(b=>b.setAttribute('aria-selected',String(b===button)));document.querySelectorAll('.admin-view').forEach(v=>v.hidden=v.id!=='view-'+target);window.scrollTo({top:0,behavior:'smooth'});}));
+  function adjustFloatingToolbars(){const vv=window.visualViewport;if(!vv)return;const lift=Math.max(0,window.innerHeight-(vv.height+vv.offsetTop));document.querySelectorAll('.toolbar-visible').forEach(el=>{el.style.bottom='calc('+Math.max(8,lift+8)+'px + env(safe-area-inset-bottom))';});}
+  window.visualViewport?.addEventListener('resize',adjustFloatingToolbars);window.visualViewport?.addEventListener('scroll',adjustFloatingToolbars);window.addEventListener('resize',adjustFloatingToolbars);
+  $('footnotePopover').addEventListener('click',()=>$('footnotePopover').classList.remove('open'));
   $('signOutButton').addEventListener('click',async()=>{if(supabaseClient)await supabaseClient.auth.signOut();location.replace('/auth.html');});
   start();
 })();
